@@ -1280,7 +1280,8 @@ html[data-theme='day'] .bg-room { background-position: 50% 40%; }
 #panel-hollow > .panel-head,
 #panel-hollow > .hollow-grid,
 #panel-hollow > .hollow-workshop,
-#panel-hollow > .hole-list { transition: opacity .55s ease, transform .55s ease; }
+#panel-hollow > .hole-list,
+#panel-hollow > .note-board { transition: opacity .55s ease, transform .55s ease; }
 /* 屋里照片是亮的、整块铺满，标题和引导词只靠阴影提对比，不再压暗整张图 */
 #panel-hollow > .panel-head {
   background: radial-gradient(58% 150% at 50% 50%, rgba(10, 6, 3, .5), rgba(10, 6, 3, 0) 72%);
@@ -1295,14 +1296,17 @@ html[data-theme='day'] .bg-room { background-position: 50% 40%; }
 .panel.is-door > .hollow-grid,
 .panel.is-door > .hollow-workshop,
 .panel.is-door > .hole-list,
+.panel.is-door > .note-board,
 .panel.is-peek > .panel-head,
 .panel.is-peek > .hollow-grid,
 .panel.is-peek > .hollow-workshop,
-.panel.is-peek > .hole-list { opacity: 0; visibility: hidden; transform: translateY(14px); pointer-events: none; }
+.panel.is-peek > .hole-list,
+.panel.is-peek > .note-board { opacity: 0; visibility: hidden; transform: translateY(14px); pointer-events: none; }
 .panel.is-inside > .panel-head { transition-delay: .04s; }
 .panel.is-inside > .hollow-grid { transition-delay: .12s; }
 .panel.is-inside > .hollow-workshop { transition-delay: .18s; }
 .panel.is-inside > .hole-list { transition-delay: .2s; }
+.panel.is-inside > .note-board { transition-delay: .22s; }
 
 .door-stage { position: absolute; inset: 0; display: none; }
 #panel-hollow.st-forest .stage-forest { display: block; }
@@ -1423,7 +1427,8 @@ html.no-motion #panel-hollow.is-inside .bg-room { animation: none !important; }
 html.no-motion #panel-hollow > .panel-head,
 html.no-motion #panel-hollow > .hollow-grid,
 html.no-motion #panel-hollow > .hollow-workshop,
-html.no-motion #panel-hollow > .hole-list { transition: none !important; }
+html.no-motion #panel-hollow > .hole-list,
+html.no-motion #panel-hollow > .note-board { transition: none !important; }
 
 .bg-motes { position: absolute; inset: 0; overflow: hidden; }
 .bg-motes i { position: absolute; bottom: -6px; width: 4px; height: 4px; border-radius: 50%; background: rgba(255, 226, 178, .8); box-shadow: 0 0 8px 2px rgba(255, 200, 130, .45); animation: motesUp var(--md, 18s) linear infinite; }
