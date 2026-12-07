@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>海边的邮局 · 打开信箱盖子</title>
+<style>
+  @font-face {
+    font-family: 'KuaiLe';
+    src: url('ZCOOLKuaiLe-Regular.ttf') format('truetype');
+    font-display: swap;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body { height: 100%; }
+
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+      radial-gradient(120% 90% at 50% 8%, #fdf6ea 0%, #f7ecdb 46%, #efdfc9 100%);
+    font-family: 'KuaiLe', 'YouYuan', 'Microsoft YaHei', sans-serif;
+    overflow: hidden;
+  }
+
+  .scene {
+    position: relative;
+    width: min(92vw, 86vh);
+    aspect-ratio: 1 / 1;
+    perspective: 1600px;
+    border-radius: 3.2%;
+    filter: drop-shadow(0 24px 48px rgba(112, 58, 34, .22));
+  }
+
+  .scene > .base {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 3.2%;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  /* ---------- 箱子内部（盖子后面） ---------- */
+  .cavity {
+    position: absolute;
+    left: 23.8281%;
+    top: 51.7188%;
+    width: 52.1875%;
+    height: 33.4375%;
+    border-radius: 3.29% / 5.14%;
+    overflow: hidden;
+    background:
+      linear-gradient(180deg, #0c0202 0%, #150403 30%, #1e0705 55%, #2c0d08 78%, #3f1510 100%);
+  }
+
+  /* 内腔口沿（压在信纸之上，做出红唇边与内阴影） */
+  .cavity::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow:
+      inset 0 0 0 4px rgba(198, 66, 46, .9),
+      inset 0 0 0 7px rgba(88, 22, 14, .55),
+      inset 0 16px 26px rgba(0, 0, 0, .62),
+      inset 0 -3px 4px rgba(255, 158, 128, .16),
+      inset 14px 0 24px rgba(0, 0, 0, .38),
+      inset -14px 0 24px rgba(0, 0, 0, .38);
+  }
+
+  .cavity .letters {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transform: translateY(30px) scale(.96);
+    transition: opacity .4s ease, transform .45s ease;
+    will-change: transform, opacity;
+  }
+
+  .scene.open .cavity .letters {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    transition: opacity .65s ease .22s, transform .8s cubic-bezier(.22, .9, .3, 1.15) .22s;
+  }
+
+  /* 每封信错峰上下浮动 */
+  .cavity .letters .fl {
+    animation: ltrFloat var(--dur, 3.4s) ease-in-out var(--del, 0s) infinite alternate;
+  }
+
+  @keyframes ltrFloat {
+    from { transform: translateY(0); }
+    to { transform: translateY(var(--amp, -7px)); }
+  }
+
+  .cavity .inner-top-shade {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 58%;
+    background: linear-gradient(to bottom, rgba(8, 2, 1, .68), rgba(8, 2, 1, .26) 55%, rgba(8, 2, 1, 0));
+    pointer-events: none;
+  }
+
+  /* ---------- 盖子（可动层） ---------- */
+  .flap {
+    position: absolute;
+    left: 23.8281%;
+    top: 51.7188%;
+    width: 52.1875%;
+    height: 33.4375%;
+    transform-style: preserve-3d;
+    transform-origin: 50% 0%;
+    transform: rotateX(0deg);
+    transition: transform .95s cubic-bezier(.3, 1.16, .4, 1), filter .6s ease;
+    z-index: 60;
+    cursor: pointer;
+    outline: none;
+  }
+
+  .scene.open .flap {
+    transform: rotateX(75deg);
+    filter: drop-shadow(0 18px 22px rgba(30, 6, 3, .38));
+  }
+
+  .flap .face {
+    position: absolute;
+    inset: 0;
+    border-radius: 3.29% / 5.14%;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .flap .front {
+    background: url('img/flap.png') center / 100% 100% no-repeat;
+  }
+
+  .flap .back {
+    transform: rotateY(180deg);
+    background: linear-gradient(178deg, #cf5344 0%, #c2493b 52%, #b74034 100%);
+    box-shadow:
+      inset 0 0 0 2.5px rgba(128, 34, 24, .5),
+      inset 0 3px 10px rgba(255, 190, 160, .28),
+      inset 0 -18px 30px rgba(96, 22, 14, .38);
+  }
+
+  .flap .back::after {
+    content: '';
+    position: absolute;
+    inset: 9% 7%;
+    border-radius: 2.4% / 4%;
+    border: 2px solid rgba(122, 32, 22, .3);
+    box-shadow: inset 0 2px 8px rgba(90, 22, 14, .25);
+  }
+
+  .flap:hover .front { filter: brightness(1.035); }
+
+  /* 盖子底边的小锁扣（打开时才露出） */
+  .flap .latch {
+    position: absolute;
+    left: 50%;
+    bottom: 2%;
+    width: 12%;
+    height: 6.5%;
+    transform: translateX(-50%);
+    border-radius: 2px 2px 45% 45% / 2px 2px 120% 120%;
+    background: linear-gradient(180deg, #c94a3d 0%, #9e2f24 100%);
+    box-shadow: 0 3px 5px rgba(46, 8, 5, .55), inset 0 1px 0 rgba(255, 172, 148, .5), inset 0 0 0 1.5px rgba(110, 26, 18, .4);
+    opacity: 0;
+    transition: opacity .3s ease .3s;
+    pointer-events: none;
+  }
+
+  .scene.open .flap .latch { opacity: 1; }
+
+  /* 盖板凸起边框（打开时才显示，呼应参考图） */
+  .flap .frame {
+    position: absolute;
+    inset: 10% 7.5%;
+    border-radius: 2.4% / 4%;
+    border: 2px solid rgba(224, 104, 82, .62);
+    box-shadow:
+      inset 0 1px 3px rgba(118, 22, 14, .38),
+      0 1px 0 rgba(255, 186, 160, .2);
+    opacity: 0;
+    transition: opacity .35s ease .25s;
+    pointer-events: none;
+  }
+
+  .scene.open .flap .frame { opacity: 1; }
+
+  /* 盖子投影（打开时落在箱口内） */
+  .flap-shade {
+    position: absolute;
+    left: 23.8281%;
+    top: 60%;
+    width: 52.1875%;
+    height: 9%;
+    background: linear-gradient(to bottom, rgba(10, 2, 1, .42), rgba(10, 2, 1, 0));
+    border-radius: 3.29% / 14%;
+    opacity: 0;
+    transition: opacity .5s ease .35s;
+    pointer-events: none;
+    z-index: 58;
+  }
+
+  .scene.open .flap-shade { opacity: 1; }
+
+  /* ---------- 轮廓流光 ---------- */
+  .glow {
+    position: absolute;
+    left: 23.8281%;
+    top: 51.7188%;
+    width: 52.1875%;
+    height: 33.4375%;
+    overflow: visible;
+    pointer-events: none;
+    z-index: 70;
+    transition: opacity .45s ease;
+  }
+
+  .scene.open .glow { opacity: 0; }
+
+  .glow .halo {
+    fill: none;
+    stroke: #ffd479;
+    stroke-width: 16;
+    opacity: .22;
+    filter: blur(7px);
+    animation: haloPulse 2.4s ease-in-out infinite;
+  }
+
+  .glow .trail {
+    fill: none;
+    stroke: url(#glowGradient);
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-dasharray: 30 20;
+    animation: dashFlow 2.6s linear infinite;
+    filter: drop-shadow(0 0 4px rgba(255, 218, 128, .95)) drop-shadow(0 0 12px rgba(255, 178, 66, .5));
+  }
+
+  .glow .base-line {
+    fill: none;
+    stroke: rgba(255, 238, 190, .55);
+    stroke-width: 2;
+  }
+
+  @keyframes dashFlow { to { stroke-dashoffset: -100; } }
+  @keyframes haloPulse {
+    0%, 100% { opacity: .16; }
+    50% { opacity: .3; }
+  }
+
+  /* ---------- “打开”小标签 ---------- */
+  .open-label {
+    position: absolute;
+    left: calc(76.02% + 1.1%);
+    top: 56.5%;
+    display: inline-flex;
+    align-items: center;
+    gap: .38em;
+    padding: .42em .78em .34em;
+    border-radius: 999px;
+    background: rgba(255, 250, 240, .95);
+    border: 2px solid rgba(178, 88, 62, .55);
+    box-shadow: 0 4px 12px rgba(120, 50, 28, .22), 0 0 0 0 rgba(255, 196, 96, .0);
+    color: #a1402f;
+    font-family: 'KuaiLe', 'Microsoft YaHei', sans-serif;
+    font-size: clamp(12px, calc(1.1vw + 6px), 17px);
+    letter-spacing: .12em;
+    cursor: pointer;
+    user-select: none;
+    z-index: 80;
+    transform: rotate(-2deg);
+    animation: labelBob 2.6s ease-in-out infinite;
+    transition: background .25s ease, color .25s ease, border-color .25s ease, transform .25s ease;
+  }
+
+  .open-label:hover {
+    background: #fff3e2;
+    border-color: rgba(178, 88, 62, .85);
+    transform: rotate(0deg) scale(1.04);
+  }
+
+  .open-label:focus-visible {
+    outline: 2px solid #c96f4f;
+    outline-offset: 2px;
+  }
+
+  .open-label .arrow {
+    width: 1.05em;
+    height: 1.05em;
+    flex: none;
+    transform: translateY(1px);
+  }
+
+  .scene.open .open-label { animation: none; }
+
+  @keyframes labelBob {
+    0%, 100% { transform: rotate(-2deg) translateY(0); }
+    50% { transform: rotate(-2deg) translateY(-3px); }
+  }
+
+  /* 打开瞬间的小星星 */
+  .sparks {
+    position: absolute;
+    left: 50%;
+    top: 50.6%;
+    width: 0;
+    height: 0;
+    z-index: 75;
+    pointer-events: none;
+  }
+
+  .sparks svg {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(.2);
+  }
+
+  .scene.open.bursting .sparks svg {
+    animation: sparkPop .95s cubic-bezier(.2, .8, .35, 1) forwards;
+  }
+
+  .sparks svg:nth-child(1) { --dx: -150px; --dy: -66px; animation-delay: .28s !important; }
+  .sparks svg:nth-child(2) { --dx: -96px;  --dy: -98px; animation-delay: .34s !important; }
+  .sparks svg:nth-child(3) { --dx: -36px;  --dy: -76px; animation-delay: .3s !important; }
+  .sparks svg:nth-child(4) { --dx: 62px;   --dy: -84px; animation-delay: .36s !important; }
+  .sparks svg:nth-child(5) { --dx: 120px;  --dy: -60px; animation-delay: .32s !important; }
+  .sparks svg:nth-child(6) { --dx: 168px;  --dy: -96px; animation-delay: .4s !important; }
+
+  @keyframes sparkPop {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(.2); }
+    25% { opacity: 1; }
+    100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.05) rotate(22deg); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .glow .trail, .glow .halo, .open-label, .cavity .letters, .cavity .letters .fl { animation: none !important; }
+    .flap { transition-duration: .01s; }
+  }
+</style>
+</head>
+<body>
+
+<div class="scene" id="scene">
+  <img class="base" src="img/base.png" alt="红色邮筒特写插画">
+
+  <!-- 箱内空间 -->
+  <div class="cavity" id="cavity" aria-hidden="true">
+    <svg class="letters" viewBox="0 0 668 428" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="es" x="-25%" y="-30%" width="150%" height="180%">
+          <feDropShadow dx="0" dy="4" stdDeviation="3.2" flood-color="#000" flood-opacity=".38"/>
+        </filter>
+        <filter id="soft" x="-30%" y="-90%" width="160%" height="280%">
+          <feGaussianBlur stdDeviation="8"/>
+        </filter>
+      </defs>
+
+      <ellipse cx="334" cy="424" rx="298" ry="18" fill="rgba(0,0,0,.4)" filter="url(#soft)"/>
+
+      <!-- 后排（更暗，被前排遮挡） -->
+      <g transform="translate(160,316) rotate(-6)">
+        <g class="fl" style="--amp:-8px; --dur:4.6s; --del:-1.2s">
+          <rect x="-84" y="-60" width="168" height="120" rx="7" fill="#e6dcc8" stroke="#a8907a" stroke-width="2.4" filter="url(#es)"/>
+          <path d="M-84 -60 L0 -17 L84 -60" fill="none" stroke="#a8907a" stroke-width="2.4"/>
+        </g>
+      </g>
+      <g transform="translate(338,304) rotate(2)">
+        <g class="fl" style="--amp:-9px; --dur:4.2s; --del:-2.6s">
+          <rect x="-90" y="-64" width="180" height="128" rx="7" fill="#ded4bf" stroke="#a8907a" stroke-width="2.4" filter="url(#es)"/>
+          <path d="M-90 -64 L0 -18 L90 -64" fill="none" stroke="#a8907a" stroke-width="2.4"/>
+          <rect x="46" y="-52" width="28" height="19" rx="2" fill="#c9cdb4" stroke="#a8907a" stroke-width="1.5"/>
+          <path d="M-60 4 q42 3 78 0 M-58 13 q32 2 54 0" stroke="#a8907a" stroke-width="1.5" fill="none" opacity=".5"/>
+        </g>
+      </g>
+      <g transform="translate(510,312) rotate(-3)">
+        <g class="fl" style="--amp:-8px; --dur:4.4s; --del:-0.5s">
+          <rect x="-82" y="-60" width="164" height="120" rx="7" fill="#d9d4c2" stroke="#a8907a" stroke-width="2.4" filter="url(#es)"/>
+          <path d="M-82 -60 L0 -18 L82 -60" fill="none" stroke="#a8907a" stroke-width="2.4"/>
+        </g>
+      </g>
+      <g transform="translate(606,332) rotate(3)">
+        <g class="fl" style="--amp:-7px; --dur:5s; --del:-3.1s">
+          <rect x="-54" y="-46" width="108" height="92" rx="6" fill="#d3d6c2" stroke="#a3a68e" stroke-width="2.2" filter="url(#es)"/>
+          <path d="M-54 -46 L0 -12 L54 -46" fill="none" stroke="#a3a68e" stroke-width="2.2"/>
+        </g>
+      </g>
+
+      <!-- 中排 -->
+      <g transform="translate(238,364) rotate(-3)">
+        <g class="fl" style="--amp:-10px; --dur:3.8s; --del:-0.8s">
+          <rect x="-93" y="-64" width="186" height="128" rx="7" fill="#f2e8d6" stroke="#b0987f" stroke-width="2.4" filter="url(#es)"/>
+          <path d="M-93 -64 L0 -19 L93 -64" fill="none" stroke="#b0987f" stroke-width="2.4"/>
+          <rect x="48" y="-52" width="28" height="19" rx="2" fill="#df9480" stroke="#b0987f" stroke-width="1.5"/>
+          <path d="M53 -47 h18" stroke="#f8e8dd" stroke-width="1.2" opacity=".8"/>
+        </g>
+      </g>
+      <g transform="translate(420,360) rotate(3)">
+        <g class="fl" style="--amp:-9px; --dur:4s; --del:-2.1s">
+          <rect x="-86" y="-60" width="172" height="120" rx="7" fill="#f6eddd" stroke="#b0987f" stroke-width="2.4" filter="url(#es)"/>
+          <path d="M-86 -60 L0 -17 L86 -60" fill="none" stroke="#b0987f" stroke-width="2.4"/>
+          <path d="M-56 6 q44 3 82 0 M-54 15 q34 2 58 0" stroke="#ab957c" stroke-width="1.5" fill="none" opacity=".5"/>
+        </g>
+      </g>
+      <g transform="translate(566,368) rotate(-4)">
+        <g class="fl" style="--amp:-10px; --dur:3.6s; --del:-1.7s">
+          <rect x="-71" y="-56" width="142" height="112" rx="6" fill="#efe4d1" stroke="#b0987f" stroke-width="2.2" filter="url(#es)"/>
+          <path d="M-71 -56 L0 -16 L71 -56" fill="none" stroke="#b0987f" stroke-width="2.2"/>
+        </g>
+      </g>
+
+      <!-- 前排（最亮，压住中排下缘） -->
+      <g transform="translate(192,402) rotate(-2)">
+        <g class="fl" style="--amp:-12px; --dur:3.6s; --del:-0.3s">
+          <rect x="-98" y="-68" width="196" height="136" rx="8" fill="#fdf8ef" stroke="#b39a80" stroke-width="2.6" filter="url(#es)"/>
+          <path d="M-98 -68 L0 -20 L98 -68" fill="none" stroke="#b39a80" stroke-width="2.6"/>
+          <circle cx="-66" cy="6" r="8" fill="#c96a52" stroke="#9e4a36" stroke-width="1.6"/>
+          <circle cx="-69" cy="3" r="2.2" fill="#e8917c" opacity=".8"/>
+        </g>
+      </g>
+      <g transform="translate(384,410) rotate(2)">
+        <g class="fl" style="--amp:-11px; --dur:3.9s; --del:-1.4s">
+          <rect x="-94" y="-66" width="188" height="132" rx="8" fill="#faf3e5" stroke="#b39a80" stroke-width="2.6" filter="url(#es)"/>
+          <path d="M-94 -66 L0 -19 L94 -66" fill="none" stroke="#b39a80" stroke-width="2.6"/>
+          <rect x="52" y="-52" width="30" height="20" rx="2" fill="#dd917d" stroke="#b39a80" stroke-width="1.5"/>
+          <path d="M57 -46 h20" stroke="#f8e8dd" stroke-width="1.2" opacity=".8"/>
+          <path transform="translate(64,10) scale(.62)" d="M0 -8 q-4 -8 -11 -4 q-8 5 -2 13 q3 4 13 11 q10 -7 13 -11 q6 -8 -2 -13 q-7 -4 -11 4" fill="#e08a74" opacity=".85"/>
+        </g>
+      </g>
+      <g transform="translate(548,404) rotate(-3)">
+        <g class="fl" style="--amp:-12px; --dur:3.5s; --del:-2.4s">
+          <rect x="-76" y="-60" width="152" height="120" rx="7" fill="#fbf6ec" stroke="#b39a80" stroke-width="2.4" filter="url(#es)"/>
+          <path d="M-76 -60 L0 -18 L76 -60" fill="none" stroke="#b39a80" stroke-width="2.4"/>
+          <path d="M-48 4 q38 3 70 0 M-46 12 q28 2 48 0" stroke="#ab957c" stroke-width="1.4" fill="none" opacity=".45"/>
+        </g>
+      </g>
+    </svg>
+    <div class="inner-top-shade"></div>
+  </div>
+
+  <!-- 盖子投影 -->
+  <div class="flap-shade"></div>
+
+  <!-- 可动盖子 -->
+  <div class="flap" id="flap" role="button" tabindex="0"
+       aria-label="打开邮筒盖板" aria-expanded="false">
+    <div class="face back"></div>
+    <div class="face front"></div>
+    <div class="frame"></div>
+    <div class="latch"></div>
+  </div>
+
+  <!-- 高亮轮廓 -->
+  <svg class="glow" viewBox="0 0 668 428" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="glowGradient" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#fff3c4"/>
+        <stop offset=".5" stop-color="#ffd267"/>
+        <stop offset="1" stop-color="#ffb84d"/>
+      </linearGradient>
+    </defs>
+    <rect class="halo" x="6" y="6" width="656" height="416" rx="17"/>
+    <rect class="trail" x="6" y="6" width="656" height="416" rx="17"/>
+    <rect class="base-line" x="6" y="6" width="656" height="416" rx="17"/>
+  </svg>
+
+  <!-- 小星星 -->
+  <div class="sparks" aria-hidden="true">
+    <svg viewBox="0 0 24 24"><path d="M12 1 L14.6 8.6 L22.5 8.9 L16.2 13.6 L18.4 21.2 L12 16.7 L5.6 21.2 L7.8 13.6 L1.5 8.9 L9.4 8.6 Z" fill="#ffe9a8"/></svg>
+    <svg viewBox="0 0 24 24"><path d="M12 2 L14 9 L21 11 L14 13.4 L12 20.6 L10 13.4 L3 11 L10 9 Z" fill="#fff6cf"/></svg>
+    <svg viewBox="0 0 24 24"><path d="M12 3 L13.8 9.2 L20 11 L13.8 12.8 L12 19 L10.2 12.8 L4 11 L10.2 9.2 Z" fill="#ffd267"/></svg>
+    <svg viewBox="0 0 24 24"><path d="M12 2 L14 9 L21 11 L14 13.4 L12 20.6 L10 13.4 L3 11 L10 9 Z" fill="#ffe9a8"/></svg>
+    <svg viewBox="0 0 24 24"><path d="M12 3 L13.8 9.2 L20 11 L13.8 12.8 L12 19 L10.2 12.8 L4 11 L10.2 9.2 Z" fill="#fff1bd"/></svg>
+    <svg viewBox="0 0 24 24"><path d="M12 1 L14.6 8.6 L22.5 8.9 L16.2 13.6 L18.4 21.2 L12 16.7 L5.6 21.2 L7.8 13.6 L1.5 8.9 L9.4 8.6 Z" fill="#ffd97e"/></svg>
+  </div>
+
+  <!-- 打开标签 -->
+  <button class="open-label" id="openLabel" type="button" aria-label="打开盖板">
+    <svg class="arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M20 17 C 13 16, 7 13, 5 6" stroke="#b26346" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M9.4 8.2 L4.8 5.4 L4.2 10.6" stroke="#b26346" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </svg>
+    <span class="txt">打开</span>
+  </button>
+</div>
+
+<script>
+  const scene = document.getElementById('scene');
+  const flap = document.getElementById('flap');
+  const label = document.getElementById('openLabel');
+  const labelText = label.querySelector('.txt');
+
+  /* ---------- 音效（Web Audio 合成，无外部文件） ---------- */
+  let actx = null;
+  function ensureCtx() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!actx) actx = new AC();
+    if (actx.state === 'suspended') actx.resume();
+    return actx;
+  }
+
+  function noiseBuf(ctx, dur) {
+    const n = Math.floor(ctx.sampleRate * dur);
+    const buf = ctx.createBuffer(1, n, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    return buf;
+  }
+
+  function playOpen() {
+    const ctx = ensureCtx(), t = ctx.currentTime;
+
+    // 锁扣“咔哒”
+    const click = ctx.createBufferSource();
+    click.buffer = noiseBuf(ctx, .05);
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass'; bp.frequency.value = 1700; bp.Q.value = 6;
+    const cg = ctx.createGain();
+    cg.gain.setValueAtTime(.22, t);
+    cg.gain.exponentialRampToValueAtTime(.001, t + .07);
+    click.connect(bp); bp.connect(cg); cg.connect(ctx.destination);
+    click.start(t);
+
+    // 铰链“吱呀”
+    const osc = ctx.createOscillator();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(165, t + .04);
+    osc.frequency.linearRampToValueAtTime(285, t + .38);
+    osc.frequency.linearRampToValueAtTime(235, t + .55);
+    const lfo = ctx.createOscillator();
+    lfo.frequency.value = 21;
+    const lg = ctx.createGain();
+    lg.gain.value = 16;
+    lfo.connect(lg); lg.connect(osc.frequency);
+    const bp2 = ctx.createBiquadFilter();
+    bp2.type = 'bandpass'; bp2.frequency.value = 850; bp2.Q.value = 2.2;
+    const g2 = ctx.createGain();
+    g2.gain.setValueAtTime(.0001, t + .03);
+    g2.gain.linearRampToValueAtTime(.045, t + .14);
+    g2.gain.exponentialRampToValueAtTime(.0006, t + .55);
+    osc.connect(bp2); bp2.connect(g2); g2.connect(ctx.destination);
+    osc.start(t + .03); osc.stop(t + .58);
+    lfo.start(t + .03); lfo.stop(t + .58);
+
+    // 开到位的闷响
+    const th = ctx.createOscillator();
+    th.type = 'sine';
+    th.frequency.setValueAtTime(150, t + .6);
+    th.frequency.exponentialRampToValueAtTime(72, t + .85);
+    const tg = ctx.createGain();
+    tg.gain.setValueAtTime(.0001, t + .58);
+    tg.gain.linearRampToValueAtTime(.1, t + .64);
+    tg.gain.exponentialRampToValueAtTime(.001, t + .9);
+    th.connect(tg); tg.connect(ctx.destination);
+    th.start(t + .58); th.stop(t + .95);
+  }
+
+  function playClose() {
+    const ctx = ensureCtx(), t = ctx.currentTime;
+
+    // 合上的闷响
+    const th = ctx.createOscillator();
+    th.type = 'sine';
+    th.frequency.setValueAtTime(175, t);
+    th.frequency.exponentialRampToValueAtTime(58, t + .3);
+    const tg = ctx.createGain();
+    tg.gain.setValueAtTime(.0001, t);
+    tg.gain.linearRampToValueAtTime(.16, t + .02);
+    tg.gain.exponentialRampToValueAtTime(.001, t + .34);
+    th.connect(tg); tg.connect(ctx.destination);
+    th.start(t); th.stop(t + .38);
+
+    // 锁扣“咔哒”
+    const click = ctx.createBufferSource();
+    click.buffer = noiseBuf(ctx, .04);
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass'; bp.frequency.value = 2500; bp.Q.value = 5;
+    const cg = ctx.createGain();
+    cg.gain.setValueAtTime(.16, t + .3);
+    cg.gain.exponentialRampToValueAtTime(.001, t + .38);
+    click.connect(bp); bp.connect(cg); cg.connect(ctx.destination);
+    click.start(t + .3);
+  }
+
+  let busy = false;
+
+  function setOpen(open) {
+    if (open === scene.classList.contains('open')) return;
+    scene.classList.toggle('open', open);
+    flap.setAttribute('aria-expanded', String(open));
+    flap.setAttribute('aria-label', open ? '关上邮筒盖板' : '打开邮筒盖板');
+    labelText.textContent = open ? '关上' : '打开';
+    label.setAttribute('aria-label', open ? '关上盖板' : '打开盖板');
+
+    try { open ? playOpen() : playClose(); } catch (e) { /* 无音频环境时静默 */ }
+
+    if (open) {
+      scene.classList.remove('bursting');
+      void scene.offsetWidth;
+      scene.classList.add('bursting');
+      window.setTimeout(() => scene.classList.remove('bursting'), 1600);
+    }
+  }
+
+  function toggle() {
+    if (busy) return;
+    busy = true;
+    setOpen(!scene.classList.contains('open'));
+    window.setTimeout(() => { busy = false; }, 380);
+  }
+
+  flap.addEventListener('click', toggle);
+  label.addEventListener('click', toggle);
+
+  flap.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') setOpen(false);
+  });
+</script>
+</body>
+</html>

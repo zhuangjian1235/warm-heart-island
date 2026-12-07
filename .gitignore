@@ -1,0 +1,12 @@
+# 本地临时与工具目录（不入库）
+Temp/
+.qoder/
+outputs/
+node_modules/
+
+# Qoder Sites 本地包（含构建产物与配置，不入库）
+*.qoder.site
+
+# 系统文件
+.DS_Store
+Thumbs.db
