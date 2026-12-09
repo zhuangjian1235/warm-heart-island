@@ -21,6 +21,7 @@ const NOTE_TABLE = 'notes';
 const VIEWS_TABLE = 'jy_views';
 const CONFIG_TABLE = 'jy_config';
 const LIST_LIMIT = 240;
+const PEOPLE_SCAN_LIMIT = 1000;       // 挂星人数统计的扫描上限：平台单查询行数上界内（实测 5000 会被适配器拒绝），小站规模远低于此
 const NOTE_LIST_LIMIT = 60;           // 便签墙只回最新 60 条，无分页参数
 const STAR_COLUMNS = 'id,body,sign,pos,created_at';
 const NOTE_COLUMNS = 'id,body,alias,created_at'; // 表里就没有 sign / owner_h，选择列表也不给它们出现的机会
@@ -256,6 +257,23 @@ export function application({ db, getUser, readEnv, chat }) {
     });
   }
 
+  // 挂星人数的真实口径：status=live 的星按 owner_h 去重计数。owner_h 只在服务端参与计数，
+  // 响应只回数字；计数失败不影响挂星本身——people 缺省，前端就不展示序号。
+  async function starPeople() {
+    try {
+      const rows = await read(db.from(STAR_TABLE).select('owner_h').eq('status', 'live').limit(PEOPLE_SCAN_LIMIT));
+      const owners = new Set();
+      for (const row of rows) {
+        if (row && typeof row.owner_h === 'string' && row.owner_h) owners.add(row.owner_h);
+      }
+      return owners.size;
+    } catch (error) {
+      // 只留可定位的一行，不带任何业务数据；前端照旧走「people 缺省不展示」的降级。
+      console.error('[starPeople]', error?.code || '', error?.message || String(error));
+      return null;
+    }
+  }
+
   async function publish(request) {
     const payload = await readJson(request, STAR_JSON_BYTES);
     exactKeys(payload, ['body', 'sign', 'ownerH', 'cid']);
@@ -270,7 +288,7 @@ export function application({ db, getUser, readEnv, chat }) {
       .select(REPLAY_COLUMNS).eq('owner_h', star.ownerH).eq('idempotency_key', star.cid).limit(1));
     if (prior.length === 1) {
       if (prior[0].body !== star.body || prior[0].sign !== star.sign) fail('idempotency_conflict');
-      return send({ ok: true, id: prior[0].id, status: prior[0].status });
+      return send({ ok: true, id: prior[0].id, status: prior[0].status, people: await starPeople() });
     }
 
     const viewerId = viewer(request);
@@ -287,14 +305,14 @@ export function application({ db, getUser, readEnv, chat }) {
     };
     const inserted = await write(db.from(STAR_TABLE)
       .insertIfAbsent(row, { onConflict: 'owner_h,idempotency_key' }).select('id,status'));
-    if (inserted.length === 1) return send({ ok: true, id: inserted[0].id, status: inserted[0].status });
+    if (inserted.length === 1) return send({ ok: true, id: inserted[0].id, status: inserted[0].status, people: await starPeople() });
 
     // 插入返回空 = 同一 (owner_h, cid) 已有行，即同命令重放；回读核对原文，绝不改写已有内容。
     const existing = await read(db.from(STAR_TABLE)
       .select(REPLAY_COLUMNS).eq('owner_h', star.ownerH).eq('idempotency_key', star.cid).limit(1));
     if (existing.length === 0) fail('write_result_unknown');
     if (existing[0].body !== star.body || existing[0].sign !== star.sign) fail('idempotency_conflict');
-    return send({ ok: true, id: existing[0].id, status: existing[0].status });
+    return send({ ok: true, id: existing[0].id, status: existing[0].status, people: await starPeople() });
   }
 
   // #8 POST /api/notes —— 与挂星同形，但三点不同：无 sign（代号服务端发）、判定换 judgeNoteShare、额度换 note。

@@ -11639,6 +11639,7 @@ window.JY = window.JY || {};
   var data = null;
   var mode = 'all';
   var busy = false;
+  var hungPeople = null;   /* 本次挂星服务端回的人数；请求比弹层动画快时靠它兜底 */
 
   function blank() {
     return { pending: [], mine: [], board: [], boardAt: '', lastSign: '', seen: [], drew: [] };
@@ -11892,32 +11893,33 @@ window.JY = window.JY || {};
       wrap.appendChild(b);
     });
   }
-  /* 挂上这瓶之后是树上的第几位：现有星（我挂的 ∪ 店里板上的 ∪ 存星）数一遍 +1 */
-  function hungOrdinal() {
-    var seen = {}, n = 0;
-    (data.mine || []).forEach(function (m) {
-      if (!m || !m.body || m.state === 'off') return;
-      n++;
-      if (m.id) seen[m.id] = 1;
-    });
-    (data.board || []).forEach(function (b) {
-      if (!b || !b.body || (b.id && seen[b.id])) return;
-      n++;
-      if (b.id) seen[b.id] = 1;
-    });
-    return n + (JY.starSeeds || []).length + 1;
+  /* 挂好了：人数用服务端返回的真实口径（挂在树上的星按人去重后的总数），缺省就不展示序号 */
+  function validPeople(n) {
+    return typeof n === 'number' && isFinite(n) && n >= 1 ? Math.floor(n) : null;
   }
   function showHungOrdinal(n, localOnly) {
+    n = validPeople(n);
+    if (n == null && !localOnly) n = validPeople(hungPeople);
     openModal('挂好了');
     $('#starModalBody').innerHTML =
       '<div class="star-hung">' +
       '<p class="star-hung-kicker">' + (localOnly ? '这颗星先留在你自己的树上' : '星星瓶已经挂到树上，谢谢你留给下一个人') + '</p>' +
-      '<p class="star-hung-num">你是第 <b>' + n + '</b> 个</p>' +
+      '<div id="starHungNum"' + (n == null ? ' hidden' : '') + '>' +
+      '<p class="star-hung-num">你是第 <b>' + (n == null ? '' : n) + '</b> 个</p>' +
       '<p class="star-hung-sub">在星星树上挂星星的人</p>' +
+      '</div>' +
       (localOnly ? '<p class="star-hung-note">它先只挂在你的树上；等送上去以后，来坐的人也能看到。</p>' : '') +
       '</div>';
     $('#starModalActions').innerHTML = '<button class="cta small" id="starModalOk" type="button">好</button>';
     $('#starModalOk').addEventListener('click', closeModal);
+  }
+  /* 挂星请求是异步的：弹层先开，人数等店里回了再补上；弹层已关就什么都不做 */
+  function updateHungOrdinal(n) {
+    var box = $('#starHungNum');
+    if (!box) return;
+    var ok = validPeople(n);
+    box.hidden = ok == null;
+    if (ok != null) box.querySelector('b').textContent = String(ok);
   }
   function openBottleForm() {
     var m = $('#bottleModal');
@@ -11935,7 +11937,6 @@ window.JY = window.JY || {};
     if (!b) { toast('先写一句想留下的话。', 'warn'); $('#bottleBody').focus(); return; }
     if (cpLen(b) > BOTTLE_MAX) { toast('这句超过 ' + BOTTLE_MAX + ' 字了，删一点。', 'warn'); return; }
     if (cpLen(sg) > SIGN_MAX) { toast('署名超过 ' + SIGN_MAX + ' 字了。', 'warn'); return; }
-    var ord = hungOrdinal();
     var item = {
       id: 'local-' + Date.now(), body: b, sign: sg || '匿名的星',
       day: todayKey(), state: 'local-only', spot: nextBottleSpot()
@@ -11943,6 +11944,7 @@ window.JY = window.JY || {};
     data.mine.unshift(item);
     data.lastSign = item.sign;
     persist();
+    hungPeople = null;
     if (JY.site.canSite()) publishBottle(item, JY.site.cid4());
     var m = $('#bottleModal');
     m.classList.add('is-roll');
@@ -11950,7 +11952,7 @@ window.JY = window.JY || {};
       m.hidden = true;
       m.classList.remove('is-roll');
       renderBottles(item.id);
-      showHungOrdinal(ord);
+      showHungOrdinal(null);
     }, 820);
   }
 
@@ -11973,6 +11975,8 @@ window.JY = window.JY || {};
             item.id = d.id;
             item.state = 'live';
             persist();
+            hungPeople = validPeople(d.people);
+            updateHungOrdinal(hungPeople);
             toast('这句已经送到树上，来坐的人都能看到。');
             refresh(true);
           } else {
@@ -12060,11 +12064,10 @@ window.JY = window.JY || {};
       '<button class="cta small" id="starPublish" type="button"' + (can ? '' : ' disabled') + '>挂上去</button>';
 
     $('#starLocal').addEventListener('click', function () {
-      var ord = hungOrdinal();
       data.mine.unshift({ id: 'local-' + Date.now(), body: body, sign: signOut, day: todayKey(), state: 'local-only' });
       data.lastSign = signOut;
       persist(); render();
-      showHungOrdinal(ord, true);
+      showHungOrdinal(null, true);
     });
     $('#starBackEdit').addEventListener('click', function () { openForm({ body: body, sign: sign, hint: '' }); });
     $('#starPublish').addEventListener('click', function () {
@@ -12097,11 +12100,11 @@ window.JY = window.JY || {};
               return;
             }
             if (d && d.id) {
-              var ord = hungOrdinal();
               data.mine.unshift({ id: d.id, body: body, sign: signOut, day: todayKey(), state: 'live' });
               data.lastSign = signOut;
               persist(); render();
-              showHungOrdinal(ord);
+              hungPeople = validPeople(d.people);
+              showHungOrdinal(hungPeople);
             } else {
               data.pending.unshift({ cid: item.cid, body: body, sign: signOut, at: Date.now(), state: 'pending' });
               persist(); closeModal();

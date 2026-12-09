@@ -61,10 +61,11 @@ async function main() {
     const published = await world.hit('/api/stars', {
       method: 'POST', idempotency: cid, payload: { body: CLEAN, sign: '小舟', ownerH: OWNER_A, cid },
     });
-    check('§0.3-3 POST <base>/api/stars（头 Idempotency-Key: <cid>）→ {"ok":true,"id":"<uuid>","status":"live"}',
+    check('§0.3-3 POST <base>/api/stars（头 Idempotency-Key: <cid>）→ {"ok":true,"id":"<uuid>","status":"live","people":<n>}',
       published.status === 200 && published.json?.ok === true
       && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(String(published.json?.id))
-      && published.json?.status === 'live',
+      && published.json?.status === 'live'
+      && Number.isSafeInteger(published.json?.people) && published.json.people >= 1,
       `status=${published.status} body=${published.text}`);
 
     const off = await world.hit('/api/stars/off', { method: 'POST', payload: { ownerH: OWNER_A, id: published.json?.id } });
