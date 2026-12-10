@@ -7764,6 +7764,7 @@ window.JY = window.JY || {};
       hideBoxCover();
     }
     if (id === 'star') { if (JY.starRefresh) JY.starRefresh(); }
+    if (id === 'hollow') { if (JY.noteRefresh) JY.noteRefresh(); }
     if (scene) { panel.scrollTop = 0; mountDock(panel); }
     else { unmountDock(); window.scrollTo({ top: 0, behavior: REDUCE ? 'auto' : 'smooth' }); }
     if (id === 'hollow' && !wasActive) {
@@ -12664,6 +12665,15 @@ window.JY = window.JY || {};
     var nb = $('#noteShareBtn');
     if (nb) nb.addEventListener('click', function () { share(nb.dataset.src || ($('#worryInput') ? $('#worryInput').value.trim() : '')); });
     if (JY.site.canSite()) window.addEventListener('online', function () { refreshWall(true); });
+    if (JY.site.canSite()) {
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') refreshWall(true);
+      });
+      setInterval(function () {
+        var panel = $('#panel-hollow');
+        if (document.visibilityState === 'visible' && panel && panel.classList.contains('is-active')) refreshWall(true);
+      }, 45000);
+    }
   };
 
   /* ── 首屏访客行 ── */
