@@ -637,24 +637,26 @@ async function main() {
       shows('starRows', db.dump('stars').length));
   }
 
-  // ⑰ 同一 ownerH 同日连打五次 /api/views：只占一个序号
+  // ⑰ 同一 ownerH 同日连打五次 /api/views：只占一个序号，total 恒为 1
   {
     const { db, handle } = world();
     const day = dayKey();
     const statuses = [];
     const seqs = [];
+    const totals = [];
     for (let i = 0; i < 5; i += 1) {
       const r = await call(handle, '/api/views', { method: 'POST', payload: { ownerH: OWNER_A } });
       statuses.push(r.status);
       seqs.push(r.json?.seq);
+      totals.push(r.json?.total);
       if (r.json?.day !== day) statuses.push('day-mismatch');
     }
     const counter = db.dump('jy_limiter').find((row) => row.key === `views:${day}`)?.attempt_count;
     const viewRows = db.dump('jy_views');
-    check('⑰ 同一 ownerH 同一天连打 5 次 → 五次同一 seq、jy_views 只有一行、计数器只自增一次',
-      statuses.length === 5 && new Set(seqs).size === 1 && seqs[0] === 1
+    check('⑰ 同一 ownerH 同一天连打 5 次 → 五次同一 seq、total 恒为 1、jy_views 只有一行、计数器只自增一次',
+      statuses.length === 5 && new Set(seqs).size === 1 && seqs[0] === 1 && totals.every((t) => t === 1)
       && viewRows.length === 1 && viewRows[0].seq === 1 && viewRows[0].day === day && counter === 1,
-      `${shows('statuses', statuses)} ${shows('seqs', seqs)} ${shows('viewRows', viewRows.length)} ${shows('counter', counter)}`);
+      `${shows('statuses', statuses)} ${shows('seqs', seqs)} ${shows('totals', totals)} ${shows('viewRows', viewRows.length)} ${shows('counter', counter)}`);
     const ownerBucketRows = db.dump('jy_limiter').filter((row) => row.key === `views:${OWNER_A.slice(0, 16)}`);
     check('⑰b 第二次起零写入、零限流消耗（步骤①命中即返回，省的是钱和写库）',
       viewRows.length === 1 && ownerBucketRows.length === 1 && ownerBucketRows[0].attempt_count === 1 && counter === 1,
@@ -674,21 +676,31 @@ async function main() {
     const { db, handle } = world();
     const owners = [OWNER_A, OWNER_B, OWNER_C, OWNER_D];
     const got = [];
+    const totals = [];
     for (const ownerH of owners) {
       const r = await call(handle, '/api/views', { method: 'POST', payload: { ownerH } });
       got.push(r.json?.seq);
+      totals.push(r.json?.total);
     }
-    check('⑱ 四个不同 ownerH 同日各占一号：seq 互不相同且严格递增 1..4（序号来自 CAS 计数器）',
-      new Set(got).size === 4 && got.join(',') === '1,2,3,4' && db.dump('jy_views').length === 4,
-      shows('seqs', got));
-    const concurrent = world();
+    check('⑱ 四个不同 ownerH 同日各占一号：seq 依次 1..4 且 total 依次 1..4（序号来自 CAS 计数器）',
+      new Set(got).size === 4 && got.join(',') === '1,2,3,4' && totals.join(',') === '1,2,3,4'
+      && db.dump('jy_views').length === 4,
+      `${shows('seqs', got)} ${shows('totals', totals)}`);
     const day = dayKey();
+    const counterBefore = db.dump('jy_limiter').find((row) => row.key === `views:${day}`)?.attempt_count;
+    const revisit = await call(handle, '/api/views', { method: 'POST', payload: { ownerH: OWNER_A } });
+    const counterAfter = db.dump('jy_limiter').find((row) => row.key === `views:${day}`)?.attempt_count;
+    check('⑱c 已有行重复访问（缓存路径）：total 停在当日总数 4、seq 不变、jy_limiter 取号计数器一格都没被推进',
+      revisit.status === 200 && revisit.json?.seq === 1 && revisit.json?.total === 4
+      && counterBefore === 4 && counterAfter === 4 && db.dump('jy_views').length === 4,
+      `${shows('body', revisit.json)} ${shows('counter', [counterBefore, counterAfter])}`);
+    const concurrent = world();
     concurrent.db.control.nextWrite = 'race';
     concurrent.db.control.nextWriteTable = 'jy_views';
     concurrent.db.control.raceRow = { day, owner_h: OWNER_A, seq: 9 };
     const raced = await call(concurrent.handle, '/api/views', { method: 'POST', payload: { ownerH: OWNER_A } });
-    check('⑱b 并发下另一路先插了同一行 → 回读那一行的 seq、自己刚取的号作废（宁可空洞，不能两人同一序号）',
-      raced.status === 200 && raced.json?.seq === 9 && concurrent.db.dump('jy_views').length === 1,
+    check('⑱b 并发下另一路先插了同一行 → 回读那一行的 seq、自己刚取的号作废（宁可空洞，不能两人同一序号；total 用 seq 兜底仍为 9）',
+      raced.status === 200 && raced.json?.seq === 9 && raced.json?.total === 9 && concurrent.db.dump('jy_views').length === 1,
       shows('body', raced.json));
   }
 

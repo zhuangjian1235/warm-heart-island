@@ -94,7 +94,9 @@ node dev/probe.mjs --base=https://<站点域名>/functions/v1/app --chat=5 --str
 | 7 | `/api/notes` | GET | — | `{ok:true,rows:[{id,body,alias,created_at}],serverNow}`（匿名、最新 **60** 条、只含 `status='live'`、**无分页参数**） | `database_not_configured` |
 | 8 | `/api/notes` | POST | `{body,ownerH,cid}` + `Idempotency-Key: cid`（**无 `sign`**） | `{ok:true,id,status,alias}` | 与 #3 同一套码 |
 | 9 | `/api/notes/off` | POST | `{ownerH,id}` | `{ok:true}`；非本人/不存在一律 404（与 #4 同形） | 与 #4 同一套码 |
-| 10 | `/api/views` | POST | `{ownerH}`（只吃这一个字段） | `{ok:true,day:'YYYY-MM-DD',seq:N}` | `invalid_input` `payload_too_large` `rate_limited` `limiter_busy` `database_not_configured` `write_result_unknown` `write_rejected` |
+| 10 | `/api/views` | POST | `{ownerH}`（只吃这一个字段） | `{ok:true,day:'YYYY-MM-DD',seq:N,total:N}` | `invalid_input` `payload_too_large` `rate_limited` `limiter_busy` `database_not_configured` `write_result_unknown` `write_rejected` |
+
+`/api/views` 的 `total` = **当日实际发出的座位号总数**（取号计数器 `jy_limiter.key='views:'+day` 的 `attempt_count`，与 `seq` 是同一个计数器；读取失败或行不存在时用 `seq` 兜底，保证 `total` ≥ 任意已发出的 `seq`）。前端「你是第 N 位来坐坐的客人」里的 N 取的就是 `total`，同一时刻全站同一个数；`seq` 只是单台设备的当日座位号，仅在旧接口没有 `total` 时兜底。并发下 `seq` 允许空洞，但 `total` 不会被读小。
 
 另有三条 **`PROBE_ENABLED` 门控探针**（`/api/probe/sleep`、`/api/probe/stream`、`/api/probe/headers`）：**不是契约的一部分、不是公开能力**，环境变量不为 `'1'` 时与未知路径一样 404（断言 ㉑）。只在 Stage C 的测试站临时打开，看完关掉。**✅ 已照此关掉**：2026-11-25 用户把 `PROBE_ENABLED` 清成 `0`，三条探针线上复验全 404、`/api/health` 对照组 200（详见 §5 第 7 条）。
 

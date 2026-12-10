@@ -1060,13 +1060,6 @@ html.no-motion .hstep { animation: none; }
 .flow-skip-link .link-btn { font-size: 12.5px; }
 .listen-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 16px; }
 .listen-btn { position: relative; }
-.listen-dot {
-  display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #e6554d;
-  margin-left: 7px; vertical-align: 1px; box-shadow: 0 0 0 2px rgba(230, 85, 77, .25);
-  animation: dotPulse 1.6s ease-in-out infinite;
-}
-@keyframes dotPulse { 50% { box-shadow: 0 0 0 5px rgba(230, 85, 77, .1); } }
-html.no-motion .listen-dot { animation: none; }
 
 /* 回信弹窗 */
 .reply-box { width: min(580px, 100%); position: relative; }
@@ -2696,10 +2689,11 @@ html.no-motion .jar, html.no-motion .star-pop, html.no-motion .star-sky, html.no
 .nb-tip { margin: 8px 0 14px; font-size: 12px; line-height: 1.8; color: var(--sky-mute); letter-spacing: .02em; }
 .nb-tip b { color: var(--sky-ink); font-weight: 600; }
 
-.nb-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 20px 14px; padding: 10px 2px 6px; }
+.nb-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(106px, 1fr)); gap: 14px 10px; padding: 8px 2px 4px; }
 .nb-card {
   --nb-rot: 0deg;
-  position: relative; padding: 16px 13px 12px;
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  min-height: 56px; padding: 14px 9px 10px; text-align: center;
   border: 1px solid rgba(240, 178, 99, .22); border-radius: 3px;
   background: linear-gradient(180deg, rgba(247, 237, 216, .95), rgba(239, 225, 198, .92));
   color: var(--ink); box-shadow: 0 8px 18px rgba(0, 0, 0, .22);
@@ -2709,8 +2703,8 @@ html.no-motion .jar, html.no-motion .star-pop, html.no-motion .star-sky, html.no
   animation: nbRise .35s ease both;
 }
 .nb-card::before {
-  content: ''; position: absolute; top: -8px; left: 50%;
-  width: 52px; height: 15px; transform: translateX(-50%) rotate(-2.5deg);
+  content: ''; position: absolute; top: -7px; left: 50%;
+  width: 38px; height: 13px; transform: translateX(-50%) rotate(-2.5deg);
   background: rgba(240, 178, 99, .36);
   border-left: 1px dashed rgba(255, 246, 225, .5);
   border-right: 1px dashed rgba(255, 246, 225, .5);
@@ -2722,13 +2716,9 @@ html.no-motion .jar, html.no-motion .star-pop, html.no-motion .star-sky, html.no
   z-index: 3;
 }
 .nb-card.is-mine { border-color: rgba(240, 178, 99, .72); box-shadow: 0 8px 20px rgba(240, 178, 99, .18); }
-.nb-body {
-  margin: 0; font-family: var(--serif); font-size: 13px; line-height: 1.8; color: var(--ink);
-  white-space: pre-wrap; word-break: break-word;
-  display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden;
-}
-.nb-foot { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; margin-top: 12px; font-size: 10.5px; color: var(--ink-soft); }
 .nb-alias { font-family: var(--hand); font-size: 12.5px; letter-spacing: .05em; color: var(--ink); }
+.nb-card .nb-alias { font-size: 13px; line-height: 1.5; word-break: break-word; }
+.nb-card .badge-note { margin-left: 0; font-size: 9.5px; }
 .badge-note { margin-left: auto; font-size: 10px; letter-spacing: .06em; color: var(--ink-soft); }
 .nb-off { border: 0; padding: 0; background: none; color: #a4564c; font: inherit; font-size: 11px; text-decoration: underline; cursor: pointer; }
 .nb-empty { grid-column: 1 / -1; padding: 34px 8px; text-align: center; color: var(--sky-mute); font-size: 13px; letter-spacing: .05em; }
@@ -2795,8 +2785,8 @@ html.no-motion .jar, html.no-motion .star-pop, html.no-motion .star-sky, html.no
 
 @media (max-width: 640px) {
   .note-board { padding: 16px 12px 8px; }
-  .nb-list { grid-template-columns: repeat(auto-fill, minmax(142px, 1fr)); gap: 18px 10px; }
-  .nb-body { font-size: 12.5px; -webkit-line-clamp: 5; }
+  .nb-list { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 13px 8px; }
+  .nb-card { min-height: 52px; padding: 12px 7px 9px; }
 }
 
 html.no-motion .nb-card { animation: none !important; transition: none !important; }
@@ -4257,17 +4247,17 @@ html.no-motion .season-fx { display: none; }
             <button class="chip is-on" type="button" role="radio" aria-checked="true" data-pub="0">🔒 不公开 · 只给回信的人</button>
             <button class="chip" type="button" role="radio" aria-checked="false" data-pub="1">📃 公开 · 匿名留给路过的人</button>
           </div>
-          <p class="tip" id="publicTip">不公开：这封信只留在你和回信的人之间。公开：匿名放进「听听他人的烦恼」，同路人能看到它、也能留言；回信和身份都不会带上去。</p>
+          <p class="tip" id="publicTip">不公开：这封信只留在你和回信的人之间。公开：回信后会请你再确认一次，把这段话匿名贴进「今日便签墙」，所有来坐的人都看得到；回信和身份都不会带上去。</p>
 
           <button class="cta" id="sendBtn" type="button">投进信箱 <span class="arrow">➜</span></button>
           <p class="tip" id="engineTip"></p>
           <p class="visit" id="visitLine" hidden></p>
 
           <div class="listen-row">
-            <button class="ghost listen-btn" id="listenBtn" type="button">🎧 听听他人的烦恼<i class="listen-dot" id="listenDot" hidden></i></button>
+            <button class="ghost listen-btn" id="listenBtn" type="button">🎧 听听他人的烦恼</button>
             <button class="mini" id="showReplyBtn" type="button" hidden>📬 看看上一封回信</button>
           </div>
-          <p class="tip" id="listenHint">像朋友圈一样，能看到所有同路人愿意分享的烦恼和留言；想搭话就写一句，不想留言、只看看也很好。</p>
+          <p class="tip" id="listenHint">和「今日便签墙」是同一面墙：能看到所有同路人愿意匿名公开的烦恼。只是看看，也很好。</p>
           <p class="sr-only" id="srStatus" role="status" aria-live="polite"></p>
         </div>
       </div>
@@ -6671,8 +6661,7 @@ window.JY = window.JY || {};
     sound: 'jy.sound', seen: 'jy.seen', amb: 'jy.amb', vol: 'jy.vol',
     personas: 'jy.personas', themes: 'jy.themes', customTheme: 'jy.customTheme', hole: 'jy.hole',
     pPersona: 'jy.persona',
-    star: 'jy.star', note: 'jy.note', visit: 'jy.visit', uid: 'jy.uid',
-    listen: 'jy.listen', listenSeen: 'jy.listenSeen', listenSeed: 'jy.listenSeed'
+    star: 'jy.star', note: 'jy.note', visit: 'jy.visit', uid: 'jy.uid'
   };
   function load(k, dflt) {
     try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : dflt; } catch (e) { return dflt; }
@@ -8350,7 +8339,7 @@ window.JY = window.JY || {};
       x.setAttribute('aria-checked', String(on));
     });
     var tip = $('#publicTip');
-    if (tip) tip.textContent = '不公开：这封信只留在你和回信的人之间。公开：匿名贴进「听听他人的烦恼」，同路人能看到它、也能留言；回信和身份都不会带上去。';
+    if (tip) tip.textContent = '不公开：这封信只留在你和回信的人之间。公开：回信后会请你再确认一次，把这段话匿名贴进「今日便签墙」，所有来坐的人都看得到；回信和身份都不会带上去。';
   }
 
   function initHollowFlow() {
@@ -8373,138 +8362,43 @@ window.JY = window.JY || {};
         state.pubShare = on ? 1 : 0;
         var tip = $('#publicTip');
         if (tip) tip.textContent = on
-          ? '公开只会贴你写的这段话和匿名代号，不会带上回信和你的身份；喜欢的话，同路人还能在下面留言。'
-          : '不公开：这封信只留在你和回信的人之间。公开：匿名贴进「听听他人的烦恼」，同路人能看到它、也能留言；回信和身份都不会带上去。';
+          ? '公开只会贴你写的这段话和店里发的匿名代号，不会带上回信和你的身份。回信写完后会弹出逐字确认，确认了才贴上墙。'
+          : '不公开：这封信只留在你和回信的人之间。公开：回信后会请你再确认一次，把这段话匿名贴进「今日便签墙」，所有来坐的人都看得到；回信和身份都不会带上去。';
       });
     });
     var lb = $('#listenBtn');
     if (lb) lb.addEventListener('click', openListenModal);
     var srb = $('#showReplyBtn');
     if (srb) srb.addEventListener('click', openReplyModal);
-    window.addEventListener('storage', function (e) {
-      if (e.key !== KEY.listen && e.key !== KEY.listenSeen) return;
-      updateListenDot();
-      var lm = $('#listenModal');
-      if (lm && !lm.hidden) renderListenList();
-    });
-    ensureSeedShares();
-    updateListenDot();
   }
 
-  /* ══ 回信弹窗 + 本地匿名分享墙（听听他人的烦恼） ═══════ */
-  var SESS = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-  var MY_ALIAS = (function () {
-    var a = ['路过的', '夜里的', '迟到的', '安静的', '撑伞的', '靠窗的', '赶路的', '不具名的'];
-    var b = ['橘子', '小灯', '纸鹤', '北风', '小岛', '旅人', '月亮', '银杏', '海盐', '信鸽'];
-    return a[Math.floor(Math.random() * a.length)] + b[Math.floor(Math.random() * b.length)];
-  })();
-
-  function getShares() { var x = load(KEY.listen, []); return Array.isArray(x) ? x : []; }
-  function saveShares(list) { save(KEY.listen, list); }
-  function getSeenAt() { var v = load(KEY.listenSeen, 0); return Number(v) || 0; }
-  function markSeen() { save(KEY.listenSeen, Date.now()); }
-
-  function fmtShareTime(ts) {
-    var d = new Date(ts), now = new Date();
+  /* ══ 回信弹窗 + 「听听他人的烦恼」（和「今日便签墙」是同一份服务器数据） ═══ */
+  function fmtIso(iso) {
+    var d = new Date(iso), now = new Date();
+    if (!iso || isNaN(d.getTime())) return '';
     var hm = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
     if (d.toDateString() === now.toDateString()) return hm;
     return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + hm;
   }
 
-  function newShareId() { return 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
-
-  /* 第一次打开时放进几条同路人的烦恼，让墙像一个有人气的朋友圈 */
-  function seedShares() {
-    var now = Date.now(), H = 36e5, D = 864e5;
-    return [
-      { id: 'seed1', alias: '靠窗的银杏', sess: 'seed', mine: false, ts: now - 2 * D - 3 * H,
-        body: '考研二战第三年，今天又刷到有人晒录取通知书。我笑着点了赞，回了房间才敢难过。',
-        comments: [{ alias: '赶路的纸鹤', sess: 'seed', ts: now - D, body: '能一边难过一边继续走，你已经很勇敢了。' }] },
-      { id: 'seed2', alias: '夜里的海盐', sess: 'seed', mine: false, ts: now - 26 * H,
-        body: '爸爸住院了，我白天上班晚上陪床，跟谁都说“没事”。',
-        comments: [{ alias: '撑伞的小灯', sess: 'seed', ts: now - 24 * H, body: '“没事”说多了会很累，在这儿可以不用说。' },
-          { alias: '路过的月亮', sess: 'seed', ts: now - 20 * H, body: '记得给自己也买一份热饭。' }] },
-      { id: 'seed3', alias: '不具名的橘子', sess: 'seed', mine: false, ts: now - 7 * H,
-        body: '和最好的朋友渐渐没话说了，聊天框停在三个月前，我不知道该怎么开口。',
-        comments: [{ alias: '迟到的北风', sess: 'seed', ts: now - 5 * H, body: '发一句“最近怎么样”就够了，真的朋友不会怪你迟到。' }] },
-      { id: 'seed4', alias: '安静的信鸽', sess: 'seed', mine: false, ts: now - 3 * H,
-        body: '今天第一次去看心理医生，坐在走廊里手心全是汗。',
-        comments: [] }
-    ];
-  }
-
-  function ensureSeedShares() {
-    if (load(KEY.listenSeed, 0)) return;
-    if (!getShares().length) saveShares(seedShares());
-    save(KEY.listenSeed, 1);
-  }
-
-  function addLocalShare(body) {
-    var shares = getShares();
-    shares.unshift({ id: newShareId(), body: body, alias: MY_ALIAS, ts: Date.now(), mine: true, sess: SESS, comments: [] });
-    saveShares(shares);
-    updateListenDot();
-    toast('已匿名贴进「听听他人的烦恼」，同路人可以看到它了。');
-  }
-
-  function unseenComments() {
-    var seen = getSeenAt(), n = 0;
-    getShares().forEach(function (s) {
-      if (!s.mine) return;
-      (s.comments || []).forEach(function (c) {
-        if (c.sess !== SESS && c.ts > seen) n++;
-      });
-    });
-    return n;
-  }
-
-  function updateListenDot() {
-    var on = unseenComments() > 0;
-    $$('.listen-dot').forEach(function (d) { d.hidden = !on; });
-  }
-
-  /* 渲染之前先把"哪些算新"记下来，避免更新已读后新标记消失 */
-  function renderListenList(seenBefore) {
+  function renderListenList() {
     var box = $('#listenList');
     if (!box) return;
-    var seen = typeof seenBefore === 'number' ? seenBefore : getSeenAt();
-    var shares = getShares().slice().sort(function (a, b) { return b.ts - a.ts; });
-    if (!shares.length) {
+    var items = JY.noteList ? JY.noteList() : [];
+    if (!items.length) {
       box.innerHTML = '<div class="listen-empty"><div style="font-size:34px;opacity:.6">🍊</div>' +
-        '还没有人把烦恼放到这里。<br>写完信、选择「公开」的话，你的烦恼会匿名出现在这儿。</div>';
+        '今天还没有人留下话。<br>写一件烦恼、选择「公开」，逐字确认之后它就会匿名出现在这儿。</div>';
       return;
     }
-    box.innerHTML = shares.map(function (s) {
-      var cs = (s.comments || []).slice().sort(function (a, b) { return a.ts - b.ts; });
-      var csHTML = cs.map(function (c) {
-        var isNew = s.mine && c.sess !== SESS && c.ts > seen;
-        return '<div class="lc-comment"><b>' + esc(c.alias) + '</b>' + esc(c.body) +
-          '<time>' + fmtShareTime(c.ts) + '</time>' + (isNew ? '<span class="new">新</span>' : '') + '</div>';
-      }).join('');
-      return '<div class="listen-card" data-id="' + s.id + '">' +
-        '<div class="lc-head"><span class="lc-alias">' + esc(s.alias) +
-        (s.mine ? ' <span class="lc-mine">· 你分享的</span>' : '') + '</span>' +
-        '<span>' + fmtShareTime(s.ts) + '</span></div>' +
-        '<p class="lc-body">' + esc(s.body) + '</p>' +
-        (csHTML ? '<div class="lc-comments">' + csHTML + '</div>' : '') +
-        '<div class="lc-form"><input class="lc-input" maxlength="120" type="text" placeholder="留一句接住 TA 的话…" aria-label="留言"><button class="mini lc-send" type="button">留言</button></div>' +
+    box.innerHTML = items.map(function (it) {
+      var r = it.row;
+      return '<div class="listen-card">' +
+        '<div class="lc-head"><span class="lc-alias">' + esc(r.alias || '匿名的同路人') +
+        (it.mine ? ' <span class="lc-mine">· 你分享的</span>' : '') + '</span>' +
+        '<span>' + fmtIso(r.created_at) + '</span></div>' +
+        '<p class="lc-body">' + esc(r.body).replace(/\n/g, '<br>') + '</p>' +
         '</div>';
     }).join('');
-  }
-
-  function addComment(id, input) {
-    var text = (input.value || '').trim();
-    if (!text) { toast('写一句再放下吧。', 'warn'); input.focus(); return; }
-    var shares = getShares();
-    var s = shares.filter(function (x) { return x.id === id; })[0];
-    if (!s) { toast('这条烦恼已经不在了。', 'warn'); renderListenList(); return; }
-    s.comments = s.comments || [];
-    s.comments.push({ ts: Date.now(), body: text, alias: MY_ALIAS, sess: SESS });
-    saveShares(shares);
-    markSeen();
-    renderListenList();
-    updateListenDot();
-    toast('留言放下了。');
   }
 
   function ensureListenModal() {
@@ -8518,7 +8412,7 @@ window.JY = window.JY || {};
       '<div class="modal-box listen-box" role="dialog" aria-modal="true" aria-labelledby="listenTitle">' +
       '<button class="reply-x" id="listenClose" type="button" aria-label="关闭">✕</button>' +
       '<h3 id="listenTitle">听听他人的烦恼</h3>' +
-      '<p class="modal-note">像翻一翻同路人的朋友圈：这里的烦恼都由他们匿名公开——想搭话就留一句，不想留言、只是看看，也很好。</p>' +
+      '<p class="modal-note">和「今日便签墙」是同一面墙：这些烦恼都由同路人匿名公开。只是看看，也很好。</p>' +
       '<div class="listen-list" id="listenList"></div>' +
       '</div>';
     document.body.appendChild(m);
@@ -8527,32 +8421,14 @@ window.JY = window.JY || {};
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && !m.hidden) closeListenModal();
     });
-    var list = $('#listenList');
-    list.addEventListener('click', function (e) {
-      var btn = e.target.closest ? e.target.closest('.lc-send') : null;
-      if (!btn) return;
-      var card = btn.closest('.listen-card');
-      addComment(card.dataset.id, $('.lc-input', card));
-    });
-    list.addEventListener('keydown', function (e) {
-      if (e.key !== 'Enter') return;
-      var input = e.target;
-      if (!input.classList || !input.classList.contains('lc-input')) return;
-      e.preventDefault();
-      var card = input.closest('.listen-card');
-      addComment(card.dataset.id, input);
-    });
     return m;
   }
 
   function openListenModal() {
     ensureListenModal();
-    ensureSeedShares();
-    var seenBefore = getSeenAt();
-    renderListenList(seenBefore);
-    markSeen();
-    updateListenDot();
+    renderListenList();
     $('#listenModal').hidden = false;
+    if (JY.noteQuietRefresh) JY.noteQuietRefresh().then(renderListenList, renderListenList);
   }
   function closeListenModal() {
     var m = $('#listenModal');
@@ -8581,16 +8457,19 @@ window.JY = window.JY || {};
       '<button class="mini" id="copyBtn" type="button">复制这封 ✂️</button>' +
       '<button class="mini" id="noteShareBtn" type="button" hidden>贴到店里 ✍️</button>' +
       '</div>' +
-      '<button class="ghost listen-btn reply-listen" id="replyListenBtn" type="button">🎧 听听他人的烦恼<i class="listen-dot" hidden></i></button>' +
+      '<button class="ghost listen-btn reply-listen" id="replyListenBtn" type="button">🎧 听听他人的烦恼</button>' +
       '</div>';
     document.body.appendChild(m);
     $('#replyClose').addEventListener('click', closeReplyModal);
     m.addEventListener('click', function (e) { if (e.target === m) closeReplyModal(); });
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && !m.hidden) closeReplyModal();
+      if (e.key !== 'Escape' || m.hidden) return;
+      /* 上面还压着便签分享 / 听听他人弹窗时，先关那一层 */
+      var nm = $('#noteModal'), lm = $('#listenModal');
+      if ((nm && !nm.hidden) || (lm && !lm.hidden)) return;
+      closeReplyModal();
     });
     $('#replyListenBtn').addEventListener('click', openListenModal);
-    updateListenDot();
     return m;
   }
 
@@ -8749,7 +8628,10 @@ window.JY = window.JY || {};
       if (state.pendingPub) {
         state.pendingPub = false;
         resetPublicChoice();
-        if (!crisis && text) addLocalShare(text);
+        if (!crisis && text) {
+          if (JY.site && JY.site.canSite() && JY.noteShare) JY.noteShare(text);
+          else toast('现在没连上店里，公开分享要联网才能贴上墙；这封信先只留在你这里。', 'warn');
+        }
       }
       $('#srStatus').textContent = persona.name + '的回信写好了，共 ' + lines.length + ' 句。' +
         (res.crisis ? '信里有危机援助热线，请看一下。' : '');
@@ -12436,7 +12318,7 @@ window.JY = window.JY || {};
     sec.id = 'noteBoard';
     sec.innerHTML =
       '<div class="nb-head"><h3>今日便签墙</h3><span class="nb-state" id="nbState"></span></div>' +
-      '<p class="nb-tip">分享出去的是<b>这条烦恼本身</b>，会公开给其他来坐的人看，署名是店里发的代号，不是你。点一下便签可以看全文。随时可以自己摘回来；换手机或清掉浏览记录后，就摘不回来了。</p>' +
+      '<p class="nb-tip">分享出去的是<b>这条烦恼本身</b>，会公开给其他来坐的人看。墙上只写店里发的代号，不是你；点一下便签才看得到全文。随时可以自己摘回来；换手机或清掉浏览记录后，就摘不回来了。</p>' +
       '<div class="nb-list" id="nbList"></div>';
     var grid = $('.hollow-flow', panel);
     if (grid && grid.parentNode === panel) panel.insertBefore(sec, grid.nextSibling);
@@ -12444,20 +12326,17 @@ window.JY = window.JY || {};
     return sec;
   }
 
-  /* 每张便签错开一点角度，像随手贴上去的；点开看全文 */
+  /* 每张便签错开一点角度，像随手贴上去的；卡面只写店里发的代号，点开才看全文 */
   var ROTS = ['-.8deg', '.6deg', '-1.2deg', '.4deg', '-.4deg', '1deg'];
   function cardHTML(row, mine, i) {
-    var b = esc(row.body).replace(/\n/g, '<br>');
     var key = String(row.id || '');
+    var alias = esc(row.alias || '匿名的同路人');
     return '<article class="nb-card' + (mine ? ' is-mine' : '') + '" data-key="' + esc(key) + '"' +
-      ' tabindex="0" role="button" aria-haspopup="dialog" aria-label="打开这条便签"' +
+      ' tabindex="0" role="button" aria-haspopup="dialog" aria-label="打开便签：' + alias + '"' +
       ' style="--nb-rot:' + ROTS[i % ROTS.length] + '">' +
-      '<p class="nb-body">' + b + '</p>' +
-      '<div class="nb-foot">' +
-      '<span class="nb-alias">' + esc(row.alias || '匿名的同路人') + '</span>' +
-      '<span>' + esc(ago(row.created_at)) + '</span>' +
-      (mine ? '<span class="badge-note">你分享的</span>' : '<span class="badge-note">公开</span>') +
-      '</div></article>';
+      '<span class="nb-alias">' + alias + '</span>' +
+      (mine ? '<span class="badge-note">你分享的</span>' : '') +
+      '</article>';
   }
 
   function renderWall() {
@@ -12656,7 +12535,7 @@ window.JY = window.JY || {};
       '<div class="note-form">' +
       '<p class="note-quote">' + esc(body).replace(/\n/g, '<br>') + '</p>' +
       '<p class="note-what">将公开：上面这段文字、店里发的匿名代号、贴上的时间。' +
-      '<b>不会上传</b>：你的回信、树洞里的烦恼原文、昵称或署名、本机 ID 原值（只上传它的摘要）。' +
+      '<b>不会上传</b>：你的回信、昵称或署名、本机 ID 原值（只上传它的摘要）。' +
       (can ? '' : '<br><b>现在没有站点接口，贴不上去。</b>') +
       '</p><div id="noteReviewBox"></div></div>';
     $('#noteModalActions').innerHTML =
@@ -12751,6 +12630,27 @@ window.JY = window.JY || {};
   }
 
   JY.noteRefresh = function () { return refreshWall(false); };
+  JY.noteQuietRefresh = function () { return refreshWall(true); };
+
+  /* 「听听他人的烦恼」与「公开」选项共用这一份墙数据（不是各设备本地的假墙） */
+  JY.noteList = function () {
+    if (!data) data = loadData();
+    var mine = mineLive();
+    var ids = {};
+    mine.forEach(function (m) { ids[m.id] = true; });
+    var items = mine.map(function (m) { return { row: m, mine: true }; });
+    data.wall.forEach(function (w) { if (!ids[w.id]) items.push({ row: w, mine: false }); });
+    return items;
+  };
+
+  /* 写信时选了「公开」：回信出来后进逐字确认，确认了才真正贴上墙 */
+  JY.noteShare = function (text) {
+    if (!data) data = loadData();
+    var t = String(text || '');
+    if (!t.trim()) { toast('先写一件烦恼，才能公开。', 'warn'); return; }
+    if (cpLen(t) <= BODY_MAX) confirmShare(t);
+    else share(t);
+  };
 
   JY.noteInit = function () {
     if (!JY.site || !JY.site.siteBase()) return;   /* file:// 且未配地址：整块不出现 */
@@ -12774,29 +12674,46 @@ window.JY = window.JY || {};
   };
 
   /* ── 首屏访客行 ── */
-  function paintVisit(seq) {
+  /* 文案保持原样；数字用店里按天记的真实访客总数（total），同一时刻所有客人看到同一个数。
+   * seq 只是这台设备的当日座位号，旧接口没有 total 时才退回它。 */
+  function paintVisit(v) {
     var el = $('#visitLine');
-    if (!el || !(seq > 0)) return;
+    if (!el || !v) return;
     var h = new Date().getHours();
     var when = h < 5 ? '凌晨' : h < 11 ? '上午' : h < 13 ? '中午' : h < 18 ? '下午' : '晚上';
-    el.textContent = when + '，你是第 ' + seq + ' 位来坐坐的客人。';
+    var n = v.total > 0 ? v.total : v.seq;
+    if (!(n > 0)) return;
+    el.textContent = when + '，你是第 ' + n + ' 位来坐坐的客人。';
     el.hidden = false;
+  }
+
+  var visitAt = 0;
+  function loadVisit() {
+    if (!JY.site || !JY.site.canSite()) return Promise.resolve();
+    visitAt = Date.now();
+    return JY.app.ownerH().then(function (h) {
+      if (!h) return;
+      return JY.site.askViews(h).then(function (d) {
+        if (!d || !d.ok) return;
+        var v = { day: d.day, seq: d.seq > 0 ? d.seq : 0 };
+        if (typeof d.total === 'number' && isFinite(d.total) && d.total > 0 && d.total >= v.seq) v.total = Math.floor(d.total);
+        if (v.day === dayKey() && (v.total > 0 || v.seq > 0)) {
+          JY.app.save(VKEY, v);
+          paintVisit(v);
+        }
+      });
+    }).catch(function () { /* 失败静默：这行本来就该不出现 */ });
   }
 
   JY.visitInit = function () {
     if (!JY.site || !JY.site.canSite()) return;    /* 离线 / file:// → 不发请求，整行留 hidden */
     var v = JY.app.load(VKEY, null);
-    var today = dayKey();
-    if (v && v.day === today && v.seq > 0) { paintVisit(v.seq); return; }
-    JY.app.ownerH().then(function (h) {
-      if (!h) return;
-      return JY.site.askViews(h).then(function (d) {
-        if (d && d.ok && d.seq > 0) {
-          JY.app.save(VKEY, { day: d.day, seq: d.seq });
-          paintVisit(d.seq);
-        }
-      });
-    }).catch(function () { /* 失败静默：这行本来就该不出现 */ });
+    if (v && v.day === dayKey() && (v.total > 0 || v.seq > 0)) paintVisit(v);   /* 断网时先看今早缓存的数 */
+    loadVisit();   /* 每次打开都向店里核对当天真实人数，缓存只做断网兜底 */
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible' && Date.now() - visitAt > 60000) loadVisit();
+    });
+    window.addEventListener('online', function () { loadVisit(); });
   };
 })(window.JY);
 

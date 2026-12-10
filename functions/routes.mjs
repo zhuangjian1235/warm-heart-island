@@ -20,6 +20,7 @@ const STAR_TABLE = 'stars';
 const NOTE_TABLE = 'notes';
 const VIEWS_TABLE = 'jy_views';
 const CONFIG_TABLE = 'jy_config';
+const LIMITER_TABLE = 'jy_limiter';
 const LIST_LIMIT = 240;
 const PEOPLE_SCAN_LIMIT = 1000;       // 挂星人数统计的扫描上限：平台单查询行数上界内（实测 5000 会被适配器拒绝），小站规模远低于此
 const NOTE_LIST_LIMIT = 60;           // 便签墙只回最新 60 条，无分页参数
@@ -370,6 +371,18 @@ export function application({ db, getUser, readEnv, chat }) {
     return send({ ok: true });
   }
 
+  // 当日访客总数：取号计数器（jy_limiter 里 key='views:'+day 那一行，与 nextSequence 共用）的
+  // attempt_count，就是「今天实际发出的座位号总数」。纯读、零写入、不消费限流；读数失败或行不存在
+  // 就用 seq 兜底，max 保证 total 永远不落后于任何已发出的 seq。
+  async function viewsTotal(day, seq) {
+    try {
+      const settled = await db.from(LIMITER_TABLE).select('attempt_count').eq('key', `views:${day}`).limit(1);
+      const count = Array.isArray(settled?.data) ? settled.data[0]?.attempt_count : undefined;
+      if (Number.isSafeInteger(count) && count > seq) return count;
+    } catch { /* 读数失败不挡访客写库 */ }
+    return seq;
+  }
+
   // #10 POST /api/views —— 匿名可写，但顺序刻意省额度：命中即返回，未命中才花限流与取号。
   async function visitor(request) {
     const payload = await readJson(request, STAR_JSON_BYTES);
@@ -381,7 +394,10 @@ export function application({ db, getUser, readEnv, chat }) {
     // ① 同一天第二次打开走这条：零写入、不消耗限流。
     const existing = await read(db.from(VIEWS_TABLE).select('seq').eq('day', day).eq('owner_h', ownerH).limit(1));
     const seated = (row) => Number.isSafeInteger(row?.seq) && row.seq > 0;
-    if (existing.length === 1 && seated(existing[0])) return send({ ok: true, day, seq: existing[0].seq });
+    if (existing.length === 1 && seated(existing[0])) {
+      const seq = existing[0].seq;
+      return send({ ok: true, day, seq, total: await viewsTotal(day, seq) });
+    }
 
     // ② 首次占号才花额度。viewsGlobal 与 global 是**两个桶**：那个 200/日是星星写入兜底，
     //    访客写库灌进去会在一天之内把挂星额度吹爆、正常用户全 429（断言⑳）。
@@ -402,10 +418,16 @@ export function application({ db, getUser, readEnv, chat }) {
     //    计数器允许空洞——宁可跳过 218，也不能两个人都是 218。
     const inserted = await write(db.from(VIEWS_TABLE)
       .insertIfAbsent({ day, owner_h: ownerH, seq }, { onConflict: 'day,owner_h' }).select('seq'));
-    if (inserted.length === 1 && seated(inserted[0])) return send({ ok: true, day, seq: inserted[0].seq });
+    if (inserted.length === 1 && seated(inserted[0])) {
+      const seatedSeq = inserted[0].seq;
+      return send({ ok: true, day, seq: seatedSeq, total: await viewsTotal(day, seatedSeq) });
+    }
 
     const mine = await read(db.from(VIEWS_TABLE).select('seq').eq('day', day).eq('owner_h', ownerH).limit(1));
-    if (mine.length === 1 && seated(mine[0])) return send({ ok: true, day, seq: mine[0].seq });
+    if (mine.length === 1 && seated(mine[0])) {
+      const seatedSeq = mine[0].seq;
+      return send({ ok: true, day, seq: seatedSeq, total: await viewsTotal(day, seatedSeq) });
+    }
     fail('write_result_unknown'); // 结果未知：不重放写入，让前端下次打开自然命中
   }
 
