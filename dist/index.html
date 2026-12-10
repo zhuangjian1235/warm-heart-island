@@ -2696,21 +2696,40 @@ html.no-motion .jar, html.no-motion .star-pop, html.no-motion .star-sky, html.no
 .nb-tip { margin: 8px 0 14px; font-size: 12px; line-height: 1.8; color: var(--sky-mute); letter-spacing: .02em; }
 .nb-tip b { color: var(--sky-ink); font-weight: 600; }
 
-.nb-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.nb-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 20px 14px; padding: 10px 2px 6px; }
 .nb-card {
-  position: relative; padding: 14px 14px 12px;
-  border: 1px solid rgba(240, 178, 99, .22); border-radius: 6px;
-  background: linear-gradient(180deg, rgba(247, 237, 216, .94), rgba(239, 225, 198, .9));
+  --nb-rot: 0deg;
+  position: relative; padding: 16px 13px 12px;
+  border: 1px solid rgba(240, 178, 99, .22); border-radius: 3px;
+  background: linear-gradient(180deg, rgba(247, 237, 216, .95), rgba(239, 225, 198, .92));
   color: var(--ink); box-shadow: 0 8px 18px rgba(0, 0, 0, .22);
+  transform: rotate(var(--nb-rot));
+  cursor: pointer; outline: none;
+  transition: transform .18s ease, box-shadow .18s ease;
   animation: nbRise .35s ease both;
 }
-.nb-card.is-mine { border-color: rgba(240, 178, 99, .7); box-shadow: 0 8px 20px rgba(240, 178, 99, .16); }
-.nb-body { margin: 0; font-family: var(--serif); font-size: 13.5px; line-height: 1.85; color: var(--ink); white-space: pre-wrap; word-break: break-word; }
-.nb-body.is-folded { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-.nb-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; font-size: 11px; color: var(--ink-soft); }
-.nb-alias { font-family: var(--hand); font-size: 13px; letter-spacing: .05em; color: var(--ink); }
+.nb-card::before {
+  content: ''; position: absolute; top: -8px; left: 50%;
+  width: 52px; height: 15px; transform: translateX(-50%) rotate(-2.5deg);
+  background: rgba(240, 178, 99, .36);
+  border-left: 1px dashed rgba(255, 246, 225, .5);
+  border-right: 1px dashed rgba(255, 246, 225, .5);
+  border-radius: 2px; pointer-events: none;
+}
+.nb-card:hover, .nb-card:focus-visible {
+  transform: rotate(0deg) translateY(-3px);
+  box-shadow: 0 14px 26px rgba(0, 0, 0, .3);
+  z-index: 3;
+}
+.nb-card.is-mine { border-color: rgba(240, 178, 99, .72); box-shadow: 0 8px 20px rgba(240, 178, 99, .18); }
+.nb-body {
+  margin: 0; font-family: var(--serif); font-size: 13px; line-height: 1.8; color: var(--ink);
+  white-space: pre-wrap; word-break: break-word;
+  display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden;
+}
+.nb-foot { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; margin-top: 12px; font-size: 10.5px; color: var(--ink-soft); }
+.nb-alias { font-family: var(--hand); font-size: 12.5px; letter-spacing: .05em; color: var(--ink); }
 .badge-note { margin-left: auto; font-size: 10px; letter-spacing: .06em; color: var(--ink-soft); }
-.nb-fold { border: 0; padding: 0; background: none; color: var(--wood); font: inherit; font-size: 11px; text-decoration: underline; cursor: pointer; }
 .nb-off { border: 0; padding: 0; background: none; color: #a4564c; font: inherit; font-size: 11px; text-decoration: underline; cursor: pointer; }
 .nb-empty { grid-column: 1 / -1; padding: 34px 8px; text-align: center; color: var(--sky-mute); font-size: 13px; letter-spacing: .05em; }
 
@@ -2743,14 +2762,41 @@ html.no-motion .jar, html.no-motion .star-pop, html.no-motion .star-sky, html.no
   color: var(--ink); font-size: 14px; line-height: 1.85; white-space: pre-wrap; word-break: break-word;
 }
 
+/* 点开便签：整张纸条放大 + 胶带，全文在这里读 */
+.note-view-box { max-width: 460px; }
+.note-view-paper {
+  position: relative; margin: 4px 2px; padding: 24px 20px 16px;
+  border-radius: 3px; border: 1px solid rgba(240, 178, 99, .3);
+  background: linear-gradient(180deg, rgba(247, 237, 216, .97), rgba(239, 225, 198, .94));
+  color: var(--ink); box-shadow: 0 12px 26px rgba(0, 0, 0, .3);
+  transform: rotate(-.5deg);
+}
+.note-view-paper::before {
+  content: ''; position: absolute; top: -8px; left: 50%;
+  width: 64px; height: 16px; transform: translateX(-50%) rotate(-2deg);
+  background: rgba(240, 178, 99, .4);
+  border-left: 1px dashed rgba(255, 246, 225, .5);
+  border-right: 1px dashed rgba(255, 246, 225, .5);
+  border-radius: 2px; pointer-events: none;
+}
+.note-view-body { margin: 0; font-family: var(--serif); font-size: 15px; line-height: 1.95; white-space: pre-wrap; word-break: break-word; }
+.note-view-meta {
+  display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline;
+  margin-top: 16px; padding-top: 10px; border-top: 1px dashed rgba(101, 74, 38, .28);
+  font-size: 11.5px; color: var(--ink-soft);
+}
+.note-view-meta .nb-alias { font-size: 14px; }
+.note-view-meta .badge-note { margin-left: auto; }
+
 @keyframes nbRise {
-  0% { opacity: 0; transform: translateY(10px) rotate(-.4deg); }
-  100% { opacity: 1; transform: translateY(0) rotate(0); }
+  0% { opacity: 0; }
+  100% { opacity: 1; }
 }
 
 @media (max-width: 640px) {
   .note-board { padding: 16px 12px 8px; }
-  .nb-list { grid-template-columns: 1fr; }
+  .nb-list { grid-template-columns: repeat(auto-fill, minmax(142px, 1fr)); gap: 18px 10px; }
+  .nb-body { font-size: 12.5px; -webkit-line-clamp: 5; }
 }
 
 html.no-motion .nb-card { animation: none !important; transition: none !important; }
@@ -12356,7 +12402,7 @@ window.JY = window.JY || {};
 
   var data = null;
   var modal = null;
-  var expanded = {};
+  var viewModal = null;
 
   function blank() { return { pending: [], mine: [], wall: [], wallAt: '' }; }
   function loadData() {
@@ -12390,7 +12436,7 @@ window.JY = window.JY || {};
     sec.id = 'noteBoard';
     sec.innerHTML =
       '<div class="nb-head"><h3>今日便签墙</h3><span class="nb-state" id="nbState"></span></div>' +
-      '<p class="nb-tip">分享出去的是<b>这条烦恼本身</b>，会公开给其他来坐的人看，署名是店里发的代号，不是你。随时可以自己摘回来。换手机或清掉浏览记录后，就摘不回来了。</p>' +
+      '<p class="nb-tip">分享出去的是<b>这条烦恼本身</b>，会公开给其他来坐的人看，署名是店里发的代号，不是你。点一下便签可以看全文。随时可以自己摘回来；换手机或清掉浏览记录后，就摘不回来了。</p>' +
       '<div class="nb-list" id="nbList"></div>';
     var grid = $('.hollow-flow', panel);
     if (grid && grid.parentNode === panel) panel.insertBefore(sec, grid.nextSibling);
@@ -12398,19 +12444,19 @@ window.JY = window.JY || {};
     return sec;
   }
 
-  function cardHTML(row, mine) {
+  /* 每张便签错开一点角度，像随手贴上去的；点开看全文 */
+  var ROTS = ['-.8deg', '.6deg', '-1.2deg', '.4deg', '-.4deg', '1deg'];
+  function cardHTML(row, mine, i) {
     var b = esc(row.body).replace(/\n/g, '<br>');
-    var long = cpLen(row.body) > 120 || String(row.body).indexOf('\n') >= 0;
     var key = String(row.id || '');
-    var open = expanded[key];
-    return '<article class="nb-card' + (mine ? ' is-mine' : '') + '" data-key="' + esc(key) + '">' +
-      '<p class="nb-body' + (long && !open ? ' is-folded' : '') + '">' + b + '</p>' +
+    return '<article class="nb-card' + (mine ? ' is-mine' : '') + '" data-key="' + esc(key) + '"' +
+      ' tabindex="0" role="button" aria-haspopup="dialog" aria-label="打开这条便签"' +
+      ' style="--nb-rot:' + ROTS[i % ROTS.length] + '">' +
+      '<p class="nb-body">' + b + '</p>' +
       '<div class="nb-foot">' +
       '<span class="nb-alias">' + esc(row.alias || '匿名的同路人') + '</span>' +
       '<span>' + esc(ago(row.created_at)) + '</span>' +
-      (mine ? '<span class="badge-note">你分享的</span><button class="nb-off" type="button" data-off="' + esc(key) + '">摘回来</button>'
-            : '<span class="badge-note">公开</span>') +
-      (long ? '<button class="nb-fold" type="button" data-fold="' + esc(key) + '">' + (open ? '收起来' : '展开读完') + '</button>' : '') +
+      (mine ? '<span class="badge-note">你分享的</span>' : '<span class="badge-note">公开</span>') +
       '</div></article>';
   }
 
@@ -12422,19 +12468,16 @@ window.JY = window.JY || {};
     mine.forEach(function (m) { wallIds[m.id] = true; });
     var others = data.wall.filter(function (w) { return !wallIds[w.id]; });
 
-    var html = mine.map(function (m) { return cardHTML(m, true); }).join('') +
-      others.map(function (w) { return cardHTML(w, false); }).join('');
+    var items = mine.map(function (m) { return { row: m, mine: true }; })
+      .concat(others.map(function (w) { return { row: w, mine: false }; }));
+    var html = items.map(function (it, i) { return cardHTML(it.row, it.mine, i); }).join('');
     list.innerHTML = html || '<div class="nb-empty">今天还没有人留下话。</div>';
 
-    Array.prototype.forEach.call(list.querySelectorAll('[data-fold]'), function (b) {
-      b.addEventListener('click', function () {
-        var k = b.dataset.fold;
-        if (expanded[k]) delete expanded[k]; else expanded[k] = true;
-        renderWall();
+    Array.prototype.forEach.call(list.querySelectorAll('.nb-card'), function (card) {
+      card.addEventListener('click', function () { openNoteView(card.dataset.key); });
+      card.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openNoteView(card.dataset.key); }
       });
-    });
-    Array.prototype.forEach.call(list.querySelectorAll('[data-off]'), function (b) {
-      b.addEventListener('click', function () { offNote(b.dataset.off); });
     });
 
     var st = $('#nbState');
@@ -12455,18 +12498,72 @@ window.JY = window.JY || {};
       return JY.site.askNoteOff(h, id).then(function () {
         row.state = 'off';
         data.wall = data.wall.filter(function (w) { return w.id !== id; });
-        persist(); renderWall(); toast('摘回了，墙上不再显示。');
+        persist(); renderWall(); closeNoteView(); toast('摘回了，墙上不再显示。');
       }, function (e) {
         if (e && e.code === 'not_found') {
           row.state = 'off';
           data.wall = data.wall.filter(function (w) { return w.id !== id; });
-          persist(); renderWall(); toast('墙上本来就没有这条了，记成摘回。');
+          persist(); renderWall(); closeNoteView(); toast('墙上本来就没有这条了，记成摘回。');
         } else {
           toast(NOTE_MSG[e && e.code] || '没摘成，待会儿再试。', 'warn');
         }
       });
     });
   }
+
+  /* ── 点开便签看全文 ── */
+  function findNote(id) {
+    var m = data.mine.filter(function (x) { return String(x.id) === id; })[0];
+    if (m) return { row: m, mine: true };
+    var w = data.wall.filter(function (x) { return String(x.id) === id; })[0];
+    return w ? { row: w, mine: false } : null;
+  }
+
+  function ensureViewModal() {
+    if (viewModal) return viewModal;
+    viewModal = document.createElement('div');
+    viewModal.className = 'modal';
+    viewModal.id = 'noteViewModal';
+    viewModal.hidden = true;
+    viewModal.innerHTML =
+      '<div class="modal-box note-box note-view-box" role="dialog" aria-modal="true" aria-labelledby="noteViewTitle">' +
+      '<h3 id="noteViewTitle">墙上的便签</h3>' +
+      '<div class="note-modal-body"><div class="note-view-paper">' +
+      '<p class="note-view-body" id="noteViewBody"></p>' +
+      '<div class="note-view-meta">' +
+      '<span class="nb-alias" id="noteViewAlias"></span>' +
+      '<span id="noteViewTime"></span>' +
+      '<span class="badge-note" id="noteViewBadge"></span>' +
+      '</div></div></div>' +
+      '<div class="row-btns right" id="noteViewActions"></div></div>';
+    document.body.appendChild(viewModal);
+    viewModal.addEventListener('click', function (e) { if (e.target === viewModal) closeNoteView(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !viewModal.hidden) closeNoteView();
+    });
+    return viewModal;
+  }
+
+  function openNoteView(id) {
+    var hit = findNote(String(id || ''));
+    if (!hit) return;
+    ensureViewModal();
+    var r = hit.row;
+    $('#noteViewBody').textContent = String(r.body || '');
+    $('#noteViewAlias').textContent = r.alias || '匿名的同路人';
+    $('#noteViewTime').textContent = fmtAt(r.created_at) + (r.created_at ? ' · ' + ago(r.created_at) : '');
+    $('#noteViewBadge').textContent = hit.mine ? '你分享的' : '公开';
+    $('#noteViewActions').innerHTML =
+      '<button class="ghost" id="noteViewClose" type="button">收起</button>' +
+      (hit.mine ? '<button class="ghost nb-off" id="noteViewOff" type="button">摘回来</button>' : '');
+    $('#noteViewClose').addEventListener('click', closeNoteView);
+    var ob = $('#noteViewOff');
+    if (ob) ob.addEventListener('click', function () { offNote(String(r.id)); });
+    viewModal.hidden = false;
+    $('#noteViewClose').focus({ preventScroll: true });
+  }
+
+  function closeNoteView() { if (viewModal) viewModal.hidden = true; }
 
   function refreshWall(silent) {
     if (!JY.site.canSite()) { renderWall(); return Promise.resolve(); }
