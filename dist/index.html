@@ -2572,7 +2572,6 @@ html.no-motion .joy-label { transition: none !important; }
 }
 .jar.is-mine { border-color: rgba(240, 178, 99, .5); }
 .jar.is-off { opacity: .45; filter: saturate(.5); }
-.jar.is-seed { border-style: dashed; border-color: rgba(147, 162, 192, .28); }
 
 .jar-lid {
   width: 34px; height: 7px; border-radius: 4px 4px 2px 2px;
@@ -6113,33 +6112,6 @@ window.JY = window.JY || {};
     { id: 'ok', label: '还好', icon: '🙂' }
   ];
 
-  /* 店里的存星：24 条已愈合口吻的短句，只作布景，会标明是「店里的存星」 */
-  JY.starSeeds = [
-    { body: '我把那件丢脸的事讲出来了，天没塌。', sign: '晚到的人', day: 3, hue: 44, sway: 6.2 },
-    { body: '复试被刷那天，我在图书馆哭了十分钟，然后去吃饭了。', sign: '第三年', day: 9, hue: 41, sway: 7.1 },
-    { body: '原来「我不去了」这四个字，是可以直接说的。', sign: '不爱接电话的人', day: 17, hue: 47, sway: 5.6 },
-    { body: '凌晨四点没睡着，我原谅了自己一次。', sign: '夜班选手', day: 26, hue: 39, sway: 6.8 },
-    { body: '模考又退步了，但这次我只难过了一个下午。', sign: '还在教室的人', day: 6, hue: 43, sway: 7.4 },
-    { body: '我给自己列了三件事，只做完一件，也算数。', sign: '慢一点的人', day: 12, hue: 46, sway: 5.9 },
-    { body: '交卷前手一直在抖，交完之后去买了一杯热豆浆。', sign: '考场最后一排', day: 21, hue: 40, sway: 6.5 },
-    { body: '分数出来那天，我妈没骂我，先问我想吃什么。', sign: '被接住的小孩', day: 28, hue: 48, sway: 7.7 },
-    { body: '这一年我学会的，是允许自己偶尔考砸。', sign: '复读第二年', day: 14, hue: 42, sway: 5.4 },
-    { body: '在食堂一个人吃饭，抬头发现没人看我。', sign: '终于敢坐下的人', day: 2, hue: 45, sway: 6.9 },
-    { body: '我在群里发了一句话，三分钟后有人回了个表情。', sign: '冒过一次泡', day: 11, hue: 38, sway: 7.2 },
-    { body: '聚会提前走了，路上没有愧疚，只有风。', sign: '先回家的人', day: 19, hue: 49, sway: 5.7 },
-    { body: '今天主动跟店员说了「谢谢」，声音没抖。', sign: '练胆子的人', day: 25, hue: 43, sway: 6.1 },
-    { body: '原来不合群不是毛病，只是我更快没电。', sign: '安静的角落', day: 30, hue: 41, sway: 7.6 },
-    { body: '给我妈打电话，她说「不想说就别说」，我哭了。', sign: '学会挂电话', day: 4, hue: 47, sway: 6.4 },
-    { body: '第一次对家里说「不」，第二天太阳照常升起。', sign: '刚学会拒绝', day: 8, hue: 39, sway: 5.8 },
-    { body: '过年回家待了三天，提前走也没人怪我。', sign: '有边界的人', day: 16, hue: 46, sway: 7.0 },
-    { body: '爸爸沉默了很久，然后只说了句「钱够不够」。', sign: '被笨拙爱着', day: 23, hue: 44, sway: 6.6 },
-    { body: '我把童年的事写了下来，写完那一页就不疼了。', sign: '写完的人', day: 29, hue: 42, sway: 6.0 },
-    { body: '连续一周十二点前睡了，梦变短了。', sign: '早睡第一天', day: 5, hue: 48, sway: 7.3 },
-    { body: '睡不着就躺着，不逼自己，后来也睡着了。', sign: '不数羊的人', day: 13, hue: 40, sway: 5.5 },
-    { body: '把手机放到客厅，卧室第一次这么安静。', sign: '关灯的人', day: 20, hue: 45, sway: 6.7 },
-    { body: '半夜醒来没刷手机，翻了个身又睡回去。', sign: '夜里的常客', day: 27, hue: 43, sway: 7.5 },
-    { body: '投出去的简历没有回音，我先去楼下走了一圈。', sign: '还在投的人', day: 7, hue: 41, sway: 6.3 }
-  ];
 })(window.JY);
 
 </script>
@@ -11277,7 +11249,7 @@ window.JY = window.JY || {};
     write_result_unknown: '挂星的结果我没收到确认 —— 先别重复挂，下次我用同一个编号去核对。',
     service_not_configured: '店里的模型还没配好，我先用本地引擎回你。',
     upstream_unavailable: '店里的模型这会儿接不通，我先用本地引擎回你。',
-    database_not_configured: '星星板暂时没开，先只看店里的存星。',
+    database_not_configured: '星星板暂时没开，等会儿再来看看。',
     limiter_busy: '树下来的人太多，我没能挤进去，稍后再试。',
     network_error: '连不上店里。这句话我先记在本机，恢复后用同一个编号补投，不会重复挂。',
     request_failed: '这件事没成，我先不动你的东西。',
@@ -11530,7 +11502,7 @@ window.JY = window.JY || {};
 <script>
 /* ==== S. STAR ==== */
 /* 星星树：jy.star 数据层 + 罐子网格 + 留星两步确认 + 摘回 + cid 补投。
- * 依赖 JY.site.* / JY.app.* / JY.engine.* / JY.starSeeds；不碰其他块私有变量。 */
+ * 依赖 JY.site.* / JY.app.* / JY.engine.*；不碰其他块私有变量。 */
 (function (JY) {
   'use strict';
 
@@ -11604,7 +11576,6 @@ window.JY = window.JY || {};
     }
     mineLive().forEach(function (m) { out.push({ kind: 'mine', row: m }); });
     data.board.forEach(function (b) { out.push({ kind: 'board', row: b }); });
-    (JY.starSeeds || []).forEach(function (s, i) { out.push({ kind: 'seed', row: s, i: i }); });
     return out;
   }
 
@@ -11616,9 +11587,9 @@ window.JY = window.JY || {};
 
   function jarHTML(item, i) {
     var row = item.row;
-    var cls = 'jar' + (item.kind === 'mine' ? ' is-mine' : item.kind === 'seed' ? ' is-seed' : '');
+    var cls = 'jar' + (item.kind === 'mine' ? ' is-mine' : '');
     if (item.kind === 'mine' && row.state === 'off') cls += ' is-off';
-    var sign = row.sign || (item.kind === 'seed' ? '店里的存星' : '匿名的星');
+    var sign = row.sign || '匿名的星';
     var roll = (i % 7) - 3;
     return '<button type="button" class="' + cls + '" data-i="' + i + '"' +
       ' style="--tilt:' + tiltOf(item, i).toFixed(1) + 'deg;--delay:-' + (Math.abs(tiltOf(item, i)) * 0.37 + (i % 5) * 0.4).toFixed(2) + 's;--roll:' + roll + 'deg"' +
@@ -11636,7 +11607,7 @@ window.JY = window.JY || {};
     var list = rows();
     if (!list.length) {
       grid.innerHTML = '<div class="star-empty">' +
-        (mode === 'mine' ? '你还没有挂过星。接住别人的一句，或者自己挂一颗。' : '树上还空着。接住一颗，或者先挂一颗上去。') +
+        (mode === 'mine' ? '你还没有挂过星。接住别人的一句，或者自己挂一颗。' : '树上还空着。先挂一颗上去吧。') +
         '</div>';
       return;
     }
@@ -11657,7 +11628,7 @@ window.JY = window.JY || {};
   }
 
   function channelNote() {
-    if (!JY.site.canSite()) return '本机打开（或离线模式）：只看店里的存星和上次连线的星，暂时挂不上去。';
+    if (!JY.site.canSite()) return '本机打开（或离线模式）：只看上次连线的星，暂时挂不上去。';
     if (!data.boardAt) return '连着店里，正在等星星落下来。';
     return '连着店里 · 星星更新于 ' + fmtAt(data.boardAt);
   }
@@ -11678,9 +11649,8 @@ window.JY = window.JY || {};
 
   function openRead(item) {
     var row = item.row;
-    var label = item.kind === 'mine' ? (row.state === 'local-only' ? '只留给自己看的星' : '你挂的星')
-      : item.kind === 'seed' ? '店里的存星' : '陌生人挂的星';
-    var when = row.created_at ? (daysAgo(row.created_at) + ' 天前') : (item.kind === 'seed' ? (row.day || 0) + ' 天前' : '');
+    var label = item.kind === 'mine' ? (row.state === 'local-only' ? '只留给自己看的星' : '你挂的星') : '陌生人挂的星';
+    var when = row.created_at ? (daysAgo(row.created_at) + ' 天前') : '';
     openModal('一颗星');
     $('#starModalBody').innerHTML =
       '<div class="star-pop">' +
@@ -12118,7 +12088,7 @@ window.JY = window.JY || {};
       setNote(channelNote(), false);
       if (!silent) toast('树上的星刷新了。');
     }).catch(function (e) {
-      setNote('刚没连上店里，先看' + (data.boardAt ? '上次连线的星' : '店里的存星') + '。', true);
+      setNote(data.boardAt ? '刚没连上店里，先看上次连线的星。' : '刚没连上店里，星星等会儿再看。', true);
       if (!silent) toast(siteMsg(e && e.code) || '没连上店里。', 'warn');
     });
   }
@@ -12126,14 +12096,12 @@ window.JY = window.JY || {};
   JY.starRefresh = function () { return refresh(false); };
 
   function pickDraw() {
-    var pool = data.board.length ? data.board.map(function (b) { return { kind: 'board', row: b }; })
-      : (JY.starSeeds || []).map(function (s, i) { return { kind: 'seed', row: s, i: i }; });
+    var pool = data.board.map(function (b) { return { kind: 'board', row: b }; });
     if (!pool.length) return null;
-    var fresh = pool.filter(function (p) { return data.drew.indexOf(p.row.id || ('seed-' + p.i)) < 0; });
+    var fresh = pool.filter(function (p) { return data.drew.indexOf(p.row.id) < 0; });
     var list = fresh.length ? fresh : pool;
     var it = list[Math.floor(Math.random() * list.length)];
-    var key = it.row.id || ('seed-' + it.i);
-    data.drew.push(key);
+    data.drew.push(it.row.id);
     data.drew = data.drew.slice(-MAX_DREW);
     persist();
     return it;
@@ -12144,7 +12112,6 @@ window.JY = window.JY || {};
     var pool = [];
     mineLive().forEach(function (m) { pool.push({ kind: 'mine', row: m }); });
     data.board.forEach(function (b) { pool.push({ kind: 'board', row: b }); });
-    (JY.starSeeds || []).forEach(function (s, idx) { pool.push({ kind: 'seed', row: s, i: idx }); });
     if (!pool.length) return false;
     var it = pool[((i % pool.length) + pool.length) % pool.length];
     openRead(it);
