@@ -3388,6 +3388,7 @@ html.no-motion .sg-window i { animation-duration: .5s !important; }
 /* 星星热区：悬停/聚焦亮起描边光圈 */
 .star-hot { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
 .star-hot .hs { outline: none; }
+.star-hot .hs.is-empty, .star-hot .hs.is-empty .hs-hit { pointer-events: none; cursor: default; }
 .star-hot .hs-soft {
   fill: none; stroke: rgba(255, 205, 116, .55); stroke-width: 10; stroke-linejoin: round;
   opacity: 0; transition: opacity .18s ease; filter: blur(2px);
@@ -11568,15 +11569,29 @@ window.JY = window.JY || {};
 
   function mineLive() { return data.mine.filter(function (m) { return m.state === 'live' || m.state === 'local-only'; }); }
 
-  function rows() {
-    var out = [];
-    if (mode === 'mine') {
-      mineLive().forEach(function (m) { out.push({ kind: 'mine', row: m }); });
-      return out;
+  /* 一颗星只对应一条内容：同一 id 或同一句话只保留一颗，自己的星排前面 */
+  function bodyKey(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
+  function starPool() {
+    var out = [], seenId = {}, seenBody = {};
+    function add(kind, row) {
+      if (!row || !row.body) return;
+      var bk = bodyKey(row.body);
+      if (!bk) return;
+      if (row.id && seenId[row.id]) return;
+      if (seenBody[bk]) return;
+      if (row.id) seenId[row.id] = 1;
+      seenBody[bk] = 1;
+      out.push({ kind: kind, row: row });
     }
-    mineLive().forEach(function (m) { out.push({ kind: 'mine', row: m }); });
-    data.board.forEach(function (b) { out.push({ kind: 'board', row: b }); });
+    mineLive().forEach(function (m) { add('mine', m); });
+    (data.board || []).forEach(function (b) { add('board', b); });
     return out;
+  }
+
+  function rows() {
+    var list = starPool();
+    if (mode === 'mine') return list.filter(function (x) { return x.kind === 'mine'; });
+    return list;
   }
 
   function tiltOf(item, i) {
@@ -11748,15 +11763,8 @@ window.JY = window.JY || {};
   function renderBottles(newId) {
     var wrap = $('#starJars');
     if (!wrap || !data) return;
-    var mineIds = {};
-    (data.mine || []).forEach(function (m) { if (m && m.id) mineIds[m.id] = 1; });
-    var items = data.mine.filter(function (m) { return m && m.state !== 'off' && m.body; })
-      .map(function (m) { return { kind: 'mine', row: m }; });
-    (data.board || []).forEach(function (b) {
-      if (b && b.body && !mineIds[b.id] && items.length < BOTTLE_SPOTS.length) {
-        items.push({ kind: 'board', row: b });
-      }
-    });
+    var items = starPool();
+    if (items.length > BOTTLE_SPOTS.length) items = items.slice(0, BOTTLE_SPOTS.length);
     var used = {};
     items.forEach(function (it) {
       if (it.kind !== 'mine') return;
@@ -11790,6 +11798,26 @@ window.JY = window.JY || {};
       b.innerHTML = '\u003cspan class="st-inner"\u003e' + bottleSVG() + '\u003c/span\u003e';
       b.addEventListener('click', function () { openRead(it); });
       wrap.appendChild(b);
+    });
+    syncSceneStars();
+  }
+
+  /* 树上第 i 颗星只绑内容池里的第 i 条；池外多出来的星没有内容，关掉热区 */
+  function syncSceneStars() {
+    var hot = $('#starHot');
+    if (!hot) return;
+    var n = starPool().length;
+    Array.prototype.forEach.call(hot.querySelectorAll('.hs'), function (g) {
+      var k = Number(g.getAttribute('data-i'));
+      var live = isFinite(k) && k >= 0 && k < n;
+      g.classList.toggle('is-empty', !live);
+      if (live) {
+        g.setAttribute('tabindex', '0');
+        g.setAttribute('role', 'button');
+      } else {
+        g.removeAttribute('tabindex');
+        g.removeAttribute('role');
+      }
     });
   }
   /* 挂好了：人数用服务端返回的真实口径（挂在树上的星按人去重后的总数），缺省就不展示序号 */
@@ -12096,7 +12124,7 @@ window.JY = window.JY || {};
   JY.starRefresh = function () { return refresh(false); };
 
   function pickDraw() {
-    var pool = data.board.map(function (b) { return { kind: 'board', row: b }; });
+    var pool = starPool().filter(function (x) { return x.kind === 'board'; });
     if (!pool.length) return null;
     var fresh = pool.filter(function (p) { return data.drew.indexOf(p.row.id) < 0; });
     var list = fresh.length ? fresh : pool;
@@ -12109,12 +12137,10 @@ window.JY = window.JY || {};
 
   JY.starOpenAt = function (i) {
     if (!data) data = loadData();
-    var pool = [];
-    mineLive().forEach(function (m) { pool.push({ kind: 'mine', row: m }); });
-    data.board.forEach(function (b) { pool.push({ kind: 'board', row: b }); });
-    if (!pool.length) return false;
-    var it = pool[((i % pool.length) + pool.length) % pool.length];
-    openRead(it);
+    var pool = starPool();
+    i = Number(i);
+    if (!pool.length || !isFinite(i) || i < 0 || i >= pool.length) return false;
+    openRead(pool[i]);
     return true;
   };
 
