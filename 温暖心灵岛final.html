@@ -2613,7 +2613,6 @@ html.no-motion .joy-label { transition: none !important; }
 }
 .jar.is-mine { border-color: rgba(240, 178, 99, .5); }
 .jar.is-off { opacity: .45; filter: saturate(.5); }
-.jar.is-seed { border-style: dashed; border-color: rgba(147, 162, 192, .28); }
 
 .jar-lid {
   width: 34px; height: 7px; border-radius: 4px 4px 2px 2px;
@@ -3707,30 +3706,11 @@ html.no-motion #panel-star.is-active .star-actions { animation: none !important;
 
 /* ==== S2e. 挂一颗星：牛皮纸写话 → 玻璃瓶上树 ==== */
 body.scene-open .foot { display: none; }
-#panel-star .star-jars {
-  position: absolute; inset: 0; z-index: 2; pointer-events: none;
-  display: flex; align-items: center; justify-content: center;
-}
-#panel-star .star-jars-box {
-  position: relative; width: min(100%, 80vh); width: min(100%, 80dvh);
-  aspect-ratio: 1024 / 1280; height: auto;
-}
-.st-jar {
-  position: absolute; transform: translateX(-50%);
-  width: 5%; min-width: 26px; padding: 10px 6px 6px; box-sizing: content-box;
-  background: none; border: 0; cursor: pointer; pointer-events: auto;
-  -webkit-tap-highlight-color: transparent;
-}
-.st-jar .st-inner { display: block; transform-origin: 50% 0%; animation: stSway var(--st-dur, 6.2s) ease-in-out var(--st-del, 0s) infinite; }
-.st-jar svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 0 6px rgba(255, 210, 130, .35)); }
-.st-jar:focus-visible { outline: none; }
-.st-jar:focus-visible svg, .st-jar:hover svg { filter: drop-shadow(0 0 9px rgba(255, 216, 140, .85)); }
 .st-thread { stroke: rgba(255, 226, 176, .6); stroke-width: 1.2; fill: none; }
 .st-cork { fill: #a9793f; stroke: rgba(255, 236, 200, .5); stroke-width: .8; }
 .st-jar-b { fill: rgba(255, 244, 216, .14); stroke: rgba(255, 224, 168, .92); stroke-width: 1.4; }
 .st-glass { fill: rgba(255, 244, 216, .08); stroke: none; }
 .st-shine { fill: rgba(255, 250, 230, .55); }
-.st-base { fill: rgba(255, 224, 168, .16); }
 .st-star { fill: #ffe08f; stroke: rgba(255, 246, 214, .85); stroke-width: .7; }
 #starModal .mine-list { display: grid; gap: 8px; }
 #starModal .mine-item {
@@ -3744,11 +3724,6 @@ body.scene-open .foot { display: none; }
 }
 #starModal .mine-body { display: block; font-size: 13.5px; line-height: 1.75; }
 #starModal .mine-meta { display: block; margin-top: 4px; font-size: 11.5px; color: var(--sky-mute, rgba(244, 232, 207, .6)); }
-.st-jar.is-new .st-inner { animation: stPop .6s cubic-bezier(.34, 1.5, .64, 1), stSway 6.2s ease-in-out .6s infinite; }
-@keyframes stSway { 0%, 100% { transform: rotate(-2.2deg); } 50% { transform: rotate(2deg); } }
-@keyframes stPop { from { opacity: 0; transform: translateY(-16px) scale(.35); } to { opacity: 1; transform: none; } }
-html.no-motion .st-jar .st-inner, html.no-motion .st-jar.is-new .st-inner { animation: none !important; }
-@media (prefers-reduced-motion: reduce) { .st-jar .st-inner, .st-jar.is-new .st-inner { animation: none !important; } }
 
 #bottleModal .bottle-box {
   width: min(520px, 100%); position: relative; color: #43301b;
@@ -4624,7 +4599,7 @@ html[data-theme='day'] .mail-art.art-night{ opacity: 1 !important; }
       <div class="star-stage">
         <div class="star-hero">
           <div class="star-photo" role="img" aria-label="夜空下的星星树，树枝上挂着发光的星星和玻璃星星瓶，树下站着一个小女孩和一只黑猫">
-            <svg class="star-hot" id="starHot" viewBox="0 0 1024 1280" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+            <svg class="star-hot" id="starHot" viewBox="0 0 1024 1280" preserveAspectRatio="xMidYMid meet">
               <g class="hs" data-i="0" tabindex="0" role="button" aria-label="接住这颗星留下的一句话"><path class="hs-soft" d="M530,102.1L526.8,111.7L518.4,114.9L524.7,120.2L522.6,127.6L529,124.4L536.4,127.6L536.4,119.1L541.7,114.9L532.1,111.7Z"/><path class="hs-line" d="M530,102.1L526.8,111.7L518.4,114.9L524.7,120.2L522.6,127.6L529,124.4L536.4,127.6L536.4,119.1L541.7,114.9L532.1,111.7Z"/><path class="hs-hit" d="M530,102.1L526.8,111.7L518.4,114.9L524.7,120.2L522.6,127.6L529,124.4L536.4,127.6L536.4,119.1L541.7,114.9L532.1,111.7Z"/></g>
               <g class="hs" data-i="1" tabindex="0" role="button" aria-label="接住这颗星留下的一句话"><path class="hs-soft" d="M480.9,132.2L479.8,139.7L470.3,143.9L477.7,148.1L475.6,156.6L482,152.4L490.4,155.6L489.4,147.1L493.6,140.7L488.3,140.7Z"/><path class="hs-line" d="M480.9,132.2L479.8,139.7L470.3,143.9L477.7,148.1L475.6,156.6L482,152.4L490.4,155.6L489.4,147.1L493.6,140.7L488.3,140.7Z"/><path class="hs-hit" d="M480.9,132.2L479.8,139.7L470.3,143.9L477.7,148.1L475.6,156.6L482,152.4L490.4,155.6L489.4,147.1L493.6,140.7L488.3,140.7Z"/></g>
               <g class="hs" data-i="2" tabindex="0" role="button" aria-label="接住这颗星留下的一句话"><path class="hs-soft" d="M578,139L573.8,150.7L563.2,152.8L571.6,159.2L569.5,168.7L576.9,163.4L586.5,166.6L585.4,158.1L591.8,152.8L582.2,150.7Z"/><path class="hs-line" d="M578,139L573.8,150.7L563.2,152.8L571.6,159.2L569.5,168.7L576.9,163.4L586.5,166.6L585.4,158.1L591.8,152.8L582.2,150.7Z"/><path class="hs-hit" d="M578,139L573.8,150.7L563.2,152.8L571.6,159.2L569.5,168.7L576.9,163.4L586.5,166.6L585.4,158.1L591.8,152.8L582.2,150.7Z"/></g>
@@ -4667,7 +4642,6 @@ html[data-theme='day'] .mail-art.art-night{ opacity: 1 !important; }
               <g class="hs" data-i="39" tabindex="0" role="button" aria-label="打开星星瓶里的一句话"><path class="hs-soft" d="M631.2,611.2L636.2,611.2L636.2,610.5L636.2,610.5L636.5,608.6L637.4,607L638.8,605.8L640.6,605.2L642.4,605.2L644.2,605.8L645.6,607L646.5,608.6L646.8,610.5L646.8,611.2L651.8,611.2L651.8,620.8L651.9,619.2L658.3,618.9L658.1,618.7L657.8,618.6L658.4,649.9L657.7,656.4L655.5,656.4L651.9,656.4L632.1,656.4L625.6,655.7L625.6,653.5L625.6,649.9L625.6,619.2L626.3,618.6L628.5,618.6L632.1,618.6L631.2,618.6Z"/><path class="hs-line" d="M631.2,611.2L636.2,611.2L636.2,610.5L636.2,610.5L636.5,608.6L637.4,607L638.8,605.8L640.6,605.2L642.4,605.2L644.2,605.8L645.6,607L646.5,608.6L646.8,610.5L646.8,611.2L651.8,611.2L651.8,620.8L651.9,619.2L658.3,618.9L658.1,618.7L657.8,618.6L658.4,649.9L657.7,656.4L655.5,656.4L651.9,656.4L632.1,656.4L625.6,655.7L625.6,653.5L625.6,649.9L625.6,619.2L626.3,618.6L628.5,618.6L632.1,618.6L631.2,618.6Z"/><path class="hs-hit" d="M631.2,611.2L636.2,611.2L636.2,610.5L636.2,610.5L636.5,608.6L637.4,607L638.8,605.8L640.6,605.2L642.4,605.2L644.2,605.8L645.6,607L646.5,608.6L646.8,610.5L646.8,611.2L651.8,611.2L651.8,620.8L651.9,619.2L658.3,618.9L658.1,618.7L657.8,618.6L658.4,649.9L657.7,656.4L655.5,656.4L651.9,656.4L632.1,656.4L625.6,655.7L625.6,653.5L625.6,649.9L625.6,619.2L626.3,618.6L628.5,618.6L632.1,618.6L631.2,618.6Z"/></g>
               <g class="hs" data-i="40" tabindex="0" role="button" aria-label="打开星星瓶里的一句话"><path class="hs-soft" d="M421.7,624.2L426.9,624.2L426.9,623.5L426.9,623.5L427.2,621.8L428,620.3L429.3,619.3L430.9,618.7L432.6,618.7L434.2,619.3L435.5,620.3L436.3,621.8L436.6,623.5L436.6,624.2L441.8,624.2L441.8,634.8L442.9,633.2L449.3,632.9L449.1,632.7L448.8,632.6L449.4,664.4L448.7,670.9L446.5,670.9L442.9,670.9L423.1,670.9L416.6,670.2L416.6,668L416.6,664.4L416.6,633.2L417.3,632.6L419.5,632.6L423.1,632.6L421.7,632.6Z"/><path class="hs-line" d="M421.7,624.2L426.9,624.2L426.9,623.5L426.9,623.5L427.2,621.8L428,620.3L429.3,619.3L430.9,618.7L432.6,618.7L434.2,619.3L435.5,620.3L436.3,621.8L436.6,623.5L436.6,624.2L441.8,624.2L441.8,634.8L442.9,633.2L449.3,632.9L449.1,632.7L448.8,632.6L449.4,664.4L448.7,670.9L446.5,670.9L442.9,670.9L423.1,670.9L416.6,670.2L416.6,668L416.6,664.4L416.6,633.2L417.3,632.6L419.5,632.6L423.1,632.6L421.7,632.6Z"/><path class="hs-hit" d="M421.7,624.2L426.9,624.2L426.9,623.5L426.9,623.5L427.2,621.8L428,620.3L429.3,619.3L430.9,618.7L432.6,618.7L434.2,619.3L435.5,620.3L436.3,621.8L436.6,623.5L436.6,624.2L441.8,624.2L441.8,634.8L442.9,633.2L449.3,632.9L449.1,632.7L448.8,632.6L449.4,664.4L448.7,670.9L446.5,670.9L442.9,670.9L423.1,670.9L416.6,670.2L416.6,668L416.6,664.4L416.6,633.2L417.3,632.6L419.5,632.6L423.1,632.6L421.7,632.6Z"/></g>
             </svg>
-            <div class="star-jars" aria-hidden="false"><div class="star-jars-box" id="starJars"></div></div>
           </div>
           <div class="star-foot">
             <p class="star-tip">可以点击树上的星星哦</p>
@@ -6265,33 +6239,6 @@ window.JY = window.JY || {};
     { id: 'ok', label: '还好', icon: '🙂' }
   ];
 
-  /* 店里的存星：24 条已愈合口吻的短句，只作布景，会标明是「店里的存星」 */
-  JY.starSeeds = [
-    { body: '我把那件丢脸的事讲出来了，天没塌。', sign: '晚到的人', day: 3, hue: 44, sway: 6.2 },
-    { body: '复试被刷那天，我在图书馆哭了十分钟，然后去吃饭了。', sign: '第三年', day: 9, hue: 41, sway: 7.1 },
-    { body: '原来「我不去了」这四个字，是可以直接说的。', sign: '不爱接电话的人', day: 17, hue: 47, sway: 5.6 },
-    { body: '凌晨四点没睡着，我原谅了自己一次。', sign: '夜班选手', day: 26, hue: 39, sway: 6.8 },
-    { body: '模考又退步了，但这次我只难过了一个下午。', sign: '还在教室的人', day: 6, hue: 43, sway: 7.4 },
-    { body: '我给自己列了三件事，只做完一件，也算数。', sign: '慢一点的人', day: 12, hue: 46, sway: 5.9 },
-    { body: '交卷前手一直在抖，交完之后去买了一杯热豆浆。', sign: '考场最后一排', day: 21, hue: 40, sway: 6.5 },
-    { body: '分数出来那天，我妈没骂我，先问我想吃什么。', sign: '被接住的小孩', day: 28, hue: 48, sway: 7.7 },
-    { body: '这一年我学会的，是允许自己偶尔考砸。', sign: '复读第二年', day: 14, hue: 42, sway: 5.4 },
-    { body: '在食堂一个人吃饭，抬头发现没人看我。', sign: '终于敢坐下的人', day: 2, hue: 45, sway: 6.9 },
-    { body: '我在群里发了一句话，三分钟后有人回了个表情。', sign: '冒过一次泡', day: 11, hue: 38, sway: 7.2 },
-    { body: '聚会提前走了，路上没有愧疚，只有风。', sign: '先回家的人', day: 19, hue: 49, sway: 5.7 },
-    { body: '今天主动跟店员说了「谢谢」，声音没抖。', sign: '练胆子的人', day: 25, hue: 43, sway: 6.1 },
-    { body: '原来不合群不是毛病，只是我更快没电。', sign: '安静的角落', day: 30, hue: 41, sway: 7.6 },
-    { body: '给我妈打电话，她说「不想说就别说」，我哭了。', sign: '学会挂电话', day: 4, hue: 47, sway: 6.4 },
-    { body: '第一次对家里说「不」，第二天太阳照常升起。', sign: '刚学会拒绝', day: 8, hue: 39, sway: 5.8 },
-    { body: '过年回家待了三天，提前走也没人怪我。', sign: '有边界的人', day: 16, hue: 46, sway: 7.0 },
-    { body: '爸爸沉默了很久，然后只说了句「钱够不够」。', sign: '被笨拙爱着', day: 23, hue: 44, sway: 6.6 },
-    { body: '我把童年的事写了下来，写完那一页就不疼了。', sign: '写完的人', day: 29, hue: 42, sway: 6.0 },
-    { body: '连续一周十二点前睡了，梦变短了。', sign: '早睡第一天', day: 5, hue: 48, sway: 7.3 },
-    { body: '睡不着就躺着，不逼自己，后来也睡着了。', sign: '不数羊的人', day: 13, hue: 40, sway: 5.5 },
-    { body: '把手机放到客厅，卧室第一次这么安静。', sign: '关灯的人', day: 20, hue: 45, sway: 6.7 },
-    { body: '半夜醒来没刷手机，翻了个身又睡回去。', sign: '夜里的常客', day: 27, hue: 43, sway: 7.5 },
-    { body: '投出去的简历没有回音，我先去楼下走了一圈。', sign: '还在投的人', day: 7, hue: 41, sway: 6.3 }
-  ];
 })(window.JY);
 
 </script>
@@ -11556,7 +11503,7 @@ window.JY = window.JY || {};
     write_result_unknown: '挂星的结果我没收到确认 —— 先别重复挂，下次我用同一个编号去核对。',
     service_not_configured: '店里的模型还没配好，我先用本地引擎回你。',
     upstream_unavailable: '店里的模型这会儿接不通，我先用本地引擎回你。',
-    database_not_configured: '星星板暂时没开，先只看店里的存星。',
+    database_not_configured: '星星板暂时没开，稍后再来看看。',
     limiter_busy: '树下来的人太多，我没能挤进去，稍后再试。',
     network_error: '连不上店里。这句话我先记在本机，恢复后用同一个编号补投，不会重复挂。',
     request_failed: '这件事没成，我先不动你的东西。',
@@ -11808,8 +11755,8 @@ window.JY = window.JY || {};
 </script>
 <script>
 /* ==== S. STAR ==== */
-/* 星星树：jy.star 数据层 + 罐子网格 + 留星两步确认 + 摘回 + cid 补投。
- * 依赖 JY.site.* / JY.app.* / JY.engine.* / JY.starSeeds；不碰其他块私有变量。 */
+/* 星星树：jy.star 数据层 + 背景热区入口 + 留星两步确认 + 摘回 + cid 补投。
+ * 依赖 JY.site.* / JY.app.* / JY.engine.*；不碰其他块私有变量。 */
 (function (JY) {
   'use strict';
 
@@ -11848,6 +11795,9 @@ window.JY = window.JY || {};
   var mode = 'all';
   var busy = false;
 
+  /* 旧星缓存只清一次：清完在本机落一个独立标记，之后新挂的星（无论缓存里带不带 v）永不再清 */
+  var RESET_KEY = 'jy.star.reset';
+  var RESET_V = '2';
   function blank() {
     return { pending: [], mine: [], board: [], boardAt: '', lastSign: '', seen: [], drew: [], hangOrd: 0 };
   }
@@ -11857,6 +11807,12 @@ window.JY = window.JY || {};
     ['pending', 'mine', 'board', 'seen', 'drew'].forEach(function (k) {
       if (!Array.isArray(d[k])) d[k] = [];
     });
+    if (JY.app.load(RESET_KEY, '') !== RESET_V) {
+      d.pending = []; d.mine = []; d.board = []; d.boardAt = '';
+      d.seen = []; d.drew = []; d.hangOrd = 0;
+      JY.app.save(KEY, d);
+      JY.app.save(RESET_KEY, RESET_V);
+    }
     return d;
   }
   function persist() {
@@ -11892,14 +11848,13 @@ window.JY = window.JY || {};
     }
     mineLive().forEach(function (m) { add('mine', m); });
     (data.board || []).forEach(function (b) { add('board', b); });
-    (JY.starSeeds || []).forEach(function (s, i) { add('seed', s, i); });
     return out;
   }
 
   /* 挂星序号：第一次挂星时按树上已有的星定下「第几位」，之后不再变 */
   function hangOrdinal() {
     if (!(data.hangOrd > 0)) {
-      data.hangOrd = data.board.length + (JY.starSeeds || []).length + 1;
+      data.hangOrd = data.board.length + 1;
       persist();
     }
     return data.hangOrd;
@@ -11934,9 +11889,9 @@ window.JY = window.JY || {};
 
   function jarHTML(item, i) {
     var row = item.row;
-    var cls = 'jar' + (item.kind === 'mine' ? ' is-mine' : item.kind === 'seed' ? ' is-seed' : '');
+    var cls = 'jar' + (item.kind === 'mine' ? ' is-mine' : '');
     if (item.kind === 'mine' && row.state === 'off') cls += ' is-off';
-    var sign = row.sign || (item.kind === 'seed' ? '店里的存星' : '匿名的星');
+    var sign = row.sign || '匿名的星';
     var roll = (i % 7) - 3;
     return '<button type="button" class="' + cls + '" data-i="' + i + '"' +
       ' style="--tilt:' + tiltOf(item, i).toFixed(1) + 'deg;--delay:-' + (Math.abs(tiltOf(item, i)) * 0.37 + (i % 5) * 0.4).toFixed(2) + 's;--roll:' + roll + 'deg"' +
@@ -11948,7 +11903,7 @@ window.JY = window.JY || {};
   }
 
   function render() {
-    renderBottles();
+    syncSceneStars();
     var grid = $('#starGrid');
     if (!grid) return;
     var list = rows();
@@ -11975,7 +11930,7 @@ window.JY = window.JY || {};
   }
 
   function channelNote() {
-    if (!JY.site.canSite()) return '本机打开（或离线模式）：只看店里的存星和上次连线的星，暂时挂不上去。';
+    if (!JY.site.canSite()) return '本机打开（或离线模式）：只看上次连线的星，暂时挂不上去。';
     if (!data.boardAt) return '连着店里，正在等星星落下来。';
     return '连着店里 · 星星更新于 ' + fmtAt(data.boardAt);
   }
@@ -11996,9 +11951,8 @@ window.JY = window.JY || {};
 
   function openRead(item) {
     var row = item.row;
-    var label = item.kind === 'mine' ? (row.state === 'local-only' ? '只留给自己看的星' : '你挂的星')
-      : item.kind === 'seed' ? '店里的存星' : '陌生人挂的星';
-    var when = row.created_at ? (daysAgo(row.created_at) + ' 天前') : (item.kind === 'seed' ? (row.day || 0) + ' 天前' : '');
+    var label = item.kind === 'mine' ? (row.state === 'local-only' ? '只留给自己看的星' : '你挂的星') : '陌生人挂的星';
+    var when = row.created_at ? (daysAgo(row.created_at) + ' 天前') : '';
     openModal('一颗星');
     $('#starModalBody').innerHTML =
       '<div class="star-pop">' +
@@ -12070,10 +12024,6 @@ window.JY = window.JY || {};
 
   /* ── 挂星瓶：牛皮纸写一句，卷进玻璃瓶挂上树 ── */
   var BOTTLE_MAX = 120;
-  var BOTTLE_SPOTS = [
-    [26.5, 27.5], [73.5, 28], [27.5, 40], [72.5, 40.5], [33, 22.5],
-    [67, 22], [43, 31], [57, 30.5], [36, 46.5], [64, 46.5]
-  ];
   function bottleSVG() {
     return '\u003csvg viewBox="0 0 40 58"\u003e' +
       '\u003cpath class="st-thread" d="M20 -4v12.6"/\u003e' +
@@ -12084,74 +12034,30 @@ window.JY = window.JY || {};
       '\u003cpath class="st-star" d="M20 25.6l2 5.7 6 .1-4.8 3.6 1.7 6.3-4.9-3.4-4.9 3.4 1.7-6.3-4.8-3.6 6-.1z"/\u003e' +
       '\u003c/svg\u003e';
   }
-  function nextBottleSpot() {
-    var used = (data.mine || []).filter(function (x) {
-      return x && x.state !== 'off' && typeof x.spot === 'number';
-    }).map(function (x) { return x.spot; });
-    for (var i = 0; i < BOTTLE_SPOTS.length; i++) {
-      if (used.indexOf(i) < 0) return i;
-    }
-    return used.length % BOTTLE_SPOTS.length;
-  }
-  function renderBottles(newId) {
-    var wrap = $('#starJars');
-    if (!wrap || !data) return;
-    var items = starPool();
-    if (items.length > BOTTLE_SPOTS.length) items = items.slice(0, BOTTLE_SPOTS.length);
-    var used = {};
-    items.forEach(function (it) {
-      if (it.kind !== 'mine') return;
-      var m = it.row;
-      if (typeof m.spot === 'number' && BOTTLE_SPOTS[m.spot] && !used[m.spot]) used[m.spot] = 1;
-      else m.spot = null;
-    });
-    var free = [];
-    for (var s = 0; s < BOTTLE_SPOTS.length; s++) if (!used[s]) free.push(s);
-    wrap.innerHTML = '';
-    var fi = 0;
-    items.forEach(function (it, i) {
-      var m = it.row;
-      var spot = -1;
-      if (it.kind === 'mine' && typeof m.spot === 'number' && BOTTLE_SPOTS[m.spot] && used[m.spot]) {
-        spot = m.spot;
-      } else if (fi < free.length) {
-        spot = free[fi++];
-        if (it.kind === 'mine') m.spot = spot;
-      }
-      if (spot < 0) return;
-      var pos = BOTTLE_SPOTS[spot];
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'st-jar' + (m.id === newId ? ' is-new' : '');
-      b.style.left = pos[0] + '%';
-      b.style.top = pos[1] + '%';
-      b.style.setProperty('--st-dur', (5.4 + (i % 4) * 0.7).toFixed(2) + 's');
-      b.style.setProperty('--st-del', (-(i * 0.9)).toFixed(2) + 's');
-      b.setAttribute('aria-label', it.kind === 'mine' ? '打开你挂的星星瓶' : it.kind === 'seed' ? '打开一颗店里的存星' : '打开 ' + (m.sign || '陌生人') + ' 挂的星瓶');
-      b.innerHTML = '\u003cspan class="st-inner"\u003e' + bottleSVG() + '\u003c/span\u003e';
-      b.addEventListener('click', function () { openRead(it); });
-      wrap.appendChild(b);
-    });
-    syncSceneStars();
-  }
 
-  /* 树上第 i 颗星只绑内容池里的第 i 条；池外多出来的星没有内容，关掉热区 */
+  /* 热区直接对应内容池：池里第 floor(i) % n 条；一颗都没有时全部热区失效 */
   function syncSceneStars() {
     var hot = $('#starHot');
     if (!hot) return;
     var n = starPool().length;
     Array.prototype.forEach.call(hot.querySelectorAll('.hs'), function (g) {
       var k = Number(g.getAttribute('data-i'));
-      var live = isFinite(k) && k >= 0 && k < n;
+      var live = n > 0 && isFinite(k) && k >= 0;
       g.classList.toggle('is-empty', !live);
       if (live) {
         g.setAttribute('tabindex', '0');
         g.setAttribute('role', 'button');
+        g.removeAttribute('aria-hidden');
       } else {
         g.removeAttribute('tabindex');
         g.removeAttribute('role');
+        g.setAttribute('aria-hidden', 'true');
       }
     });
+    var tip = $('#panel-star .star-tip');
+    if (tip) tip.textContent = n > 0 ? '可以点击树上的星星哦' : '树上还空着，来挂第一颗星吧';
+    var sr = $('#starSr');
+    if (sr) sr.textContent = n > 0 ? ('树上有 ' + n + ' 颗星可以点开。') : '树上还没有星星。';
   }
   function openBottleForm() {
     var m = $('#bottleModal');
@@ -12171,7 +12077,7 @@ window.JY = window.JY || {};
     if (cpLen(sg) > SIGN_MAX) { toast('署名超过 ' + SIGN_MAX + ' 字了。', 'warn'); return; }
     var item = {
       id: 'local-' + Date.now(), body: b, sign: sg || '匿名的星',
-      day: todayKey(), state: 'local-only', spot: nextBottleSpot()
+      day: todayKey(), state: 'local-only'
     };
     data.mine.unshift(item);
     data.lastSign = item.sign;
@@ -12182,7 +12088,7 @@ window.JY = window.JY || {};
     setTimeout(function () {
       m.hidden = true;
       m.classList.remove('is-roll');
-      renderBottles(item.id);
+      syncSceneStars();
       celebrate(item);
     }, 820);
   }
@@ -12419,7 +12325,7 @@ window.JY = window.JY || {};
       setNote(channelNote(), false);
       if (!silent) toast('树上的星刷新了。');
     }).catch(function (e) {
-      setNote('刚没连上店里，先看' + (data.boardAt ? '上次连线的星' : '店里的存星') + '。', true);
+      setNote('刚没连上店里，先看' + ((data.boardAt || data.board.length) ? '上次连线的星' : '等一会儿再刷新看看') + '。', true);
       if (!silent) toast(siteMsg(e && e.code) || '没连上店里。', 'warn');
     });
   }
@@ -12429,13 +12335,11 @@ window.JY = window.JY || {};
   function pickDraw() {
     var all = starPool();
     var pool = all.filter(function (x) { return x.kind === 'board'; });
-    if (!pool.length) pool = all.filter(function (x) { return x.kind === 'seed'; });
     if (!pool.length) return null;
-    var fresh = pool.filter(function (p) { return data.drew.indexOf(p.row.id || ('seed-' + p.i)) < 0; });
+    var fresh = pool.filter(function (p) { return data.drew.indexOf(p.row.id) < 0; });
     var list = fresh.length ? fresh : pool;
     var it = list[Math.floor(Math.random() * list.length)];
-    var key = it.row.id || ('seed-' + it.i);
-    data.drew.push(key);
+    data.drew.push(it.row.id);
     data.drew = data.drew.slice(-MAX_DREW);
     persist();
     return it;
@@ -12445,8 +12349,8 @@ window.JY = window.JY || {};
     if (!data) data = loadData();
     var pool = starPool();
     i = Number(i);
-    if (!pool.length || !isFinite(i) || i < 0 || i >= pool.length) return false;
-    openRead(pool[i]);
+    if (!pool.length || !isFinite(i) || i < 0) return false;
+    openRead(pool[Math.floor(i) % pool.length]);
     return true;
   };
 
@@ -14672,6 +14576,10 @@ html.no-motion .tm-seal-stage .tm-env-seal, html.no-motion .tm-stars span { anim
       if (k.indexOf('jy.sync') === 0) return;
       try { localStorage.setItem(k, data[k]); } catch (e) {}
     });
+    /* 旧版迁移包/快照/备份没有星星树重置标记：视为已清理数据，避免新版首启清空刚导入的星（对应 S. STAR 的 RESET_KEY/RESET_V） */
+    if (typeof data['jy.star'] === 'string' && typeof data['jy.star.reset'] !== 'string') {
+      try { localStorage.setItem('jy.star.reset', JSON.stringify('2')); } catch (e) {}
+    }
     if (keepKey) {
       try {
         var cur = parseRaw(localStorage.getItem('jy.cfg')) || {};
