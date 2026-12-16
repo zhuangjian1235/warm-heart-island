@@ -1804,6 +1804,11 @@ html[data-theme='day'] .bg-cork { background: radial-gradient(100% 70% at 18% 0%
 .cassette .c-label { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); font-size: 11px; letter-spacing: 2px; color: #f0e2c8; opacity: .8; white-space: nowrap; }
 .mix-kind { display: inline-block; margin: 0 0 10px; padding: 4px 12px; border-radius: 999px; font-size: 11.5px; letter-spacing: 2px; color: #241a10; background: var(--rc, #8fb7d9); font-weight: 600; }
 .r-list li .go { color: var(--rc, #8fb7d9); margin-right: 6px; font-size: 11px; }
+.r-list li a.tk-link { display: flex; align-items: baseline; color: inherit; text-decoration: none; }
+.r-list li .tk-name { flex: 1 1 auto; min-width: 0; }
+.r-list li .tk-app { flex: none; margin-left: 10px; padding: 1px 9px; border-radius: 999px; border: 1px solid var(--line); font-size: 11px; letter-spacing: 1px; color: var(--sky-mute); white-space: nowrap; transition: color .16s ease, background .16s ease, border-color .16s ease; }
+.r-list li a.tk-link:hover .tk-name, .r-list li a.tk-link:focus-visible .tk-name { color: var(--rc, #8fb7d9); }
+.r-list li a.tk-link:hover .tk-app, .r-list li a.tk-link:focus-visible .tk-app { color: #241a10; background: var(--rc, #8fb7d9); border-color: transparent; }
 
 /* 拆盒结果弹层：拆完直接看，不用往下翻 */
 .cap-pop {
@@ -9231,6 +9236,16 @@ window.JY = window.JY || {};
     return String(c.content);
   }
 
+  /* 歌单每首 → 网易云音乐网页搜索：去掉书名号与括注（如「（钢琴版）」「（《龙猫》）」），只留歌手与曲名 */
+  function neteaseSearchUrl(track) {
+    var kw = String(track || '')
+      .replace(/[《》]/g, ' ')
+      .replace(/[（(][^（）()]*[）)]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    return 'https://music.163.com/#/search/m/?s=' + encodeURIComponent(kw) + '&type=1';
+  }
+
   function capsuleMainHTML(c) {
     if (c.type === 'candy') {
       var cd = c.content;
@@ -9259,8 +9274,11 @@ window.JY = window.JY || {};
         '<div style="text-align:center"><span class="mix-kind">' + esc((s.kind || '') + ' · ' + (s.flavor || '循环播放')) + '</span></div>' +
         '<div class="word" style="font-size:24px;text-align:center">' + esc(s.title) + '</div>' +
         '<p class="r-from" style="text-align:center">' + esc(s.mood) + '</p>' +
-        '<ul class="r-list">' + s.tracks.map(function (t) { return '<li><span class="go">▶</span>' + esc(t) + '</li>'; }).join('') + '</ul>' +
-        '<p class="r-from">去你常用的音乐 App 搜歌名就能听到。</p>';
+        '<ul class="r-list">' + s.tracks.map(function (t) {
+          return '<li><a class="tk-link" href="' + esc(neteaseSearchUrl(t)) + '" target="_blank" rel="noopener noreferrer">' +
+            '<span class="go">▶</span><span class="tk-name">' + esc(t) + '</span><span class="tk-app">网易云 ↗</span></a></li>';
+        }).join('') + '</ul>' +
+        '<p class="r-from">点歌名，去网易云音乐听。</p>';
     }
     return '<div class="word">' + esc(String(c.content)) + '</div>';
   }
