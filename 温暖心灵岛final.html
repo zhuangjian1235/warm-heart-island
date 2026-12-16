@@ -463,7 +463,7 @@ html[data-theme='day'] .meadow, html[data-theme='day'] .hearts { display: block;
   body.at-home .toolbar { margin: 0; justify-content: flex-start; flex-wrap: nowrap; gap: 8px; }
   body.at-home .clock { font-size: 12px; padding: 4px 10px; }
   body.at-home .icon-btn { width: 32px; height: 32px; font-size: 15px; }
-  body.at-home .island-hint { bottom: max(7px, env(safe-area-inset-bottom)); }
+  body.at-home .home-dock { bottom: max(7px, env(safe-area-inset-bottom)); }
 }
 @media (min-aspect-ratio: 1/1) and (max-height: 720px) and (max-width: 560px) {
   body.at-home .clock, body.at-home .season-chip { display: none; }
@@ -1209,7 +1209,6 @@ html.no-motion .listen-dot { animation: none; }
 .export-row .seg-note { margin: 0; }
 /* 数据迁移与同步 */
 .mig-zone { margin: 4px 0 18px; }
-.mig-head { font-size: 12.5px; letter-spacing: 1px; color: var(--lamp); margin: 14px 0 6px; font-weight: 600; }
 .mig-zone > .seg-note b, .mig-card .seg-note b { color: var(--sky-ink); }
 .mig-card { border: 1px solid var(--line); border-radius: 12px; padding: 13px 14px; background: rgba(128,128,128,.06); margin: 8px 0 14px; }
 .mig-title { font-size: 12.5px; color: var(--sky-ink); font-weight: 600; margin-bottom: 6px; }
@@ -1463,7 +1462,8 @@ html[data-theme='day'] .bg-room { background-position: 50% 40%; }
 .panel.is-peek { overflow: hidden; }
 #panel-hollow > .panel-head,
 #panel-hollow > .hollow-flow,
-#panel-hollow > .hole-list { transition: opacity .55s ease, transform .55s ease; }
+#panel-hollow > .hole-list,
+#panel-hollow > .note-board { transition: opacity .55s ease, transform .55s ease; }
 /* 屋里照片是亮的、整块铺满，标题和引导词只靠阴影提对比，不再压暗整张图 */
 #panel-hollow > .panel-head {
   background: radial-gradient(58% 150% at 50% 50%, rgba(10, 6, 3, .5), rgba(10, 6, 3, 0) 72%);
@@ -1477,12 +1477,15 @@ html[data-theme='day'] .bg-room { background-position: 50% 40%; }
 .panel.is-door > .panel-head,
 .panel.is-door > .hollow-flow,
 .panel.is-door > .hole-list,
+.panel.is-door > .note-board,
 .panel.is-peek > .panel-head,
 .panel.is-peek > .hollow-flow,
-.panel.is-peek > .hole-list { opacity: 0; visibility: hidden; transform: translateY(14px); pointer-events: none; }
+.panel.is-peek > .hole-list,
+.panel.is-peek > .note-board { opacity: 0; visibility: hidden; transform: translateY(14px); pointer-events: none; }
 .panel.is-inside > .panel-head { transition-delay: .04s; }
 .panel.is-inside > .hollow-flow { transition-delay: .12s; }
 .panel.is-inside > .hole-list { transition-delay: .2s; }
+.panel.is-inside > .note-board { transition-delay: .26s; }
 
 .door-stage { position: absolute; inset: 0; display: none; }
 #panel-hollow.st-forest .stage-forest { display: block; }
@@ -1602,7 +1605,8 @@ html.no-motion #panel-hollow.is-peek .bg-room,
 html.no-motion #panel-hollow.is-inside .bg-room { animation: none !important; }
 html.no-motion #panel-hollow > .panel-head,
 html.no-motion #panel-hollow > .hollow-flow,
-html.no-motion #panel-hollow > .hole-list { transition: none !important; }
+html.no-motion #panel-hollow > .hole-list,
+html.no-motion #panel-hollow > .note-board { transition: none !important; }
 
 .bg-motes { position: absolute; inset: 0; overflow: hidden; }
 .bg-motes i { position: absolute; bottom: -6px; width: 4px; height: 4px; border-radius: 50%; background: rgba(255, 226, 178, .8); box-shadow: 0 0 8px 2px rgba(255, 200, 130, .45); animation: motesUp var(--md, 18s) linear infinite; }
@@ -2228,10 +2232,14 @@ html[data-theme='day'] .island-stage[data-flash='mail'] .label-mail {
 .label-mail { left: min(84%, calc(100% - 54px)); top: 86%; }
 .label-hollow .dot, .label-star .dot, .label-shop .dot, .label-mail .dot { position: static; width: 7px; height: 7px; margin-left: 1px; }
 
-.island-hint {
+.home-dock {
   position: fixed; left: 50%; bottom: max(15px, env(safe-area-inset-bottom)); z-index: 4;
   transform: translateX(-50%);
+  display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
   width: max-content; max-width: calc(100vw - 24px);
+  pointer-events: none;
+}
+.island-hint {
   margin: 0; padding: 5px 13px 6px; border-radius: 999px;
   text-align: center; font-size: 12px; letter-spacing: 2px;
   color: #e9d8ba; background: rgba(20, 13, 7, .42);
@@ -2241,6 +2249,26 @@ html[data-theme='day'] .island-stage[data-flash='mail'] .label-mail {
 html[data-theme='day'] .island-hint {
   color: #5c452b; background: rgba(255, 248, 233, .66);
   border-color: rgba(120, 76, 30, .18);
+}
+.island-sync {
+  pointer-events: auto; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 5px;
+  margin: 0; padding: 5px 13px 6px; border-radius: 999px;
+  font-family: var(--serif); font-size: 12px; letter-spacing: 2px; white-space: nowrap;
+  color: #e9d8ba; background: rgba(20, 13, 7, .42);
+  border: 1px solid rgba(255, 222, 170, .28);
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+  transition: color .2s, background .2s, border-color .2s;
+}
+.island-sync:hover, .island-sync:focus-visible {
+  outline: none; color: #fff4d8; background: rgba(40, 24, 10, .8); border-color: rgba(255, 220, 150, .85);
+}
+html[data-theme='day'] .island-sync {
+  color: #5c452b; background: rgba(255, 248, 233, .66);
+  border-color: rgba(120, 76, 30, .28);
+}
+html[data-theme='day'] .island-sync:hover, html[data-theme='day'] .island-sync:focus-visible {
+  color: #3a2410; background: rgba(255, 248, 233, .95); border-color: rgba(120, 76, 30, .55);
 }
 
 /* ── 回岛上的按钮 ─────────────────────────────────────── */
@@ -4246,7 +4274,10 @@ html[data-theme='day'] .mail-art.art-night{ opacity: 1 !important; }
           <button class="island-label label-shop" type="button" data-spot="shop" aria-label="进入解忧杂货铺">解忧杂货铺</button>
           <button class="island-label label-mail" type="button" data-spot="mail" aria-label="打开我的信箱">我的信箱<i class="dot" id="mailDot" hidden></i></button>
         </div>
-        <p class="island-hint">点亮一处，进去坐坐。</p>
+        <div class="home-dock">
+          <p class="island-hint">点亮一处，进去坐坐。</p>
+          <button class="island-sync" id="homeMigrateBtn" type="button" aria-haspopup="dialog" aria-controls="migrateModal" aria-label="数据迁移与多设备同步" title="数据迁移与多设备同步">📦 迁移与同步</button>
+        </div>
       </div>
     </section>
 
@@ -5027,9 +5058,26 @@ html[data-theme='day'] .mail-art.art-night{ opacity: 1 !important; }
       <span class="seg-note">树洞留痕 + 信箱 + 盲盒日历 + 你捏的身份 + 你挂的星 + 你分享过的便签 + 设置（不含 API Key）；仅供阅读存档，不能用于恢复</span>
     </div>
 
+    <div class="danger-zone">
+      <b>危险区</b>
+      <p>长按 0.8 秒，粉碎这台设备上的全部本地记录（所有 jy.* 键，包括 API Key 和摘回身份）。不可撤销。清空后树上那颗星、墙上那条便签就摘不回来了。</p>
+      <button class="btn-hold" id="cfgNuke" type="button">长按粉碎一切</button>
+    </div>
+
+    <div class="row-btns right">
+      <button class="ghost" id="cfgClear" type="button">清除 Key</button>
+      <button class="cta small" id="cfgSave" type="button">保存</button>
+      <button class="ghost" id="cfgClose" type="button">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ 数据迁移与同步弹窗（首页入口） ═══════════════ -->
+<div class="modal" id="migrateModal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="migrateTitle">
+    <h3 id="migrateTitle">📦 数据迁移与同步</h3>
+    <p class="modal-note">换设备、备份记录：下载「迁移包文件」，或者上传云端换一个「迁移码」在新设备取回。迁移包不含 API Key、不含同步设置；云端只存端到端加密密文，迁移码只在你手里。</p>
     <div class="mig-zone" id="migZone">
-      <div class="mig-head">📦 数据迁移与同步</div>
-      <p class="seg-note">换设备、备份记录：下载「迁移包文件」，或者上传云端换一个「迁移码」在新设备取回。迁移包不含 API Key、不含同步设置；云端只存端到端加密密文，迁移码只在你手里。</p>
       <div class="export-row">
         <button class="ghost" id="cfgMigFileOut" type="button">📦 导出迁移包文件</button>
         <button class="ghost" id="cfgMigFileIn" type="button">📂 从迁移包文件导入</button>
@@ -5043,17 +5091,8 @@ html[data-theme='day'] .mail-art.art-night{ opacity: 1 !important; }
       <div class="mig-panel" id="cfgMigPanel" hidden></div>
       <div class="mig-sync" id="cfgSyncZone"></div>
     </div>
-
-    <div class="danger-zone">
-      <b>危险区</b>
-      <p>长按 0.8 秒，粉碎这台设备上的全部本地记录（所有 jy.* 键，包括 API Key 和摘回身份）。不可撤销。清空后树上那颗星、墙上那条便签就摘不回来了。</p>
-      <button class="btn-hold" id="cfgNuke" type="button">长按粉碎一切</button>
-    </div>
-
     <div class="row-btns right">
-      <button class="ghost" id="cfgClear" type="button">清除 Key</button>
-      <button class="cta small" id="cfgSave" type="button">保存</button>
-      <button class="ghost" id="cfgClose" type="button">关闭</button>
+      <button class="ghost" id="migClose" type="button">关闭</button>
     </div>
   </div>
 </div>
@@ -8094,9 +8133,19 @@ window.JY = window.JY || {};
   var stageBusy = false;
   var FOREST_PX = [1024, 1536];
   var DOOR_PX = [1024, 1536];
+  var WIDE_PX = [1920, 1080];       /* ≥861px 换成 16:9 宽图（--wl-forest / --wl-door） */
   var WALK_PT = [.706, .565];       /* 「走进树洞」光点：洞口右手边的树皮上 */
   var KNOCK_PT = [.516, .5925];     /* 「拍拍」光点：门上的铜环 */
   var OPEN_PT = [.493, .573];       /* 树洞口的暖光中心 */
+  /* 宽图构图和竖图不同，关键点按 1920×1080 宽图单独校准 */
+  var WALK_PT_W = [.5885, .5833];
+  var KNOCK_PT_W = [.509, .62];
+  var OPEN_PT_W = [.487, .622];
+
+  function wideStage() { return window.matchMedia('(min-width: 861px)').matches; }
+  function walkPoint() { return wideStage() ? WALK_PT_W : WALK_PT; }
+  function knockPoint() { return wideStage() ? KNOCK_PT_W : KNOCK_PT; }
+  function openPoint() { return wideStage() ? OPEN_PT_W : OPEN_PT; }
 
   function clearDoorTimers() {
     for (var i = 0; i < doorTimers.length; i++) clearTimeout(doorTimers[i]);
@@ -8110,7 +8159,7 @@ window.JY = window.JY || {};
   /* 按背景实际渲染尺寸，把图上某个比例点换算到屏幕坐标（cover / 固定高度都支持） */
   function bgPoint(layer, fx, fy) {
     if (!layer) return null;
-    var dims = layer.classList.contains('bg-room') ? [1280, 1280] : FOREST_PX;
+    var dims = wideStage() ? WIDE_PX : (layer.classList.contains('bg-room') ? [1280, 1280] : FOREST_PX);
     var vw = window.innerWidth, vh = window.innerHeight;
     var cs = window.getComputedStyle(layer, '::before');
     var bs = (cs.backgroundSize || 'cover').split(/\s+/);
@@ -8148,16 +8197,19 @@ window.JY = window.JY || {};
     el.style.top = p.y + 'px';
   }
   var CHEV_PTS = [[.489, .745], [.497, .818], [.514, .895]];
+  var CHEV_PTS_W = [[.500, .745], [.500, .818], [.511, .895]];
   function placeHollowCues() {
     var forest = $('#bgForest'), doorBg = $('#bgDoor');
-    placeAt($('#doorWalk'), bgPoint(forest, WALK_PT[0], WALK_PT[1]));
-    placeAt($('#doorKnock'), bgPoint(doorBg, KNOCK_PT[0], KNOCK_PT[1]));
+    var wp = walkPoint(), kp = knockPoint(), op = openPoint();
+    var chevPts = wideStage() ? CHEV_PTS_W : CHEV_PTS;
+    placeAt($('#doorWalk'), bgPoint(forest, wp[0], wp[1]));
+    placeAt($('#doorKnock'), bgPoint(doorBg, kp[0], kp[1]));
     var chevs = [$('.chev.c1'), $('.chev.c2'), $('.chev.c3')];
     for (var i = 0; i < chevs.length; i++) {
-      placeAt(chevs[i], bgPoint(forest, CHEV_PTS[i][0], CHEV_PTS[i][1]));
+      placeAt(chevs[i], bgPoint(forest, chevPts[i][0], chevPts[i][1]));
     }
-    var pOpen = bgPoint(forest, OPEN_PT[0], OPEN_PT[1]);
-    var pKnock = bgPoint(doorBg, KNOCK_PT[0], KNOCK_PT[1]);
+    var pOpen = bgPoint(forest, op[0], op[1]);
+    var pKnock = bgPoint(doorBg, kp[0], kp[1]);
     if (forest && pOpen) forest.style.transformOrigin = pOpen.x + 'px ' + pOpen.y + 'px';
     if (doorBg && pKnock) doorBg.style.transformOrigin = pKnock.x + 'px ' + pKnock.y + 'px';
   }
@@ -8191,8 +8243,8 @@ window.JY = window.JY || {};
     if (!panel || !panel.classList.contains('is-door')) return;
     placeHollowCues();
     var atDoor = panel.classList.contains('st-door');
-    setVeilFocal(bgPoint(atDoor ? $('#bgDoor') : $('#bgForest'),
-      atDoor ? KNOCK_PT[0] : OPEN_PT[0], atDoor ? KNOCK_PT[1] : OPEN_PT[1]));
+    var kpAt = atDoor ? knockPoint() : openPoint();
+    setVeilFocal(bgPoint(atDoor ? $('#bgDoor') : $('#bgForest'), kpAt[0], kpAt[1]));
   }
 
   function showHollowDoor() {
@@ -8204,7 +8256,8 @@ window.JY = window.JY || {};
     panel.classList.add('is-door', 'st-forest');
     panel.scrollTop = 0;
     placeHollowCues();
-    setVeilFocal(bgPoint($('#bgForest'), OPEN_PT[0], OPEN_PT[1]));
+    var opShow = openPoint();
+    setVeilFocal(bgPoint($('#bgForest'), opShow[0], opShow[1]));
     focusCue('#doorWalk');
   }
   function enterHollowNow() {
@@ -8222,14 +8275,16 @@ window.JY = window.JY || {};
     if (noMotionNow()) { toDoorInstant(); return; }
     stageBusy = true;
     placeHollowCues();
-    setVeilFocal(bgPoint($('#bgForest'), OPEN_PT[0], OPEN_PT[1]));
+    var opWalk = openPoint();
+    setVeilFocal(bgPoint($('#bgForest'), opWalk[0], opWalk[1]));
     panel.classList.add('is-entering', 'is-walking');
     sfxDing();
     later(function () {
       freezeVeil();
       panel.classList.remove('is-entering', 'is-walking', 'st-forest');
       panel.classList.add('st-door', 'is-arriving');
-      setVeilFocal(bgPoint($('#bgDoor'), KNOCK_PT[0], KNOCK_PT[1]));
+      var kpArrive = knockPoint();
+      setVeilFocal(bgPoint($('#bgDoor'), kpArrive[0], kpArrive[1]));
       liftVeil(760);
       later(function () {
         panel.classList.remove('is-arriving');
@@ -8246,7 +8301,8 @@ window.JY = window.JY || {};
     panel.classList.remove('is-entering', 'is-walking', 'is-arriving', 'st-forest');
     panel.classList.add('st-door');
     placeHollowCues();
-    setVeilFocal(bgPoint($('#bgDoor'), KNOCK_PT[0], KNOCK_PT[1]));
+    var kpInstant = knockPoint();
+    setVeilFocal(bgPoint($('#bgDoor'), kpInstant[0], kpInstant[1]));
     focusCue('#doorKnock');
   }
   /* 第二幕 → 屋里：拍拍门环，镜头压近 */
@@ -8256,7 +8312,8 @@ window.JY = window.JY || {};
     if (noMotionNow()) { enterHollowNow(); return; }
     stageBusy = true;
     placeHollowCues();
-    setVeilFocal(bgPoint($('#bgDoor'), KNOCK_PT[0], KNOCK_PT[1]));
+    var kpKnock = knockPoint();
+    setVeilFocal(bgPoint($('#bgDoor'), kpKnock[0], kpKnock[1]));
     panel.classList.add('is-entering', 'is-knocking');
     sfxPop();
     later(function () {
@@ -10006,6 +10063,13 @@ window.JY = window.JY || {};
     setTimeout(function () { $('#cfgProvider').focus(); }, 30);
   }
   function closeSettings() { $('#settingsModal').hidden = true; }
+  function openMigrate() {
+    var m = $('#migrateModal');
+    if (!m) return;
+    m.hidden = false;
+    setTimeout(function () { var c = $('#migClose'); if (c) c.focus(); }, 30);
+  }
+  function closeMigrate() { var m = $('#migrateModal'); if (m) m.hidden = true; }
 
   function renderEngineTip() {
     var el = $('#engineTip');
@@ -10134,8 +10198,13 @@ window.JY = window.JY || {};
   function initSettings() {
     $('#cfgClose').addEventListener('click', closeSettings);
     $('#settingsModal').addEventListener('click', function (e) { if (e.target === $('#settingsModal')) closeSettings(); });
+    $('#homeMigrateBtn').addEventListener('click', openMigrate);
+    $('#migClose').addEventListener('click', closeMigrate);
+    $('#migrateModal').addEventListener('click', function (e) { if (e.target === $('#migrateModal')) closeMigrate(); });
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && !$('#settingsModal').hidden) closeSettings();
+      if (e.key !== 'Escape') return;
+      if (!$('#settingsModal').hidden) closeSettings();
+      else if (!$('#migrateModal').hidden) closeMigrate();
     });
 
     $('#cfgProvider').addEventListener('change', function () {
@@ -11785,6 +11854,7 @@ window.JY = window.JY || {};
 
   var KEY = 'jy.star';
   var MAX_BOARD = 240, MAX_PENDING = 20, MAX_MINE = 100, MAX_DREW = 80;
+  var STAR_HOT_COUNT = 41;
   var BODY_MAX = 40, SIGN_MAX = 24;
 
   function $(s, r) { return (r || document).querySelector(s); }
@@ -12058,20 +12128,28 @@ window.JY = window.JY || {};
       '\u003c/svg\u003e';
   }
 
-  /* 热区直接对应内容池：池里第 floor(i) % n 条；一颗都没有时全部热区失效 */
+  /* 不足 41 条：热区与内容一一对应，只开放有内容的热区；超过 41 条：41 个热区全开，按 i % 内容数取内容 */
+  function hotLive(i, n) {
+    if (!(n > 0) || !isFinite(i) || i < 0) return false;
+    return n > STAR_HOT_COUNT ? i < STAR_HOT_COUNT : i < n;
+  }
+  function starIndexAt(i, n) {
+    return n > STAR_HOT_COUNT ? i % n : i;
+  }
   function syncSceneStars() {
     var hot = $('#starHot');
     if (!hot) return;
     var n = starPool().length;
     Array.prototype.forEach.call(hot.querySelectorAll('.hs'), function (g) {
       var k = Number(g.getAttribute('data-i'));
-      var live = n > 0 && isFinite(k) && k >= 0;
+      var live = hotLive(k, n);
       g.classList.toggle('is-empty', !live);
       if (live) {
         g.setAttribute('tabindex', '0');
         g.setAttribute('role', 'button');
         g.removeAttribute('aria-hidden');
       } else {
+        g.classList.remove('is-lit');
         g.removeAttribute('tabindex');
         g.removeAttribute('role');
         g.setAttribute('aria-hidden', 'true');
@@ -12371,9 +12449,9 @@ window.JY = window.JY || {};
   JY.starOpenAt = function (i) {
     if (!data) data = loadData();
     var pool = starPool();
-    i = Number(i);
-    if (!pool.length || !isFinite(i) || i < 0) return false;
-    openRead(pool[Math.floor(i) % pool.length]);
+    i = Math.floor(Number(i));
+    if (!pool.length || !isFinite(i) || !hotLive(i, pool.length)) return false;
+    openRead(pool[starIndexAt(i, pool.length)]);
     return true;
   };
 
@@ -15210,7 +15288,7 @@ html.no-motion .tm-seal-stage .tm-env-seal, html.no-motion .tm-stars span { anim
     click('cfgMigCloudIn', function () { if (ui.mode === 'cloudIn') closePanel(); else renderCloudIn(); });
     var fi = byId('cfgMigFileInput');
     if (fi) fi.addEventListener('change', handlePickedFile);
-    var modal = byId('settingsModal');
+    var modal = byId('migrateModal');
     if (modal && window.MutationObserver) {
       try {
         new MutationObserver(function () {
@@ -15365,7 +15443,7 @@ html.no-motion .tm-seal-stage .tm-env-seal, html.no-motion .tm-stars span { anim
   }
   function reloadSoon() { setTimeout(function () { try { location.reload(); } catch (e) {} }, 160); }
   function zoneVisible() {
-    var modal = byId('settingsModal');
+    var modal = byId('migrateModal');
     return !modal || modal.hidden !== true;
   }
 
@@ -15875,7 +15953,7 @@ html.no-motion .tm-seal-stage .tm-env-seal, html.no-motion .tm-stars span { anim
     var env = syncEnv();
     if (!env.ok) { setText('syncNowStatus', env.msg, 'err'); return; }
     var cur = activeState();
-    if (!cur || cur.groupHash !== s.groupHash) { setText('syncNowStatus', '同步设置已变化，请重新打开设置后再试。', 'err'); return; }
+    if (!cur || cur.groupHash !== s.groupHash) { setText('syncNowStatus', '同步设置已变化，请重新打开「迁移与同步」后再试。', 'err'); return; }
     var go = byId('syncNowGo'), cancel = byId('syncNowCancel');
     if (go) { go.disabled = true; go.textContent = '正在加密并上传…'; }
     if (cancel) cancel.disabled = true;
@@ -16200,7 +16278,7 @@ html.no-motion .tm-seal-stage .tm-env-seal, html.no-motion .tm-stars span { anim
     var targetName = backupName(it);
     var cur = activeState();
     if (!cur || cur.groupHash !== s.groupHash) {
-      setText('syncRestoreStatus', '同步设置已变化，请重新打开设置后再试。', 'err');
+      setText('syncRestoreStatus', '同步设置已变化，请重新打开「迁移与同步」后再试。', 'err');
       if (go) go.disabled = false;
       return;
     }
@@ -16238,7 +16316,7 @@ html.no-motion .tm-seal-stage .tm-env-seal, html.no-motion .tm-stars span { anim
       });
     }).then(function (head) {
       var before = activeState();
-      if (!before || before.groupHash !== cur.groupHash) throw new Error('同步设置已变化，请重新打开设置后再试。');
+      if (!before || before.groupHash !== cur.groupHash) throw new Error('同步设置已变化，请重新打开「迁移与同步」后再试。');
       var oldApplied = Number(before.appliedGen) || 0;
       var note = '本机已回退到备份（来自「' + targetName + '」）。';
       if (head && head.has === true && Number(head.gen) > oldApplied) {
