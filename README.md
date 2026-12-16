@@ -9,11 +9,9 @@
 </p>
 
 <p align="center">
-  <img src="assets/信箱白.png" width="30%" alt="白昼的邮局：蓝色屋顶、红色与绿色邮筒、靠海的小店" />
-  <img src="assets/信箱夜.png" width="30%" alt="星夜里的邮局：月亮、暖灯与红色邮筒" />
-  <img src="assets/星星树.png" width="30%" alt="夜空下的星星树：挂满星星与玻璃星星瓶，树下有女孩和黑猫" />
+  <a href="https://island-of-warm-hearts-a3lxcktckv9.qoder.zone" title="打开温暖心灵岛"><img src="screenshots/home.jpg" width="100%" alt="温暖心灵岛线上首页：冬夜星空下，左侧是多角色树洞，中间是星星树，右侧是解忧杂货铺与红色邮筒" /></a>
 </p>
-<p align="center"><sub>白昼来信 · 星夜留灯 · 会发光的星星树　｜　场景视觉设定</sub></p>
+<p align="center"><sub>线上界面实拍 · 点击画面，登上深夜营业的小岛</sub></p>
 
 > 一个面向大学生、考研党与「社恐」青年的线上情绪小站。选一位回信人，把心事写下来；把烦恼揉成团、送进粉碎机；再把被接住的心愿，挂上夜空里的星星树。
 
@@ -21,6 +19,7 @@
 
 <p align="center">
   <a href="#在线体验"><b>在线体验</b></a> &nbsp;·&nbsp;
+  <a href="#界面预览"><b>界面预览</b></a> &nbsp;·&nbsp;
   <a href="#主要功能"><b>主要功能</b></a> &nbsp;·&nbsp;
   <a href="#隐私与数据"><b>隐私与数据</b></a> &nbsp;·&nbsp;
   <a href="#运行与部署"><b>运行与部署</b></a> &nbsp;·&nbsp;
@@ -36,13 +35,50 @@
 > [!TIP]
 > 也可以完全离线地打开 `温暖心灵岛final.html`：本地人设引擎、私人信件、时光邮局、烦恼粉碎机和外观设置仍可用。AI 回信接口不通时会自动回落到本地引擎；依赖后端的公开分享、访客计数与云端迁移/同步不可用。
 
+## 界面预览
+
+<p align="center"><sub>以下画面均截自线上小岛（冬夜主题）。昼夜与节气氛围会随北京时间自动切换。</sub></p>
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <a href="screenshots/tree-hollow.jpg"><img src="screenshots/tree-hollow.jpg" width="100%" alt="多角色树洞界面：五张回信人角色卡" /></a><br>
+      <sub><b>🌳 多角色树洞</b> · 先选一位回信人，也可以自己捏一个</sub>
+    </td>
+    <td width="50%" align="center">
+      <a href="screenshots/shop-pano.jpg"><img src="screenshots/shop-pano.jpg" width="100%" alt="解忧杂货铺 180° 环视界面：货架上摆满小物，画面中有情绪盲盒与烦恼粉碎机两个入口" /></a><br>
+      <sub><b>🏪 解忧杂货铺</b> · 拖动环视 180°，找到盲盒与粉碎机</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="screenshots/mood-box.jpg"><img src="screenshots/mood-box.jpg" width="100%" alt="情绪盲盒界面：暖色抓娃娃机里装满了彩色情绪胶囊" /></a><br>
+      <sub><b>🎁 情绪盲盒</b> · 每天 4 次手气，抓一颗情绪胶囊</sub>
+    </td>
+    <td width="50%" align="center">
+      <a href="screenshots/shred-game.jpg"><img src="screenshots/shred-game.jpg" width="100%" alt="烦恼粉碎机界面：一张写着烦恼的纸条叠在杂货铺环视画面中央" /></a><br>
+      <sub><b>🎐 烦恼粉碎机</b> · 写下烦恼，揉成团，送进粉碎机</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="screenshots/mailbox.jpg"><img src="screenshots/mailbox.jpg" width="100%" alt="我的信箱界面：星夜海边的邮局、红色邮筒与自行车" /></a><br>
+      <sub><b>📮 我的信箱</b> · 打开红色邮筒取信，也可以给未来寄一封信</sub>
+    </td>
+    <td width="50%" align="center">
+      <a href="screenshots/star-tree.jpg"><img src="screenshots/star-tree.jpg" width="100%" alt="星星树界面：夜空下挂满星星的蓝色大树，树下是女孩、黑猫和星形灯火" /></a><br>
+      <sub><b>⭐ 星星树</b> · 接住一颗星，或挂一句想留下的话</sub>
+    </td>
+  </tr>
+</table>
+
 ## 主要功能
 
 ### 六个场景
 
 | 场景 | 你可以在这里做什么 |
 | --- | --- |
-| 🏝️ **岛上首页** | 日 / 夜主题随时间和手动切换；四季粒子与色调随节气变化。解忧杂货铺可 180° 拖动环视，岛上的树洞、星星树与邮筒都是入口。 |
+| 🏝️ **岛上首页** | 昼夜与节气氛围随北京时间自动切换；四季粒子与色调不同，也可在「外观」里预览并保存自定义外观。解忧杂货铺可 180° 拖动环视，岛上的树洞、星星树与邮筒都是入口。 |
 | 🌳 **多角色树洞** | 选一位回信人写下一封心事，可以私密投递，也可以在确认后匿名公开到「听听你的烦恼」。也可以捏一个只属于自己的回信角色。 |
 | 🎐 **烦恼粉碎机** | 摇响风铃、推门进店，把烦恼写在纸条上，揉成团、亲手送进粉碎机；最后可以收下一句安慰，或把心愿留成一颗星。 |
 | 🎁 **情绪盲盒** | 在抓娃娃机里用「今日手气」抓一颗情绪胶囊（每天 4 次），拆开情绪糖、牛皮纸名言、陪伴磁带和盲盒月历。 |
@@ -156,7 +192,8 @@ cd warm-heart-island
 ├── functions/              # Edge Function 入口与业务路由（Deno）
 ├── dev/                    # 本地测试、假数据库/假上游与 HTTP 演练
 ├── schema.sql              # PostgreSQL app schema（7 张表）
-├── assets/                 # 昼夜邮局与星星树的场景视觉素材
+├── screenshots/            # README 界面实拍（截自线上小岛）
+├── assets/                 # 场景视觉素材
 ├── archive/demos/          # demo01–demo12 历史页面
 ├── archive/plans/          # plan01–plan11 历史方案与验收记录
 ├── BACKEND_NOTES.md        # 后端契约、隐私口径与验收记录
