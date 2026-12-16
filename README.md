@@ -63,13 +63,13 @@
 
 ```
 ├── 温暖心灵岛final.html      # 最终交付版（线上部署版本，单文件应用）
-├── demo01–demo12-*.html      # 历史 demo 版本（按时间顺序）
-├── plan01–plan11-*.md        # 历史方案文档与检查报告（按时间顺序）
+├── dist/                     # 构建产物（与最终交付版逐字节一致）
 ├── functions/                # 后端边缘函数（Deno/TypeScript）
 ├── dev/                      # 本地开发与测试工具
 ├── schema.sql                # 数据库结构
-├── dist/                     # 构建产物（与最终交付版逐字节一致）
-├── 星星树.png / 信箱夜.png / 信箱白.png / 删去.jpg   # 设计素材
+├── assets/                   # 设计素材（星星树.png / 信箱夜.png / 信箱白.png / 删去.jpg）
+├── archive/demos/            # 历史 demo 版本 demo01–demo12（按时间顺序）
+├── archive/plans/            # 历史方案文档与检查报告 plan01–plan11（按时间顺序）
 ├── BACKEND_NOTES.md          # 后端设计说明与验收记录
 └── README.md
 ```
