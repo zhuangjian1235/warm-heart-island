@@ -4086,7 +4086,12 @@ html[data-theme='day'] .mail-art.art-night{ opacity: 1 !important; }
     background-size: cover; background-position: 50% 50%;
     filter: none; transform: none;
   }
-  .box-stage{ background-image: none; background-color: transparent; box-shadow: none; }
+  /* 透明定位层跟 --wl-box 一样按 cover 居中缩放：宽图中央 864×1080 是 4:5 原图 */
+  .box-stage{
+    width: max(45vw, 80vh); height: max(56.25vw, 100vh);
+    width: max(45vw, 80svh); height: max(56.25vw, 100svh);
+    background-image: none; background-color: transparent; box-shadow: none;
+  }
   .box-stage::after{ content: none; }
   #panel-star.star-scene::before{
     background-image: var(--wl-star);
