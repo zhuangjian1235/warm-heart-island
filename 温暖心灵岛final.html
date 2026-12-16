@@ -12128,13 +12128,44 @@ window.JY = window.JY || {};
       '\u003c/svg\u003e';
   }
 
-  /* 不足 41 条：热区与内容一一对应，只开放有内容的热区；超过 41 条：41 个热区全开，按 i % 内容数取内容 */
+  /* 不足 41 条：只开放最大的 n 个图形热区；超过 41 条：全开并按大小顺序循环取内容 */
+  var hotOrder = null;
+  function hotRankOf(i) {
+    if (!hotOrder) {
+      var hot = $('#starHot');
+      var arr = [];
+      if (hot) {
+        Array.prototype.forEach.call(hot.querySelectorAll('.hs'), function (g) {
+          var k = Number(g.getAttribute('data-i'));
+          var p = g.querySelector('.hs-soft');
+          var nums = ((p && p.getAttribute('d')) || '').match(/-?\d+(?:\.\d+)?/g) || [];
+          var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+          for (var j = 0; j + 1 < nums.length; j += 2) {
+            var x = Number(nums[j]), y = Number(nums[j + 1]);
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+          var area = isFinite(minX) ? (maxX - minX) * (maxY - minY) : 0;
+          arr.push({ i: k, area: area });
+        });
+      }
+      arr.sort(function (a, b) { return b.area - a.area || a.i - b.i; });
+      hotOrder = {};
+      arr.forEach(function (x, idx) { hotOrder[x.i] = idx; });
+    }
+    var r = hotOrder[i];
+    return typeof r === 'number' ? r : (isFinite(i) && i >= 0 ? i : -1);
+  }
   function hotLive(i, n) {
     if (!(n > 0) || !isFinite(i) || i < 0) return false;
-    return n > STAR_HOT_COUNT ? i < STAR_HOT_COUNT : i < n;
+    var r = hotRankOf(i);
+    return n > STAR_HOT_COUNT ? r < STAR_HOT_COUNT : r < n;
   }
   function starIndexAt(i, n) {
-    return n > STAR_HOT_COUNT ? i % n : i;
+    var r = hotRankOf(i);
+    return n > STAR_HOT_COUNT ? r % n : r;
   }
   function syncSceneStars() {
     var hot = $('#starHot');
