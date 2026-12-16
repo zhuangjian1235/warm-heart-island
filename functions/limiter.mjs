@@ -23,6 +23,15 @@ export const LIMITS = {
   chatIp: { maxAttempts: 30, windowMs: 3600000 },    // A11 L3：仅当 Gateway 透传 x-forwarded-for 才启用（键只放盐化摘要）
   chatBudget: { maxAttempts: 400, windowMs: 86400000 }, // A11 L4：钱的天花板，必须在调用上游之前扣。A14 起 600→400（人设风格样本进请求后单封最坏 0.011–0.015 元，日最坏封在 ≈5 元）
   workshopBudget: { maxAttempts: 30, windowMs: 86400000 }, // A14：人设工坊 AI 改句的独立日额度，不与回信互挤
+  migratePut: { maxAttempts: 30, windowMs: 3600000 },        // v1.3：云端迁移包上传（全站每小时 30 次）
+  migrateGetGlobal: { maxAttempts: 300, windowMs: 3600000 }, // v1.3：云端迁移包取回（全站每小时 300 次）
+  migrateGetCode: { maxAttempts: 20, windowMs: 3600000 },    // v1.3：单个迁移码每小时取回 20 次（id = 完整 codeHash）
+  migrateOff: { maxAttempts: 60, windowMs: 3600000 },        // v1.3：迁移包作废（全站每小时 60 次）
+  syncHead: { maxAttempts: 300, windowMs: 3600000 },         // v1.3：同步版本检查 / 备份列表（全局）
+  syncGet: { maxAttempts: 120, windowMs: 3600000 },          // v1.3：同步快照 / 设备备份读取（全局）
+  syncPut: { maxAttempts: 60, windowMs: 3600000 },           // v1.3：同步快照上传（全局）
+  syncBackupPut: { maxAttempts: 60, windowMs: 3600000 },     // v1.3：设备备份上传（全局）
+  syncBackupOff: { maxAttempts: 60, windowMs: 3600000 },     // v1.3：设备备份删除（全局）
 };
 
 const TABLE = 'jy_limiter';

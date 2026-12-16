@@ -1106,6 +1106,446 @@ async function main() {
       `${shows('len', sentMulti.length)} ${shows('roles', sentMulti.map((m) => m.role).join(','))}`);
   }
 
+  // ㉟ v1.3 云端迁移：put → get 可重复取
+  {
+    const { db, handle } = world();
+    const codeHash = 'a1'.repeat(32);
+    const salt = Buffer.alloc(16, 7).toString('base64');
+    const iv = Buffer.alloc(12, 9).toString('base64');
+    const data = Buffer.from('ciphertext-marker-1').toString('base64');
+    const t0 = Date.now();
+    const put = await call(handle, '/api/migrate/put', { method: 'POST', payload: { codeHash, salt, iv, data, ttlSec: 3600 } });
+    const rows = db.dump('jy_migrations');
+    const row = rows[0];
+    const exp = Date.parse(put.json?.expiresAt ?? '');
+    check('㉟ POST /api/migrate/put → 200 + expiresAt，库行恰为设计列，响应与行都不含明文/额外字段，响应头沿用 no-store',
+      put.status === 200 && put.json?.ok === true && Number.isFinite(exp) && exp > t0 + 3590 * 1000 && exp < t0 + 3610 * 1000
+      && rows.length === 1 && row.code_hash === codeHash && row.salt === salt && row.iv === iv && row.payload === data
+      && row.status === 'ready' && row.updated_at === row.created_at && Number.isFinite(Date.parse(row.expires_at))
+      && Object.keys(row).sort().join(',') === 'code_hash,created_at,expires_at,iv,payload,salt,status,updated_at'
+      && !/ciphertext-marker-1/.test(put.text) && !/ciphertext-marker-1/.test(JSON.stringify(row))
+      && put.headers.get('cache-control') === 'private, no-store',
+      `${shows('status', put.status)} ${shows('expiresIn', Math.round((exp - t0) / 1000))}s ${shows('columns', Object.keys(row).sort())}`);
+    const get1 = await call(handle, '/api/migrate/get', { method: 'POST', payload: { codeHash } });
+    const get2 = await call(handle, '/api/migrate/get', { method: 'POST', payload: { codeHash } });
+    check('㉟b 有效期内可重复取：连续两次 get 都 200 且盐/IV/密文/到期时间与 put 时逐字一致，行不被改动',
+      get1.status === 200 && get2.status === 200 && get1.json?.ok === true
+      && get1.json?.salt === salt && get1.json?.iv === iv && get1.json?.data === data && get1.json?.expiresAt === put.json?.expiresAt
+      && get2.json?.data === data && get2.json?.salt === salt && get2.json?.iv === iv && get2.json?.expiresAt === put.json?.expiresAt
+      && JSON.stringify(db.dump('jy_migrations')[0]) === JSON.stringify(row),
+      `${shows('statuses', [get1.status, get2.status])}`);
+  }
+
+  // ㊱ 同码重传覆盖并刷新有效期
+  {
+    const { db, handle } = world();
+    const codeHash = 'b2'.repeat(32);
+    const salt = Buffer.alloc(16, 1).toString('base64');
+    const iv = Buffer.alloc(12, 2).toString('base64');
+    const data1 = Buffer.from('first-cipher').toString('base64');
+    const data2 = Buffer.from('second-cipher-longer').toString('base64');
+    const first = await call(handle, '/api/migrate/put', { method: 'POST', payload: { codeHash, salt, iv, data: data1, ttlSec: 600 } });
+    const created1 = db.dump('jy_migrations')[0]?.created_at;
+    await new Promise((resolve) => setTimeout(resolve, 15));
+    const salt2 = Buffer.alloc(16, 3).toString('base64');
+    const iv2 = Buffer.alloc(12, 4).toString('base64');
+    const second = await call(handle, '/api/migrate/put', { method: 'POST', payload: { codeHash, salt: salt2, iv: iv2, data: data2, ttlSec: 86400 } });
+    const rows = db.dump('jy_migrations');
+    const got = await call(handle, '/api/migrate/get', { method: 'POST', payload: { codeHash } });
+    check('㊱ 同码重传覆盖旧包并刷新有效期：仍一行、payload/salt/iv 换新、expiresAt 推到 24h 档、created_at 保留、状态 ready，再 get 拿到新密文',
+      first.status === 200 && second.status === 200 && rows.length === 1
+      && Date.parse(second.json?.expiresAt) > Date.parse(first.json?.expiresAt)
+      && rows[0].payload === data2 && rows[0].salt === salt2 && rows[0].iv === iv2 && rows[0].status === 'ready'
+      && rows[0].created_at === created1 && rows[0].updated_at !== created1
+      && got.status === 200 && got.json?.data === data2 && got.json?.salt === salt2 && got.json?.iv === iv2 && got.json?.expiresAt === second.json?.expiresAt,
+      `${shows('expiresAsc', Date.parse(second.json?.expiresAt) > Date.parse(first.json?.expiresAt))} ${shows('rows', rows.length)}`);
+  }
+
+  // ㊲ 未知码 / 过期码 404，过期行被擦除
+  {
+    const { db, handle } = world();
+    const r0 = await call(handle, '/api/migrate/get', { method: 'POST', payload: { codeHash: 'c3'.repeat(32) } });
+    const codeHash = 'd4'.repeat(32);
+    const salt = Buffer.alloc(16, 5).toString('base64');
+    const iv = Buffer.alloc(12, 6).toString('base64');
+    const data = Buffer.from('expired-cipher').toString('base64');
+    await call(handle, '/api/migrate/put', { method: 'POST', payload: { codeHash, salt, iv, data, ttlSec: 600 } });
+    await db.from('jy_migrations').update({ expires_at: new Date(Date.now() - 1000).toISOString() }).eq('code_hash', codeHash);
+    const expired = await call(handle, '/api/migrate/get', { method: 'POST', payload: { codeHash } });
+    const row = db.dump('jy_migrations').find((item) => item.code_hash === codeHash);
+    check('㊲ 未知码与过期码都回 404 not_found；过期 ready 行被顺手 CAS 擦成 payload="" / void（不物理删）',
+      r0.status === 404 && r0.json?.code === 'not_found'
+      && expired.status === 404 && expired.json?.code === 'not_found'
+      && row.status === 'void' && row.payload === '' && !/expired-cipher/.test(JSON.stringify(row)),
+      `${shows('unknown', r0.status)} ${shows('expired', expired.status)} ${shows('row', { status: row?.status, payload: row?.payload })}`);
+  }
+
+  // ㊳ off 作废 + 幂等 + 同码可重传
+  {
+    const { db, handle } = world();
+    const codeHash = 'e5'.repeat(32);
+    const salt = Buffer.alloc(16, 8).toString('base64');
+    const iv = Buffer.alloc(12, 10).toString('base64');
+    const data = Buffer.from('off-cipher').toString('base64');
+    await call(handle, '/api/migrate/put', { method: 'POST', payload: { codeHash, salt, iv, data, ttlSec: 3600 } });
+    const off1 = await call(handle, '/api/migrate/off', { method: 'POST', payload: { codeHash } });
+    const row = db.dump('jy_migrations').find((item) => item.code_hash === codeHash);
+    const getAfter = await call(handle, '/api/migrate/get', { method: 'POST', payload: { codeHash } });
+    const off2 = await call(handle, '/api/migrate/off', { method: 'POST', payload: { codeHash } });
+    const offUnknown = await call(handle, '/api/migrate/off', { method: 'POST', payload: { codeHash: 'f6'.repeat(32) } });
+    const data2 = Buffer.from('off-cipher-reborn').toString('base64');
+    const put2 = await call(handle, '/api/migrate/put', { method: 'POST', payload: { codeHash, salt, iv, data: data2, ttlSec: 3600 } });
+    const get2 = await call(handle, '/api/migrate/get', { method: 'POST', payload: { codeHash } });
+    const row2 = db.dump('jy_migrations').find((item) => item.code_hash === codeHash);
+    check('㊳ 立即作废：off → 200 且 payload 置空/void；get → 404；重复 off 与未知码 off 都幂等 200；同码重传 → 200 恢复可取（新密文）',
+      off1.status === 200 && off1.json?.ok === true && row.status === 'void' && row.payload === ''
+      && getAfter.status === 404 && getAfter.json?.code === 'not_found'
+      && off2.status === 200 && off2.json?.ok === true && offUnknown.status === 200 && offUnknown.json?.ok === true
+      && put2.status === 200 && get2.status === 200 && get2.json?.data === data2 && row2.status === 'ready' && row2.payload === data2,
+      `${shows('off', off1.status)} ${shows('after', getAfter.status)} ${shows('reput', put2.status)} ${shows('row', { status: row?.status, payload: row?.payload })}`);
+  }
+
+  // ㊴ 严格字段/格式/尺寸校验
+  {
+    const { db, handle } = world();
+    const codeHash = '0a'.repeat(32);
+    const salt = Buffer.alloc(16, 1).toString('base64');
+    const iv = Buffer.alloc(12, 2).toString('base64');
+    const data = Buffer.from('valid-cipher').toString('base64');
+    const good = { codeHash, salt, iv, data, ttlSec: 3600 };
+    const cases = [
+      ['多余字段', { ...good, note: 'hi' }],
+      ['含原始码字段', { ...good, code: 'abc12345' }],
+      ['缺 ttlSec', { codeHash, salt, iv, data }],
+      ['ttlSec 非三档', { ...good, ttlSec: 120 }],
+      ['ttlSec 字符串', { ...good, ttlSec: '3600' }],
+      ['codeHash 非 64hex', { ...good, codeHash: 'zz'.repeat(32) }],
+      ['salt 非 16B', { ...good, salt: Buffer.alloc(15).toString('base64') }],
+      ['iv 非 12B', { ...good, iv: Buffer.alloc(16).toString('base64') }],
+      ['data 非 Base64', { ...good, data: 'not*base64' }],
+      ['data 为空串', { ...good, data: '' }],
+    ];
+    const statuses = [];
+    for (const [, payload] of cases) {
+      const r = await call(handle, '/api/migrate/put', { method: 'POST', payload });
+      statuses.push([r.status, r.json?.code]);
+    }
+    const tooBig = await call(handle, '/api/migrate/put', { method: 'POST', payload: { ...good, data: 'A'.repeat(512 * 1024 + 4) } });
+    const bodyTooBig = await call(handle, '/api/migrate/put', { method: 'POST', raw: ' '.repeat(768 * 1024 + 16), contentType: 'application/json' });
+    const getExtra = await call(handle, '/api/migrate/get', { method: 'POST', payload: { codeHash, other: 1 } });
+    const getBad = await call(handle, '/api/migrate/get', { method: 'POST', payload: { codeHash: 'xx' } });
+    const offExtra = await call(handle, '/api/migrate/off', { method: 'POST', payload: { codeHash, x: 1 } });
+    check('㊴ put/get/off 严格字段集与格式校验：多余键、缺键、ttlSec 不在三档/类型错、哈希/盐/IV/Base64 非法一律 400；data 超 512K 字符或请求体超 768K → 413；全部零写入、不占限流',
+      statuses.every(([s, c]) => s === 400 && c === 'invalid_input')
+      && tooBig.status === 413 && tooBig.json?.code === 'payload_too_large'
+      && bodyTooBig.status === 413 && bodyTooBig.json?.code === 'payload_too_large'
+      && getExtra.status === 400 && getBad.status === 400 && offExtra.status === 400
+      && db.dump('jy_migrations').length === 0 && db.dump('jy_limiter').length === 0 && db.control.writes.length === 0,
+      `${shows('cases', statuses)} ${shows('tooBig', tooBig.status)} ${shows('bodyTooBig', bodyTooBig.status)}`);
+  }
+
+  // ㊵ 限流：migrateGetCode 打满 → 429；migratePut 全站打满 → 429；limiter_busy 失败关闭
+  {
+    const { db, handle } = world();
+    const codeHash = '1b'.repeat(32);
+    const salt = Buffer.alloc(16, 1).toString('base64');
+    const iv = Buffer.alloc(12, 2).toString('base64');
+    const data = Buffer.from('rate-cipher').toString('base64');
+    await call(handle, '/api/migrate/put', { method: 'POST', payload: { codeHash, salt, iv, data, ttlSec: 3600 } });
+    await seedLimiter(db, `migrateGetCode:${codeHash}`, 20);
+    const blocked = await call(handle, '/api/migrate/get', { method: 'POST', payload: { codeHash } });
+    const other = await call(handle, '/api/migrate/get', { method: 'POST', payload: { codeHash: '2c'.repeat(32) } });
+    check('㊵ 单个迁移码每小时 20 次取回打满 → 429 rate_limited 带 Retry-After；别的码不受影响（404 而非 429）',
+      blocked.status === 429 && blocked.json?.code === 'rate_limited' && Number(blocked.headers.get('retry-after')) > 0
+      && other.status === 404 && other.json?.code === 'not_found',
+      `${shows('blocked', blocked.status)} ${shows('other', other.status)}`);
+    await db.from('jy_limiter').update({ attempt_count: 30 }).eq('key', 'migratePut:hour');
+    const putBlocked = await call(handle, '/api/migrate/put', { method: 'POST', payload: { codeHash: '3d'.repeat(32), salt, iv, data, ttlSec: 3600 } });
+    check('㊵b migratePut 全站每小时 30 次打满 → 429；不落新行',
+      putBlocked.status === 429 && putBlocked.json?.code === 'rate_limited' && db.dump('jy_migrations').length === 1,
+      `${shows('status', putBlocked.status)} ${shows('rows', db.dump('jy_migrations').length)}`);
+    const broken = world();
+    const origFrom = broken.db.from.bind(broken.db);
+    broken.db.from = (table) => {
+      if (table === 'jy_limiter') throw new Error('limiter down');
+      return origFrom(table);
+    };
+    const busy = await call(broken.handle, '/api/migrate/get', { method: 'POST', payload: { codeHash: '7b'.repeat(32) } });
+    check('㊵c 限流器不可用 → 503 limiter_busy（失败关闭，不放行）',
+      busy.status === 503 && busy.json?.code === 'limiter_busy', shows('status', busy.status));
+  }
+
+  // ㊶ put 入口机会式 sweep 擦掉过期 ready 行，未过期行原样保留
+  {
+    const { db, handle } = world();
+    const past = new Date(Date.now() - 60000).toISOString();
+    const future = new Date(Date.now() + 3600000).toISOString();
+    await db.from('jy_migrations').insert({ code_hash: '4e'.repeat(32), salt: 's', iv: 'i', payload: 'old-expired-cipher', status: 'ready', created_at: past, updated_at: past, expires_at: past });
+    await db.from('jy_migrations').insert({ code_hash: '5f'.repeat(32), salt: 's', iv: 'i', payload: 'still-live-cipher', status: 'ready', created_at: past, updated_at: past, expires_at: future });
+    const codeHash = '6a'.repeat(32);
+    const put = await call(handle, '/api/migrate/put', { method: 'POST', payload: { codeHash, salt: Buffer.alloc(16, 1).toString('base64'), iv: Buffer.alloc(12, 2).toString('base64'), data: Buffer.from('fresh-cipher').toString('base64'), ttlSec: 3600 } });
+    const rows = db.dump('jy_migrations');
+    const expiredRow = rows.find((r) => r.code_hash === '4e'.repeat(32));
+    const liveRow = rows.find((r) => r.code_hash === '5f'.repeat(32));
+    check('㊶ put 入口的 sweepExpired 擦掉过期 ready 行（payload="" / void），未过期行原样保留',
+      put.status === 200 && expiredRow.status === 'void' && expiredRow.payload === ''
+      && liveRow.status === 'ready' && liveRow.payload === 'still-live-cipher' && rows.length === 3,
+      `${shows('expired', { status: expiredRow?.status, payload: expiredRow?.payload })} ${shows('live', liveRow?.status)}`);
+  }
+
+  // ── v1.3 Phase 2 多设备同步：7 条 /api/sync/* ──
+  const SYNC_GROUP = 'a1'.repeat(32);
+  const SYNC_GROUP_OTHER = 'b2'.repeat(32);
+  const SYNC_DEV_A = '11'.repeat(16);
+  const SYNC_DEV_B = '22'.repeat(16);
+  const syncSalt = Buffer.alloc(16, 3).toString('base64');
+  const syncIv = Buffer.alloc(12, 4).toString('base64');
+  const syncMeta = (cipher = 'meta-cipher') => ({ salt: syncSalt, iv: syncIv, data: Buffer.from(cipher).toString('base64') });
+  const syncPayload = (over = {}) => ({
+    groupHash: SYNC_GROUP, deviceId: SYNC_DEV_A, salt: syncSalt, iv: syncIv,
+    data: Buffer.from('big-cipher').toString('base64'), meta: syncMeta(), ...over,
+  });
+
+  // ㊷ 空组：head has:false；snapshot/get 404；backup/list 空数组；不挂 Origin 门
+  {
+    const { handle } = world();
+    const head = await call(handle, '/api/sync/head', { method: 'POST', payload: { groupHash: SYNC_GROUP }, noOrigin: true });
+    const snap = await call(handle, '/api/sync/snapshot/get', { method: 'POST', payload: { groupHash: SYNC_GROUP } });
+    const list = await call(handle, '/api/sync/backup/list', { method: 'POST', payload: { groupHash: SYNC_GROUP } });
+    check('㊷ 空同步组：/api/sync/head 匿名 POST（无 Origin）→ 200 has:false；snapshot/get 404；backup/list 空数组',
+      head.status === 200 && head.json?.ok === true && head.json?.has === false
+      && snap.status === 404 && snap.json?.code === 'not_found'
+      && list.status === 200 && Array.isArray(list.json?.rows) && list.json.rows.length === 0,
+      `${shows('head', head.status)} has=${head.json?.has} ${shows('snap', snap.status)} rows=${list.json?.rows?.length}`);
+  }
+
+  // ㊸ snapshot/put → head/snapshot/get 形状、库行无明文、gen 单调递增、设备 B 覆盖
+  {
+    const { db, handle } = world();
+    const metaCipher = Buffer.from('meta-device-A-secret').toString('base64');
+    const dataA = Buffer.from('cipher-from-A').toString('base64');
+    const put1 = await call(handle, '/api/sync/snapshot/put', {
+      method: 'POST', payload: syncPayload({ data: dataA, meta: syncMeta('meta-device-A-secret') }),
+    });
+    const head1 = await call(handle, '/api/sync/head', { method: 'POST', payload: { groupHash: SYNC_GROUP } });
+    const snap1 = await call(handle, '/api/sync/snapshot/get', { method: 'POST', payload: { groupHash: SYNC_GROUP } });
+    const rows = db.dump('jy_sync');
+    const row = rows[0];
+    const expectedCols = ['slot_key', 'group_hash', 'kind', 'device_id', 'gen', 'meta', 'meta_salt',
+      'meta_iv', 'salt', 'iv', 'payload', 'status', 'updated_at'].sort().join(',');
+    const leak = /cipher-from-A|meta-device-A-secret|我的设备/.test(JSON.stringify(rows));
+    const dataB = Buffer.from('cipher-from-B').toString('base64');
+    const put2 = await call(handle, '/api/sync/snapshot/put', {
+      method: 'POST', payload: syncPayload({ deviceId: SYNC_DEV_B, data: dataB, meta: syncMeta('meta-device-B-secret') }),
+    });
+    const head2 = await call(handle, '/api/sync/head', { method: 'POST', payload: { groupHash: SYNC_GROUP } });
+    const snap2 = await call(handle, '/api/sync/snapshot/get', { method: 'POST', payload: { groupHash: SYNC_GROUP } });
+    check('㊸ snapshot/put → gen 1；head/snapshot/get 返回 meta.salt/iv/data 且与密文一致；库行恰为设计列、无明文、payload 是密文而非原始数据',
+      put1.status === 200 && put1.json?.ok === true && put1.json?.gen === 1 && typeof put1.json?.updatedAt === 'string'
+      && head1.status === 200 && head1.json?.has === true && head1.json?.gen === 1
+      && head1.json?.uploaderDeviceId === SYNC_DEV_A
+      && JSON.stringify(head1.json?.meta) === JSON.stringify(syncMeta('meta-device-A-secret'))
+      && snap1.status === 200 && snap1.json?.gen === 1 && snap1.json?.data === dataA
+      && snap1.json?.salt === syncSalt && snap1.json?.iv === syncIv
+      && JSON.stringify(snap1.json?.meta) === JSON.stringify(syncMeta('meta-device-A-secret'))
+      && rows.length === 1 && Object.keys(row).sort().join(',') === expectedCols
+      && row.slot_key === `snap:${SYNC_GROUP}` && row.kind === 'snapshot' && row.status === 'live'
+      && row.payload === dataA && row.meta === metaCipher && row.group_hash === SYNC_GROUP && !leak,
+      `${shows('put1', put1.json)} cols=${Object.keys(row ?? {}).sort().join(',')} leak=${leak}`);
+
+    check('㊸b 设备 B 覆盖同一快照槽 → gen=2 且 head 的 uploaderDeviceId 变为 B、meta 变为 B 的密文；仍只有一行',
+      put2.status === 200 && put2.json?.gen === 2
+      && head2.status === 200 && head2.json?.gen === 2 && head2.json?.uploaderDeviceId === SYNC_DEV_B
+      && JSON.stringify(head2.json?.meta) === JSON.stringify(syncMeta('meta-device-B-secret'))
+      && snap2.status === 200 && snap2.json?.gen === 2 && snap2.json?.data === dataB
+      && db.dump('jy_sync').length === 1,
+      `${shows('put2', put2.json?.gen)} headGen=${head2.json?.gen}`);
+
+    // gen 不倒退：把取号计数器回拨到 1（下一次 nextSequence 给出 2），库里已有 gen=2
+    // → 路由必须重新取号（3）再写，绝不能把 gen 覆盖回 2 或 1。
+    await db.from('jy_limiter').update({ attempt_count: 1 }).eq('key', `syncGen:${SYNC_GROUP}`);
+    const dataC = Buffer.from('cipher-from-C').toString('base64');
+    const put3 = await call(handle, '/api/sync/snapshot/put', {
+      method: 'POST', payload: syncPayload({ deviceId: SYNC_DEV_B, data: dataC }),
+    });
+    const rowAfter = db.dump('jy_sync')[0];
+    const genRow = db.dump('jy_limiter').find((r) => r.key === `syncGen:${SYNC_GROUP}`);
+    check('㊸c 并发/回拨下 gen 只增不倒退：库中已有 gen=2、取号只给到 2 → 重新取号得 gen=3 再 CAS 写入',
+      put3.status === 200 && put3.json?.gen === 3 && rowAfter.gen === 3 && rowAfter.payload === dataC
+      && genRow?.attempt_count === 3,
+      `${shows('put3', put3.json)} rowGen=${rowAfter.gen} seqCount=${genRow?.attempt_count}`);
+  }
+
+  // ㊹ 设备备份：put → list（meta 密文）→ get → 覆盖 → off（清密文置 void，行保留）→ 再 put 复活
+  {
+    const { db, handle } = world();
+    const dataA = Buffer.from('backup-A-v1').toString('base64');
+    const dataA2 = Buffer.from('backup-A-v2').toString('base64');
+    const dataB = Buffer.from('backup-B-v1').toString('base64');
+    const bPutA = await call(handle, '/api/sync/backup/put', {
+      method: 'POST', payload: syncPayload({ deviceId: SYNC_DEV_A, data: dataA, meta: syncMeta('bak-meta-A') }),
+    });
+    const bPutB = await call(handle, '/api/sync/backup/put', {
+      method: 'POST', payload: syncPayload({ deviceId: SYNC_DEV_B, data: dataB, meta: syncMeta('bak-meta-B') }),
+    });
+    const list1 = await call(handle, '/api/sync/backup/list', { method: 'POST', payload: { groupHash: SYNC_GROUP } });
+    const getA = await call(handle, '/api/sync/backup/get', { method: 'POST', payload: { groupHash: SYNC_GROUP, deviceId: SYNC_DEV_A } });
+    const bPutA2 = await call(handle, '/api/sync/backup/put', {
+      method: 'POST', payload: syncPayload({ deviceId: SYNC_DEV_A, data: dataA2, meta: syncMeta('bak-meta-A2') }),
+    });
+    const getA2 = await call(handle, '/api/sync/backup/get', { method: 'POST', payload: { groupHash: SYNC_GROUP, deviceId: SYNC_DEV_A } });
+    const rowsBeforeOff = db.dump('jy_sync');
+    check('㊹ backup/put 两台各 1 槽；list 返回 2 行（只含 deviceId/updatedAt/meta 三键）；get 回包与写入一致；同设备再 put 覆盖旧备份（仍 2 行）',
+      bPutA.status === 200 && bPutA.json?.ok === true && typeof bPutA.json?.updatedAt === 'string'
+      && bPutB.status === 200 && bPutB.json?.ok === true
+      && list1.status === 200 && list1.json?.rows?.length === 2
+      && list1.json.rows.every((r) => Object.keys(r).sort().join(',') === ['deviceId', 'updatedAt', 'meta'].sort().join(','))
+      && getA.status === 200 && getA.json?.data === dataA && getA.json?.deviceId === SYNC_DEV_A
+      && JSON.stringify(getA.json?.meta) === JSON.stringify(syncMeta('bak-meta-A'))
+      && bPutA2.status === 200 && getA2.status === 200 && getA2.json?.data === dataA2
+      && JSON.stringify(getA2.json?.meta) === JSON.stringify(syncMeta('bak-meta-A2'))
+      && rowsBeforeOff.length === 2
+      && rowsBeforeOff.every((r) => r.kind === 'backup' && r.gen === 0 && r.slot_key.startsWith(`bak:${SYNC_GROUP}:`)),
+      `list=${list1.json?.rows?.length} rows=${rowsBeforeOff.length} ${shows('getA', getA.json?.data)}`);
+
+    const off1 = await call(handle, '/api/sync/backup/off', { method: 'POST', payload: { groupHash: SYNC_GROUP, deviceId: SYNC_DEV_A } });
+    const rowsAfterOff = db.dump('jy_sync');
+    const voidRow = rowsAfterOff.find((r) => r.slot_key === `bak:${SYNC_GROUP}:${SYNC_DEV_A}`);
+    const getOff = await call(handle, '/api/sync/backup/get', { method: 'POST', payload: { groupHash: SYNC_GROUP, deviceId: SYNC_DEV_A } });
+    const listAfterOff = await call(handle, '/api/sync/backup/list', { method: 'POST', payload: { groupHash: SYNC_GROUP } });
+    const offAgain = await call(handle, '/api/sync/backup/off', { method: 'POST', payload: { groupHash: SYNC_GROUP, deviceId: SYNC_DEV_A } });
+    const offUnknown = await call(handle, '/api/sync/backup/off', { method: 'POST', payload: { groupHash: SYNC_GROUP, deviceId: '33'.repeat(16) } });
+    const offOtherGroup = await call(handle, '/api/sync/backup/off', { method: 'POST', payload: { groupHash: SYNC_GROUP_OTHER, deviceId: SYNC_DEV_B } });
+    const listOtherGroup = await call(handle, '/api/sync/backup/list', { method: 'POST', payload: { groupHash: SYNC_GROUP_OTHER } });
+    check('㊹b backup/off → ok，幂等；void 行保留但密文全清空；get 404；list 只剩 B；别的组的 off/list 碰不到本组',
+      off1.status === 200 && off1.json?.ok === true
+      && rowsAfterOff.length === 2 && voidRow?.status === 'void'
+      && voidRow?.payload === '' && voidRow?.meta === '' && voidRow?.meta_salt === '' && voidRow?.meta_iv === ''
+      && voidRow?.salt === '' && voidRow?.iv === ''
+      && getOff.status === 404 && getOff.json?.code === 'not_found'
+      && listAfterOff.status === 200 && listAfterOff.json?.rows?.length === 1
+      && listAfterOff.json.rows[0].deviceId === SYNC_DEV_B
+      && offAgain.status === 200 && offUnknown.status === 200
+      && offOtherGroup.status === 200 && listOtherGroup.json?.rows?.length === 0
+      && db.dump('jy_sync').find((r) => r.slot_key === `bak:${SYNC_GROUP}:${SYNC_DEV_B}`)?.status === 'live',
+      `void=${shows('s', voidRow?.status)} list=${listAfterOff.json?.rows?.length} offline=${offOtherGroup.status}`);
+
+    const revive = await call(handle, '/api/sync/backup/put', {
+      method: 'POST', payload: syncPayload({ deviceId: SYNC_DEV_A, data: dataA, meta: syncMeta('bak-meta-A3') }),
+    });
+    const getRevive = await call(handle, '/api/sync/backup/get', { method: 'POST', payload: { groupHash: SYNC_GROUP, deviceId: SYNC_DEV_A } });
+    const listRevive = await call(handle, '/api/sync/backup/list', { method: 'POST', payload: { groupHash: SYNC_GROUP } });
+    check('㊹c 被删除的设备备份槽可再次 backup/put 复活为 live（槽位仍唯一，不新增行）；list 恢复 2 行',
+      revive.status === 200 && getRevive.status === 200 && getRevive.json?.data === dataA
+      && JSON.stringify(getRevive.json?.meta) === JSON.stringify(syncMeta('bak-meta-A3'))
+      && listRevive.json?.rows?.length === 2 && db.dump('jy_sync').length === 2,
+      `revive=${revive.status} list=${listRevive.json?.rows?.length}`);
+  }
+
+  // ㊺ 严格校验与上限：字段集合、格式、盐/IV 长度、meta 形状、大小上限
+  {
+    const { db, handle } = world();
+    const good = syncPayload();
+    const bads = [
+      ['extra', { ...good, extra: 1 }],
+      ['missingMeta', (() => { const { meta, ...rest } = good; return rest; })()],
+      ['groupHash', { ...good, groupHash: 'zz' }],
+      ['groupHashLen', { ...good, groupHash: 'a1'.repeat(31) }],
+      ['deviceId', { ...good, deviceId: SYNC_DEV_A.slice(1) }],
+      ['deviceUpper', { ...good, deviceId: 'ab'.repeat(16).toUpperCase() }],
+      ['saltLen', { ...good, salt: Buffer.alloc(15, 1).toString('base64') }],
+      ['ivLen', { ...good, iv: Buffer.alloc(13, 1).toString('base64') }],
+      ['dataB64', { ...good, data: '***' }],
+      ['dataEmpty', { ...good, data: '' }],
+      ['metaExtra', { ...good, meta: { ...syncMeta(), x: 1 } }],
+      ['metaMissing', { ...good, meta: { salt: syncSalt, iv: syncIv } }],
+      ['metaSaltLen', { ...good, meta: { ...syncMeta(), salt: Buffer.alloc(8, 1).toString('base64') } }],
+      ['metaIvLen', { ...good, meta: { ...syncMeta(), iv: Buffer.alloc(16, 1).toString('base64') } }],
+      ['metaDataB64', { ...good, meta: { ...syncMeta(), data: '!!' } }],
+      ['metaArray', { ...good, meta: [] }],
+    ];
+    const resultsBad = [];
+    for (const [label, payload] of bads) {
+      const r = await call(handle, '/api/sync/snapshot/put', { method: 'POST', payload });
+      resultsBad.push([label, r.status, r.json?.code]);
+    }
+    const allBad400 = resultsBad.every(([, status, code]) => status === 400 && code === 'invalid_input');
+    const tooBigData = await call(handle, '/api/sync/snapshot/put', {
+      method: 'POST', payload: { ...good, deviceId: SYNC_DEV_B, data: 'A'.repeat(512 * 1024 + 4) },
+    });
+    const tooBigMeta = await call(handle, '/api/sync/backup/put', {
+      method: 'POST', payload: { ...good, meta: { ...syncMeta(), data: 'A'.repeat(4096 + 4) } },
+    });
+    const bodyTooBig = await call(handle, '/api/sync/snapshot/put', {
+      method: 'POST', raw: ' '.repeat(768 * 1024 + 16), contentType: 'application/json',
+    });
+    const headExtra = await call(handle, '/api/sync/head', { method: 'POST', payload: { groupHash: SYNC_GROUP, x: 1 } });
+    const headBad = await call(handle, '/api/sync/head', { method: 'POST', payload: { groupHash: 'xx' } });
+    const getExtra = await call(handle, '/api/sync/backup/get', { method: 'POST', payload: { groupHash: SYNC_GROUP, deviceId: SYNC_DEV_A, x: 1 } });
+    const listMissing = await call(handle, '/api/sync/backup/list', { method: 'POST', payload: {} });
+    const getMethod = await call(handle, '/api/sync/head');
+    check('㊺ 严格字段/格式校验：16 种坏载荷全部 400 invalid_input；data>512K 与 meta.data>4K → 413 payload_too_large；请求体>768K → 413；无新错误码、零落行',
+      allBad400 && tooBigData.status === 413 && tooBigData.json?.code === 'payload_too_large'
+      && tooBigMeta.status === 413 && tooBigMeta.json?.code === 'payload_too_large'
+      && bodyTooBig.status === 413 && bodyTooBig.json?.code === 'payload_too_large'
+      && headExtra.status === 400 && headBad.status === 400 && getExtra.status === 400 && listMissing.status === 400
+      && getMethod.status === 404 && getMethod.json?.code === 'not_found' && db.dump('jy_sync').length === 0,
+      `bad400=${allBad400} fail=${JSON.stringify(resultsBad.filter(([, s]) => s !== 400))} big=${tooBigData.status}/${tooBigMeta.status}/${bodyTooBig.status} get=${getMethod.status}`);
+  }
+
+  // ㊻ group_hash 防错配 & backup/list 最多 16 行（按 updated_at 倒序）
+  {
+    const { db, handle } = world();
+    const nowIso = new Date().toISOString();
+    await db.from('jy_sync').insert({
+      slot_key: `snap:${SYNC_GROUP}`, group_hash: SYNC_GROUP_OTHER, kind: 'snapshot', device_id: SYNC_DEV_A, gen: 9,
+      meta: syncMeta().data, meta_salt: syncSalt, meta_iv: syncIv, salt: syncSalt, iv: syncIv,
+      payload: Buffer.from('wrong-group').toString('base64'), status: 'live', updated_at: nowIso,
+    });
+    const head = await call(handle, '/api/sync/head', { method: 'POST', payload: { groupHash: SYNC_GROUP } });
+    const snap = await call(handle, '/api/sync/snapshot/get', { method: 'POST', payload: { groupHash: SYNC_GROUP } });
+    check('㊻ 槽位命中但行内 group_hash 与请求不符 → 当不存在处理（head has:false、snapshot/get 404），不返回别组数据',
+      head.status === 200 && head.json?.has === false && head.json?.meta === null
+      && snap.status === 404 && snap.json?.code === 'not_found',
+      `head.has=${head.json?.has} snap=${snap.status}`);
+
+    const { db: db2, handle: handle2 } = world();
+    for (let i = 1; i <= 17; i += 1) {
+      const dev = i.toString(16).padStart(32, '0');
+      const ts = new Date(Date.now() + i * 1000).toISOString();
+      await db2.from('jy_sync').insert({
+        slot_key: `bak:${SYNC_GROUP}:${dev}`, group_hash: SYNC_GROUP, kind: 'backup', device_id: dev, gen: 0,
+        meta: syncMeta(`m-${i}`).data, meta_salt: syncSalt, meta_iv: syncIv, salt: syncSalt, iv: syncIv,
+        payload: Buffer.from(`p-${i}`).toString('base64'), status: 'live', updated_at: ts,
+      });
+    }
+    const list = await call(handle2, '/api/sync/backup/list', { method: 'POST', payload: { groupHash: SYNC_GROUP } });
+    const rows = list.json?.rows ?? [];
+    check('㊻b backup/list 最多 16 行，按 updated_at 倒序（最新 17 号在前、最旧 2 号排除）',
+      list.status === 200 && rows.length === 16
+      && rows[0].deviceId === (17).toString(16).padStart(32, '0')
+      && rows[15].deviceId === (2).toString(16).padStart(32, '0')
+      && !rows.some((r) => r.deviceId === (1).toString(16).padStart(32, '0')),
+      `len=${rows.length} first=${rows[0]?.deviceId?.slice(-4)} last=${rows[15]?.deviceId?.slice(-4)}`);
+  }
+
+  // ㊼ 限流：syncPut / syncBackupPut 全站打满 → 429，不落新行；桶互不挤占
+  {
+    const { db, handle } = world();
+    await db.from('jy_limiter').insert({ key: 'syncPut:hour', window_started_at: new Date().toISOString(), attempt_count: 60 });
+    const putBlocked = await call(handle, '/api/sync/snapshot/put', { method: 'POST', payload: syncPayload() });
+    await seedLimiter(db, 'syncBackupPut:hour', 60);
+    const bakBlocked = await call(handle, '/api/sync/backup/put', { method: 'POST', payload: syncPayload() });
+    await seedLimiter(db, 'syncHead:hour', 300);
+    const headBlocked = await call(handle, '/api/sync/head', { method: 'POST', payload: { groupHash: SYNC_GROUP } });
+    check('㊼ syncPut / syncBackupPut / syncHead 全站小时额度打满 → 429 rate_limited 带 Retry-After；零落行',
+      putBlocked.status === 429 && putBlocked.json?.code === 'rate_limited' && Number(putBlocked.headers.get('retry-after')) > 0
+      && bakBlocked.status === 429 && bakBlocked.json?.code === 'rate_limited' && Number(bakBlocked.headers.get('retry-after')) > 0
+      && headBlocked.status === 429 && headBlocked.json?.code === 'rate_limited' && Number(headBlocked.headers.get('retry-after')) > 0
+      && db.dump('jy_sync').length === 0,
+      `put=${putBlocked.status} bak=${bakBlocked.status} head=${headBlocked.status} rows=${db.dump('jy_sync').length}`);
+  }
+
   const failed = results.filter((item) => !item.passed);
   console.log(`\n${results.length - failed.length}/${results.length} 条通过`);
   if (failed.length) {

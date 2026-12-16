@@ -1,9 +1,10 @@
 # 解忧杂货铺 · 后端说明（Part A 交付）
 
-契约版本：**v1.2**（2026-11-26 A14 起；§0 握手契约与《解忧杂货铺-后端方案.md》《解忧杂货铺-前端方案.md》同源；改任何字段名/路径/错误码都要同时改两份文档）。
+契约版本：**v1.3**（2026-12-16 起：记录迁移 + 多设备同步；§0 握手契约与《解忧杂货铺-后端方案.md》《解忧杂货铺-前端方案.md》同源；改任何字段名/路径/错误码都要同时改两份文档）。
 v1.1 相对 v1.0：**加**「分享烦恼」便签墙（#7–#9）+ 当日访客序号（#10），并给 `/api/review` 加**可选** `kind`；错误码集合**没变**、既有字段名**没动**、既有路由**没删** → 破坏性变更 0，v1.0 的浏览器仍然能用。
 `/api/chat` 的时限（A10）与防刷五层闸（A11）已按 v1.1 交接指令落进代码，A10/A11 落进代码时**契约仍是 v1.1**：`slice` 无状态续写（A10.3）要等 Stage C 实测出 `SYNC_LIMIT_SECONDS` 才决定，而实测已完成、判定式成立 → `slice` 不实现、`app.chat_jobs` 也**刻意没建**（那张表会把烦恼原文落库，直接破红线①）。**该形态此前预占「v1.2」，现改记 v1.3。**
 **v1.2 已因 A14 生效（2026-11-26）**：`/api/chat` 新增**可选** `kind ∈ 'letter'|'workshop'`（只决定扣 `chatBudget` 400/日 还是 `workshopBudget` 30/日）+ 红线① 措辞由「默认永不」改「披露」。**路由 10 条、既有字段名、14 码错误码集合一字未改 → 破坏性变更 0**，v1.1 浏览器不带 `kind` 照旧能用。逐条见 §8 与《解忧杂货铺-人设风格回信-后端修改方案.md》。
+**v1.3 已因数据迁移与多设备同步生效（2026-12-16）**：新增 2 张表（`app.jy_migrations`、`app.jy_sync`）、10 条路由（`/api/migrate/{put,get,off}` 3 条 + `/api/sync/{head,snapshot/get,snapshot/put,backup/put,backup/list,backup/get,backup/off}` 7 条）、9 个限流桶（migrate 4 + sync 5）；**错误码集合未变（沿用 `invalid_input / not_found / payload_too_large / rate_limited / limiter_busy / write_*`）、既有 10 条路由与表一字不改、`CODES`/`PASS_CODES` 未动 → 破坏性变更 0**。云端新增落库内容只有端到端加密密文 + 派生哈希/盐/IV/时间/版本/随机 deviceId，无明文、无原始迁移码、无 IP、无 owner_h、无 API Key。逐条见 §9。
 本轮范围：只写代码 + 本地验收。**未部署、未建表、未填 Secret、未改任何 `.html`**。
 **其后状态（2026-11-25）**：Stage C 已在**测试站** `worry-shop-lab` 上执行完毕 —— 建后端、迁移五表、用户本人填四个 Secret、发布一个 action、跑完 A10.1 探针并把 §0 九个字段填齐（判定式成立 → **契约仍是 v1.1，`slice` 不实现**）。`.html` 仍然一个字没改（上站的是 1,324 B 占位页 `dist/index.html`）。逐字段缺口与两处取数出入写在 §0 末、§5、§4.8。
 
@@ -426,3 +427,87 @@ node v26.13.0 · Git Bash 5.3.15 · Windows 10.0.26300 x64 · deno: 未安装（
 **⑧ 上站实测（2026-11-26 10:32 · `worry-shop-lab`）**：A14 以新 action `62d80066-1703-42fc-a9da-ada508231f2e` 发布成功（`published:true`、站 `access_mode=private` 未动；描述符 `deploymentId 01a215ae-d831-7577-9110-20fd839bfb48`、`indexSha256 873f28…` 前端未变）。同源复验：health 200 `{"ok":true}`；`/api/chat` 带 `kind:'workshop'` 与缺省均 200 且同为 `{"choices":[{"message":{…}}]}`（旧版对 `kind` 必 400 → 判别式成立）。`jy_limiter` 实测 `workshopBudget:2026-11-26` / `chatBudget:2026-11-26` 两行各 `attempt_count=1`、起点即调用时刻 → 双桶线上生效。近 1h `type=output` 空、`type=requests` 仅方法/路径/状态（views/stars 等）、不落正文。**注**：既有项目 `prepare_site` 也需 `schemaRef`。
 
 **⑨ 域名变更后的 Origin 复测（2026-11-29 · `island-of-warm-hearts-a3lxcktckv9.qoder.zone`）**：站点改名（slug `worry-shop-lab` → `island-of-warm-hearts`，projectId/siteId 不变）后 Secret `ALLOWED_ORIGINS` 仍是旧 host → `#5`/`#6` 全站 **403 `access_denied`**（先跑的一轮全功能测试即卡在此两处，其余模块全过）。**用户本人**在 Site Settings 补入新域名后复测（同源已登录浏览器）：`#5` 体 `{}` → **400 `invalid_input`**（门已开）；`#6` **200 ×4**（10:13–10:14Z，回信 1 + 工坊 3，体为干净 `choices` 形状）；**Secret 更新后约数分钟内仍有 403（10:06/10:08 两次）、10:13 起全 200 —— 传播延迟口径记此，排障别误判成配置没生效**；便签全链路 `#5`(note) **200 accept** → `#8` **200 live**（代号「慢慢来的人」）→ `/api/notes/off` **200** → 墙复空；读路由 health/views/notes/stars 全 200；`type=requests` 仅元数据、`type=output` 空、控制台无新增异常。**星星发布（补验通过）**：首轮「挂上去」被 Auto 模式安全分类器按「对外发布」拦截（含预检，按规则未绕过）；用户点名授权后 10:24Z 补验：`#5` accept → `#8` **200 live**（id `962c7d51…`）→ `GET /api/stars` 墙面见行 → 我的星「摘回来」→ `/api/stars/off` **200** → 墙复空（`rows:[]`）；该批函数日志仍仅元数据（`10:24:41 /app/api/stars POST 200`）。站现为 **public**（非本轮改动）；线上前端仍 `499487e7…55d4`（`解忧杂货铺-回3.html`＝`dist/index.html`），工作区 `温暖心灵岛.html`（`ba88e1cb…`）未上站。
+
+---
+
+## 9. v1.3 验收报告（数据迁移 + 多设备同步 · 2026-12-16 · 线上实跑三台无头浏览器）
+
+**做了什么**：给单机 `localStorage` 的 `jy.*` 记录加两条跨设备通道——① **记录迁移**：本地迁移包文件（可选口令加密，默认明文）+ 云端迁移码（端到端加密，有效期 10 分钟 / 1 小时 / 24 小时，有效期内**可重复取**，可作废，同码重传**覆盖旧包并刷新有效期**）；② **多设备同步**：沿用迁移码作同步组凭证（本机只存派生 `groupHash` / `keyB64`，不落原码），启动检查发现云端有新版本时**先提示确认**，覆盖前自动把本机记录加密上传为「本机设备名」的云端备份（**失败即中止覆盖**），每台设备 1 份备份，可恢复（**只改本机、不上传**，并记 `dismissedGen` 防重复提示）可删除；换迁移码即断同步并两处醒目提醒。设计原文见《plan11-20251216-数据迁移与同步方案.md》。
+
+### 9.1 新表（`schema.sql` 追加；既有表一字未动）
+
+- `app.jy_migrations`：`code_hash text PRIMARY KEY`、`salt`、`iv`、`payload`（密文；作废/过期置空）、`status`（`ready | void`）、`created_at`、`updated_at`、`expires_at`；索引 `migrations_live_idx (status, expires_at)`。服务端无 delete：作废/过期 = `payload=''`、`status='void'`（留空壳行，仅哈希与时间）。
+- `app.jy_sync`：`slot_key text PRIMARY KEY`（`snap:<groupHash>` 全组唯一当前快照 / `bak:<groupHash>:<deviceId>` 每设备 1 份备份）、`group_hash`、`kind`（`snapshot | backup`）、`device_id`（随机 32 hex）、`gen`（快照严格递增版本号）、`meta` / `meta_salt` / `meta_iv`（小元数据密文：设备名/时间/记录计数，独立 AAD）、`salt` / `iv` / `payload`（大包密文）、`status`（`live | void`）、`updated_at`；索引 `sync_group_idx (group_hash, kind)`。两表均无 IP、无 `owner_h`、无明文、无原码。
+
+### 9.2 新路由（全部 POST JSON，严格字段集 `exactKeys`；其它方法一律 404 `not_found`）
+
+| 路由 | 请求键 | 成功响应 | 说明 |
+| --- | --- | --- | --- |
+| `/api/migrate/put` | `codeHash, salt, iv, data, ttlSec` | `{ok:true, expiresAt}` | 同码重传覆盖旧包并刷新有效期（任何旧状态——ready/void/过期——都覆盖置回 ready）；`ttlSec ∈ {600,3600,86400}` |
+| `/api/migrate/get` | `codeHash` | `{ok:true, salt, iv, data, expiresAt}` | 有效期内**可重复取**，不改行；不存在/void/过期 → 404 `not_found`（命中过期 ready 行顺手擦除） |
+| `/api/migrate/off` | `codeHash` | `{ok:true}` | 立即作废（幂等）：清密文置 void |
+| `/api/sync/head` | `groupHash` | `{ok:true, has, gen, updatedAt, uploaderDeviceId, meta:{salt,iv,data}}` | 启动/手动检查用；无快照 `has:false, gen:0` |
+| `/api/sync/snapshot/get` | `groupHash` | `{ok:true, gen, updatedAt, uploaderDeviceId, salt, iv, data, meta:{…}}` | 取当前同步包；无/void/组不符 → 404 |
+| `/api/sync/snapshot/put` | `groupHash, deviceId, salt, iv, data, meta:{salt,iv,data}` | `{ok:true, gen, updatedAt}` | 先 `nextSequence(db,'syncGen',groupHash)` 取严格递增 gen，再 CAS 写快照槽（不倒退） |
+| `/api/sync/backup/put` | 同上 | `{ok:true, updatedAt}` | 写 `bak:<groupHash>:<deviceId>`，覆盖旧备份（每设备 1 份；删除后再传复活为 live） |
+| `/api/sync/backup/list` | `groupHash` | `{ok:true, rows:[{deviceId, updatedAt, meta:{…}}]}` | 只列 live，按 `updated_at` 倒序，最多 16 行；只含 meta 密文 |
+| `/api/sync/backup/get` | `groupHash, deviceId` | `{ok:true, deviceId, updatedAt, salt, iv, data, meta:{…}}` | 无/void/组不符 → 404 |
+| `/api/sync/backup/off` | `groupHash, deviceId` | `{ok:true}` | 删除指定设备备份（幂等）：清密文字段置 void |
+
+- 常量：`MIGRATE_JSON_BYTES = SYNC_JSON_BYTES = 768*1024`（请求体上限）、`MIGRATE_MAX_DATA = SYNC_MAX_DATA = 512*1024`（Base64 字符数上限）、`SYNC_META_MAX_DATA = 4096`、`MIGRATE_TTLS = {600,3600,86400}`；`groupHash` 64 hex、`deviceId` 32 hex。
+- `/api/migrate/*`、`/api/sync/*` 与 views/stars 同口径**不挂** `allowedOrigin` 门（非付费出网）；读取后校验行内 `group_hash` 与请求一致，绝不返回别组数据。
+- **未新增错误码**：沿用 `invalid_input`(400) / `not_found`(404) / `payload_too_large`(413) / `rate_limited`(429) / `limiter_busy`(503) / `write_*`；响应头沿用 `send()`（`cache-control: private, no-store`）。
+
+### 9.3 新限流桶（`functions/limiter.mjs` `LIMITS`，均为全站全局桶，窗口 1 小时）
+
+`migratePut 30`、`migrateGetGlobal 300`、`migrateGetCode 20`（id = 完整 codeHash）、`migrateOff 60`、`syncHead 300`、`syncGet 120`（snapshot/get + backup/list + backup/get）、`syncPut 60`、`syncBackupPut 60`、`syncBackupOff 60`。既有桶一字未动。
+
+### 9.4 隐私口径（红线对照）
+
+- 云端可见仅为：派生哈希（`codeHash = SHA-256('jingjie-migrate-v1:'+code)`、`groupHash = SHA-256('jingjie-sync-group-v1:'+code)`，服务端推不回原码）、随机盐、IV、密文、时间戳、版本号/状态、随机 `deviceId`；**没有明文记录、没有原始迁移码/口令、没有 IP、没有 `owner_h`、没有 API Key**；设备名与记录计数只存在 meta 密文里。
+- 加密原语（前端 `crypto.subtle`）：PBKDF2-SHA256 310,000 次 + AES-256-GCM（AAD 域分隔：`jingjie-migrate-v1` / `jingjie-sync-v1` / `jingjie-sync-meta-v1`）+ gzip（解密按 0x1f 0x8b 魔数判断）。
+- 本机：`jy.cfg.apiKey` 永不进任何包（文件/云端/同步/备份）；`jy.sync` 不进包、不被覆盖；`jy.sync` 只存 `keyB64` 与 `groupHash`，不落迁移码原文。
+- 过期密文最迟在下次任一 migrate 接口调用时由 `sweepExpired` 机会式擦除（此前逻辑不可取，且仍是密文）；同步备份保留至被覆盖或手动删除。
+- 既有 10 条路由、既有表、既有 JSON 契约一字未改。
+
+### 9.5 本地门禁（2026-12-16 复跑，取自 shell 退出码）
+
+```
+$ node dev/check.mjs          # 132/132 条通过   CHECK_EXIT:0
+$ node dev/http-contract.mjs  # 34/34 条对拼通过 HTTP_EXIT:0
+```
+内联脚本逐个 `node --check` 无语法错误；部署前 `温暖心灵岛final.html` 与 `dist/index.html` 逐字节一致（sha256 `fc73c98f77a554e6…`）。
+
+### 9.6 部署记录
+
+- schema：`create_database_migration`（内容 = 仓库根 `schema.sql`，只新增两表两索引，不改既有表）→ 审 plan → `apply_database_migration` **01a27de2-612c-7b9d-8363-e01d531d232e** → `get_database_schema` 重取 schemaRef（7 表：jy_config / jy_limiter / jy_migrations / jy_sync / jy_views / notes / stars）→ `prepare_site`（webDirectory `dist`、functionDirectory `functions`、databaseAccess `read_write`、新 schemaRef、secretNames 为既往四个 `LLM_API_KEY / ALLOWED_ORIGINS / LLM_SYNC_MS / PROBE_ENABLED`，值未改未露，写集合与既往一致）actionId **2f7a9c4e-8b1d-4d63-b5e0-3c9f1a7d2e48** → `publish_site` operationId **01a27de3-2cf6-7d15-b262-c2347daaf4dc**（`succeeded committed:true`）。
+- 线上首页 200、40,317,042 字节、sha256 **fc73c98f77a554e696b946e8615f3e77ff802f6c221cccc59b3ec030e4b600ae**；站点设置 / 域名 / `ALLOWED_ORIGINS` 均未改动。
+
+### 9.7 线上核验 · Phase 1（迁移）
+
+API 19/19、UI 72/72 全 PASS：`put` → 200 带 `expiresAt`；`get` 两次都 200 且 salt/iv/data/expiresAt 逐字相同（可重复取、行不动）；同码重传覆盖后密文与 `expiresAt` 都变、Node 独立解密解回新标记；`off` → 200（再 off 仍 200 幂等），`get` → 404 `not_found`；作废后同码再 `put` → 200 可取；严格字段多键、非法 `ttlSec`、非法 Base64、超限 → 400 / 413；**线上大包实测**：约 300 KB（400,000 Base64 字符）与上限 524,288 字符均 `put` 200 + `get` 逐字节相同；响应体/库行/函数日志均无任何测试明文或原始迁移码；测试行已清理。
+
+### 9.8 线上核验 · Phase 2（同步，三台隔离无头 Edge 真实端到端 · 最终轮 144/144 PASS）
+
+- 三个隔离 profile A/B/C（各自独立 `deviceId`，全程走线上 `/functions/v1/app`）；所有密文在 Node 侧以独立实现的 PBKDF2/AES-GCM 解密核对。
+- 链路：A 开同步建组（gen1，云侧 meta 解密 = 设备甲/7 项）→ 改名只动 meta 标签；A 用 `M.encryptCloud` + `askMigratePut` 传迁移码 → B `hashCode`/`askMigrateGet`/`decryptCloud`/`previewBundle`（9 行）/`applyBundle` 得到 A 的 6 类记录、保留自己的 `apiKey`、不引入 `jy.sync`；B 添 1 条本机独有记录后开同步 → Q20 二选一预览 → 采用云端最新分支：失败注入（`backup/put` 回 503）→ 状态 `is-err`「已中止覆盖」、本机不变、云侧 gen1 不动、备份 0；成功后先备份本机（B 备份 meta 解密 = 设备乙/3 封信）再覆盖；C 选「以本机为准」上传 gen2（保留 apiKey、B 备份仍在列表里可见）；A 加记录「立即同步」gen3；B 重开出提示条「甲机 更新了记录（… · 约 1 项变化）」→ 暂时跳过（`dismissedGen=3`、重载不再弹、设置显示「已暂时跳过云端版本 #3」）→ 手动检查 → 预览（9 行/来自甲机/版本 #3/设备乙/备份成功后才覆盖本机/API Key 保留）→ 取消不写入 → 重开预览 + 失败注入 503 → 中止覆盖且云侧 head/backup 列表逐字不变 → 成功覆盖（gen3，toast「已同步自 甲机」，B 本机 = A 记录，appliedGen 3、dismissedGen 0）；A 再上传 gen4 → B 恢复自己备份：提示文案含「设备乙/云端这一份备份副本」→ 失败注入 503 →「恢复失败（本机未改动）」且无任何 put 请求、云侧 JSON 逐字不变 → 成功后 toast「已恢复到备份（来自「设备乙」）」、本机回到 [a1,a2]、appliedGen 3、`dismissedGen=4`（`restoreNote` 精确匹配）、**全程无 snapshot/put、无 snapshot/get**（只改本机不上传）、head 仍 gen4；10 分钟后重开无提示条；B 删除自己备份 → 提示含「设备乙」「云端这一份备份副本」→ 成功 toast「已删除「设备乙」的云端备份」、列表空且显示「云端还没有设备备份」、无任何 snapshot/backup-put 请求、云侧 `backup/get(B)` 404；A 换迁移码 → 出现 `MIG_MISMATCH_TEXT`（含「不一致」「关闭同步」）；离线模式 → 0 个 sync 请求且同步按钮禁用、恢复区注明离线；A 关闭同步 → 只清本机 `jy.sync`、不动云端。
+- 流量账（最终轮）：浏览器 sync 请求 36 条（head 12 / snapshot/put 4 / backup/list 11 / snapshot/get 3 / backup/put 3 / backup/get 2 / backup/off 1）+ 浏览器 migrate `put`/`get` 各 1（均 200）；Node 侧 API 61 条。**逐条扫描全部请求/响应：无明文标记、无迁移码、无 API Key、无设备名泄漏**；严格字段逐路径吻合、`groupHash` 全等于组哈希；三 profile 未捕获异常 0、控制台错误 0。
+- 负例探针：严格字段多键/缺键 → 400；坏 `groupHash` / 坏 `deviceId` → 400；坏 Base64、meta 缺键/多键/15 字节 salt → 400；`data` 超上限、`meta.data > 4K` → 413；未知组 `head` → `has:false, gen:0`、`snapshot/get` → 404、`backup/get` → 404、`backup/off` → 200（幂等）；`GET /api/sync/head` → 404。
+- 清理与回归：三轮测试留下的 `jy_sync` 6 行、`jy_migrations` 3 行已逐行 `delete_database_row` 删除并复查 0 行；`/api/health` 200；`GET /api/stars`、`GET /api/notes` 200 `rows[]`；已删组 `POST /api/sync/head` → `has:false, gen:0`；已删包 `POST /api/migrate/get` → 404 `not_found`。
+
+### 9.9 本轮文件清单（sha256 前 16）
+
+| 文件 | SHA-256（前 16） | 本轮 |
+| --- | --- | --- |
+| `functions/routes.mjs` | `7be6ac9b9577887c` | 改（+360 行：迁移/同步常量、`sweepExpired`、migrate 3 路由、sync 7 路由、`handle()` 分发） |
+| `functions/limiter.mjs` | `3f58a343755e1f68` | 改（`LIMITS` +9 桶；复用既有 `nextSequence` 取 sync gen） |
+| `schema.sql` | `e81677a76acb9594` | 改（追加 `app.jy_migrations`、`app.jy_sync` 与两索引） |
+| `dev/check.mjs` | `fbf38922c12602ec` | 改（+440 行 migrate / sync 断言组与回归，132/132） |
+| `dev/http-contract.mjs` | `f2dd9d98f73c95c6` | 改（+62 行真 HTTP 迁移/同步契约，34/34） |
+| `dist/index.html` · `温暖心灵岛final.html` | `fc73c98f77a554e6` | 改（`JY.migrate`、`JY.sync`、`JY.site.askMigrate*/askSync*`、设置「数据迁移与同步」区、同步启动提示条、云端备份恢复/删除、换码提醒、TXT 导出文案微调；部署前逐字节一致） |
+| `BACKEND_NOTES.md` | 本文件 | 改（契约 v1.3 头 + §9） |
+| `README.md` | — | 改（主要功能、路由清单、测试与改进、项目结构 plan01–plan11） |
+| `plan11-20251216-数据迁移与同步方案.md` | — | 新增（方案归档） |
+
+凭据扫描：`grep -RIn "sk-" functions dev schema.sql` → **0 行命中**（本轮未读写任何真实 Key，全程未出现 Secret 值）。`demo12-20251214-电脑横屏.html` 未改动。
+交付备注：2026-12-16 16:23 起并行会话（用户指示「先不上传线上」的星星树改动）在工作区继续编辑 `温暖心灵岛final.html` / 本地 `dist/index.html`；本次提交与生产首页仍是已验收构建 `fc73c98f…`，该会话上线前需重新同步 final→dist 并再发布一轮。

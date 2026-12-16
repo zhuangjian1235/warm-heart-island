@@ -1,4 +1,4 @@
-// 解忧杂货铺 · 业务路由（契约 v1.2，见 BACKEND_NOTES.md）。
+// 解忧杂货铺 · 业务路由（契约 v1.3，见 BACKEND_NOTES.md）。
 // 依赖注入只为本地演练：dev/ 里换掉 db / getUser / readEnv / chat 就能跑真实路由。
 //
 // 三条红线在本文件里的落法：
@@ -39,6 +39,16 @@ const MAX_MESSAGES = 12;
 const MAX_MESSAGE_CHARS = 2000;
 const CHAT_MAX_TOKENS = 420;          // A10.2 第 2 条：生成时长≈输出 token 数，这是唯一线性压 p95 的旋钮
 const CHAT_TEMPERATURE = 0.7;
+const MIGRATE_TABLE = 'jy_migrations';
+const MIGRATE_JSON_BYTES = 768 * 1024; // 请求体上限（含 base64 密文 512K 字符 + 盐/IV/哈希）
+const MIGRATE_MAX_DATA = 512 * 1024;   // data 的 Base64 字符数上限（约 384 KiB 密文）
+const MIGRATE_TTLS = new Set([600, 3600, 86400]);
+const SYNC_TABLE = 'jy_sync';
+const SYNC_JSON_BYTES = 768 * 1024;    // 请求体上限（含 512K 密文 + 小 meta + 哈希/ID）
+const SYNC_MAX_DATA = 512 * 1024;      // 大包 data 的 Base64 字符数上限（约 384 KiB 密文）
+const SYNC_META_MAX_DATA = 4096;       // meta.data 的 Base64 字符数上限（4 KiB 字符串，约 3 KiB 密文）
+const SYNC_DEVICE = /^[0-9a-f]{32}$/;  // 随机 deviceId：32 hex，与 jy.uid / owner_h 无关
+const BASE64 = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
 
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const UUID_ANY = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -104,6 +114,17 @@ class RouteError extends Error {
 
 // fnv1a 由 alias.mjs 单点持有：pos 与 alias 共用同一个哈希实现，两份常量实现迟早会漂。
 const chars = (text) => [...text].length;
+
+// 严格标准 Base64 解码（供盐/IV 的字节长度校验用）；不合法返回 null。
+function b64Bytes(value) {
+  if (typeof value !== 'string' || !BASE64.test(value)) return null;
+  try {
+    const raw = atob(value);
+    const bytes = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i += 1) bytes[i] = raw.charCodeAt(i);
+    return bytes;
+  } catch { return null; }
+}
 
 export function application({ db, getUser, readEnv, chat }) {
   const fail = (code, extra) => { throw new RouteError(code, CODES[code] ?? 503, extra); };
@@ -499,6 +520,333 @@ export function application({ db, getUser, readEnv, chat }) {
     return send({ choices: [{ message: { role: 'assistant', content } }] });
   }
 
+  // ── v1.3 记录迁移（云端迁移码）：服务端只见派生哈希/盐/IV/密文与时间，无明文、无原始迁移码、无 IP ──
+  // 过期清理：边缘函数无常驻定时器，机会式在 put/get 入口扫一批（按 expires_at 升序前 16 条）并 CAS 擦除。
+  // 擦除失败忽略（best-effort）；即便未扫到，取件侧也按 expires_at 判 404，且内容始终是密文。
+  async function sweepExpired(nowMs) {
+    const nowIso = new Date(nowMs).toISOString();
+    let rows;
+    try {
+      rows = await read(db.from(MIGRATE_TABLE).select('code_hash,updated_at,expires_at')
+        .eq('status', 'ready').order('expires_at', { ascending: true }).limit(16));
+    } catch { return; }
+    for (const row of rows) {
+      const expiresAt = row && typeof row.expires_at === 'string' ? Date.parse(row.expires_at) : NaN;
+      if (Number.isFinite(expiresAt) && expiresAt > nowMs) continue;
+      try {
+        await write(db.from(MIGRATE_TABLE)
+          .update({ payload: '', status: 'void', updated_at: nowIso })
+          .eq('code_hash', row.code_hash).eq('status', 'ready').eq('updated_at', row.updated_at).select('code_hash'));
+      } catch { /* 机会式清理失败不影响主流程 */ }
+    }
+  }
+
+  // POST /api/migrate/put —— 上传/覆盖云端迁移包；同码重传覆盖旧包并刷新有效期（任何旧状态都置回 ready）
+  async function migratePut(request) {
+    const payload = await readJson(request, MIGRATE_JSON_BYTES);
+    exactKeys(payload, ['codeHash', 'salt', 'iv', 'data', 'ttlSec']);
+    const { codeHash, salt, iv, data, ttlSec } = payload;
+    if (typeof codeHash !== 'string' || !OWNER_H.test(codeHash)) fail('invalid_input');
+    const saltBytes = b64Bytes(salt);
+    const ivBytes = b64Bytes(iv);
+    if (!saltBytes || saltBytes.length !== 16 || !ivBytes || ivBytes.length !== 12) fail('invalid_input');
+    if (typeof data !== 'string') fail('invalid_input');
+    if (data.length > MIGRATE_MAX_DATA) fail('payload_too_large');
+    if (!data || data.length % 4 !== 0 || !BASE64.test(data)) fail('invalid_input');
+    if (!Number.isInteger(ttlSec) || !MIGRATE_TTLS.has(ttlSec)) fail('invalid_input');
+
+    await bucket('migratePut', 'hour');
+    const nowMs = Date.now();
+    const nowIso = new Date(nowMs).toISOString();
+    const expiresAt = new Date(nowMs + ttlSec * 1000).toISOString();
+    await sweepExpired(nowMs);
+
+    for (let attempt = 0; attempt < 8; attempt += 1) {
+      const found = await read(db.from(MIGRATE_TABLE)
+        .select('code_hash,updated_at').eq('code_hash', codeHash).limit(1));
+      if (found.length === 0) {
+        const inserted = await write(db.from(MIGRATE_TABLE)
+          .insertIfAbsent({
+            code_hash: codeHash, salt, iv, payload: data, status: 'ready',
+            created_at: nowIso, updated_at: nowIso, expires_at: expiresAt,
+          }, { onConflict: 'code_hash' }).select('code_hash'));
+        if (inserted.length === 1) return send({ ok: true, expiresAt });
+        continue; // 并发下别人先插了：重读再 CAS
+      }
+      const observed = found[0];
+      const updated = await write(db.from(MIGRATE_TABLE)
+        .update({ salt, iv, payload: data, status: 'ready', updated_at: nowIso, expires_at: expiresAt })
+        .eq('code_hash', codeHash).eq('updated_at', observed.updated_at).select('code_hash'));
+      if (updated.length === 1) return send({ ok: true, expiresAt });
+    }
+    fail('write_result_unknown');
+  }
+
+  // POST /api/migrate/get —— 有效期内可重复取：不改行；不存在/已作废/已过期一律 404 not_found
+  async function migrateGet(request) {
+    const payload = await readJson(request, STAR_JSON_BYTES);
+    exactKeys(payload, ['codeHash']);
+    const { codeHash } = payload;
+    if (typeof codeHash !== 'string' || !OWNER_H.test(codeHash)) fail('invalid_input');
+    await bucket('migrateGetCode', codeHash);
+    await bucket('migrateGetGlobal', 'hour');
+
+    const nowMs = Date.now();
+    await sweepExpired(nowMs);
+    const found = await read(db.from(MIGRATE_TABLE)
+      .select('code_hash,salt,iv,payload,status,updated_at,expires_at').eq('code_hash', codeHash).limit(1));
+    if (found.length !== 1) fail('not_found');
+    const row = found[0];
+    const expiresAt = typeof row.expires_at === 'string' ? Date.parse(row.expires_at) : NaN;
+    const ready = row.status === 'ready' && typeof row.payload === 'string' && row.payload !== '';
+    if (!ready || !Number.isFinite(expiresAt) || expiresAt <= nowMs) {
+      if (row.status === 'ready') {
+        try {
+          await write(db.from(MIGRATE_TABLE)
+            .update({ payload: '', status: 'void', updated_at: new Date(nowMs).toISOString() })
+            .eq('code_hash', codeHash).eq('status', 'ready').eq('updated_at', row.updated_at).select('code_hash'));
+        } catch { /* 机会式擦除失败仍回 404 */ }
+      }
+      fail('not_found');
+    }
+    return send({ ok: true, salt: row.salt, iv: row.iv, data: row.payload, expiresAt: row.expires_at });
+  }
+
+  // POST /api/migrate/off —— 立即作废（幂等）：清空密文并置 void；0/1 行都回 ok
+  async function migrateOff(request) {
+    const payload = await readJson(request, STAR_JSON_BYTES);
+    exactKeys(payload, ['codeHash']);
+    const { codeHash } = payload;
+    if (typeof codeHash !== 'string' || !OWNER_H.test(codeHash)) fail('invalid_input');
+    await bucket('migrateOff', 'hour');
+    await write(db.from(MIGRATE_TABLE)
+      .update({ payload: '', status: 'void', updated_at: new Date().toISOString() })
+      .eq('code_hash', codeHash).eq('status', 'ready').select('code_hash'));
+    return send({ ok: true });
+  }
+
+  // ── v1.3 多设备同步：单表 app.jy_sync，槽两种 —— 'snap:<groupHash>'（全组唯一快照，带单调 gen）
+  //    与 'bak:<groupHash>:<deviceId>'（每设备 1 份备份，gen 固定 0）。服务端只见 groupHash / deviceId /
+  //    盐 / IV / 密文 / 版本号 / 时间；设备名与计数只在 meta 密文里，读取后校验 group_hash 一致防错配。
+  function syncPutFields(payload) {
+    exactKeys(payload, ['groupHash', 'deviceId', 'salt', 'iv', 'data', 'meta']);
+    const { groupHash, deviceId, salt, iv, data, meta } = payload;
+    if (typeof groupHash !== 'string' || !OWNER_H.test(groupHash)) fail('invalid_input');
+    if (typeof deviceId !== 'string' || !SYNC_DEVICE.test(deviceId)) fail('invalid_input');
+    const saltBytes = b64Bytes(salt);
+    const ivBytes = b64Bytes(iv);
+    if (!saltBytes || saltBytes.length !== 16 || !ivBytes || ivBytes.length !== 12) fail('invalid_input');
+    if (typeof data !== 'string' || !data) fail('invalid_input');
+    if (data.length > SYNC_MAX_DATA) fail('payload_too_large');
+    if (data.length % 4 !== 0 || !BASE64.test(data)) fail('invalid_input');
+    if (!meta || typeof meta !== 'object' || Array.isArray(meta)) fail('invalid_input');
+    if (Object.keys(meta).length !== 3 || !('salt' in meta) || !('iv' in meta) || !('data' in meta)) fail('invalid_input');
+    const metaSaltBytes = b64Bytes(meta.salt);
+    const metaIvBytes = b64Bytes(meta.iv);
+    if (!metaSaltBytes || metaSaltBytes.length !== 16 || !metaIvBytes || metaIvBytes.length !== 12) fail('invalid_input');
+    if (typeof meta.data !== 'string' || !meta.data) fail('invalid_input');
+    if (meta.data.length > SYNC_META_MAX_DATA) fail('payload_too_large');
+    if (meta.data.length % 4 !== 0 || !BASE64.test(meta.data)) fail('invalid_input');
+    return {
+      groupHash, deviceId, salt, iv, data,
+      meta: { salt: meta.salt, iv: meta.iv, data: meta.data },
+    };
+  }
+
+  function syncGroupOnly(payload) {
+    exactKeys(payload, ['groupHash']);
+    if (typeof payload.groupHash !== 'string' || !OWNER_H.test(payload.groupHash)) fail('invalid_input');
+    return payload.groupHash;
+  }
+
+  function syncTarget(payload) {
+    exactKeys(payload, ['groupHash', 'deviceId']);
+    if (typeof payload.groupHash !== 'string' || !OWNER_H.test(payload.groupHash)) fail('invalid_input');
+    if (typeof payload.deviceId !== 'string' || !SYNC_DEVICE.test(payload.deviceId)) fail('invalid_input');
+    return { groupHash: payload.groupHash, deviceId: payload.deviceId };
+  }
+
+  // live 且密文齐全才算可用：备份被删除置 void 后 payload/meta 已清空，任何读取都当不存在。
+  function syncRowUsable(row) {
+    return Boolean(row) && row.status === 'live'
+      && typeof row.payload === 'string' && row.payload !== ''
+      && typeof row.meta === 'string' && row.meta !== ''
+      && typeof row.meta_salt === 'string' && row.meta_salt !== ''
+      && typeof row.meta_iv === 'string' && row.meta_iv !== '';
+  }
+
+  const syncMetaOf = (row) => ({ salt: row.meta_salt, iv: row.meta_iv, data: row.meta });
+
+  // POST /api/sync/head —— 启动/检查更新：只回状态与 meta 密文（无快照回 has:false）
+  async function syncHead(request) {
+    const payload = await readJson(request, STAR_JSON_BYTES);
+    const groupHash = syncGroupOnly(payload);
+    await bucket('syncHead', 'hour');
+    const found = await read(db.from(SYNC_TABLE)
+      .select('slot_key,group_hash,kind,device_id,gen,meta,meta_salt,meta_iv,payload,status,updated_at')
+      .eq('slot_key', `snap:${groupHash}`).limit(1));
+    const row = found.length === 1 ? found[0] : null;
+    if (!row || row.group_hash !== groupHash || row.kind !== 'snapshot' || !syncRowUsable(row)) {
+      return send({ ok: true, has: false, gen: 0, updatedAt: '', uploaderDeviceId: '', meta: null });
+    }
+    return send({
+      ok: true, has: true, gen: row.gen, updatedAt: row.updated_at,
+      uploaderDeviceId: row.device_id, meta: syncMetaOf(row),
+    });
+  }
+
+  // POST /api/sync/snapshot/get —— 取当前同步包；不存在/void/组不符一律 404
+  async function syncSnapshotGet(request) {
+    const payload = await readJson(request, STAR_JSON_BYTES);
+    const groupHash = syncGroupOnly(payload);
+    await bucket('syncGet', 'hour');
+    const found = await read(db.from(SYNC_TABLE)
+      .select('slot_key,group_hash,kind,device_id,gen,salt,iv,payload,meta,meta_salt,meta_iv,status,updated_at')
+      .eq('slot_key', `snap:${groupHash}`).limit(1));
+    const row = found.length === 1 ? found[0] : null;
+    if (!row || row.group_hash !== groupHash || row.kind !== 'snapshot' || !syncRowUsable(row)) fail('not_found');
+    return send({
+      ok: true, gen: row.gen, updatedAt: row.updated_at, uploaderDeviceId: row.device_id,
+      salt: row.salt, iv: row.iv, data: row.payload, meta: syncMetaOf(row),
+    });
+  }
+
+  // POST /api/sync/snapshot/put —— 覆盖当前快照：先 nextSequence 取全局递增 gen，再以观察到的
+  // (gen, updated_at) 为谓词 CAS 写入；若发现库里已有 >= 本次 gen 的值（并发写者拿到更晚号并先落），
+  // 重新取号后再写，保证版本号只增不倒退。
+  async function syncSnapshotPut(request) {
+    const payload = await readJson(request, SYNC_JSON_BYTES);
+    const f = syncPutFields(payload);
+    await bucket('syncPut', 'hour');
+    const slot = `snap:${f.groupHash}`;
+    let seq;
+    try { seq = (await nextSequence(db, 'syncGen', f.groupHash, Date.now())).seq; }
+    catch { fail('limiter_busy'); }
+    for (let attempt = 0; attempt < 8; attempt += 1) {
+      const nowIso = new Date().toISOString();
+      const found = await read(db.from(SYNC_TABLE)
+        .select('slot_key,group_hash,kind,gen,updated_at').eq('slot_key', slot).limit(1));
+      if (found.length === 0) {
+        const inserted = await write(db.from(SYNC_TABLE)
+          .insertIfAbsent({
+            slot_key: slot, group_hash: f.groupHash, kind: 'snapshot', device_id: f.deviceId, gen: seq,
+            meta: f.meta.data, meta_salt: f.meta.salt, meta_iv: f.meta.iv,
+            salt: f.salt, iv: f.iv, payload: f.data, status: 'live', updated_at: nowIso,
+          }, { onConflict: 'slot_key' }).select('slot_key'));
+        if (inserted.length === 1) return send({ ok: true, gen: seq, updatedAt: nowIso });
+        continue; // 并发下别人先插了：重读再 CAS（必要时重新取号）
+      }
+      const observed = found[0];
+      if (observed.group_hash !== f.groupHash || observed.kind !== 'snapshot') fail('write_result_unknown');
+      if (!Number.isInteger(observed.gen) || typeof observed.updated_at !== 'string' || !observed.updated_at) {
+        fail('write_result_unknown');
+      }
+      if (observed.gen >= seq) {
+        try { seq = (await nextSequence(db, 'syncGen', f.groupHash, Date.now())).seq; }
+        catch { fail('limiter_busy'); }
+        continue;
+      }
+      const updated = await write(db.from(SYNC_TABLE)
+        .update({
+          device_id: f.deviceId, gen: seq, meta: f.meta.data, meta_salt: f.meta.salt, meta_iv: f.meta.iv,
+          salt: f.salt, iv: f.iv, payload: f.data, status: 'live', updated_at: nowIso,
+        })
+        .eq('slot_key', slot).eq('group_hash', f.groupHash).eq('kind', 'snapshot')
+        .eq('gen', observed.gen).eq('updated_at', observed.updated_at).select('slot_key'));
+      if (updated.length === 1) return send({ ok: true, gen: seq, updatedAt: nowIso });
+    }
+    fail('write_result_unknown');
+  }
+
+  // POST /api/sync/backup/put —— 写本机设备备份槽（每设备 1 份，覆盖旧备份；被删除后再传会复活为 live）
+  async function syncBackupPut(request) {
+    const payload = await readJson(request, SYNC_JSON_BYTES);
+    const f = syncPutFields(payload);
+    await bucket('syncBackupPut', 'hour');
+    const slot = `bak:${f.groupHash}:${f.deviceId}`;
+    for (let attempt = 0; attempt < 8; attempt += 1) {
+      const nowIso = new Date().toISOString();
+      const found = await read(db.from(SYNC_TABLE)
+        .select('slot_key,group_hash,kind,device_id,updated_at').eq('slot_key', slot).limit(1));
+      if (found.length === 0) {
+        const inserted = await write(db.from(SYNC_TABLE)
+          .insertIfAbsent({
+            slot_key: slot, group_hash: f.groupHash, kind: 'backup', device_id: f.deviceId, gen: 0,
+            meta: f.meta.data, meta_salt: f.meta.salt, meta_iv: f.meta.iv,
+            salt: f.salt, iv: f.iv, payload: f.data, status: 'live', updated_at: nowIso,
+          }, { onConflict: 'slot_key' }).select('slot_key'));
+        if (inserted.length === 1) return send({ ok: true, updatedAt: nowIso });
+        continue;
+      }
+      const observed = found[0];
+      if (observed.group_hash !== f.groupHash || observed.kind !== 'backup' || observed.device_id !== f.deviceId) {
+        fail('write_result_unknown');
+      }
+      if (typeof observed.updated_at !== 'string' || !observed.updated_at) fail('write_result_unknown');
+      const updated = await write(db.from(SYNC_TABLE)
+        .update({
+          gen: 0, meta: f.meta.data, meta_salt: f.meta.salt, meta_iv: f.meta.iv,
+          salt: f.salt, iv: f.iv, payload: f.data, status: 'live', updated_at: nowIso,
+        })
+        .eq('slot_key', slot).eq('group_hash', f.groupHash).eq('kind', 'backup')
+        .eq('device_id', f.deviceId).eq('updated_at', observed.updated_at).select('slot_key'));
+      if (updated.length === 1) return send({ ok: true, updatedAt: nowIso });
+    }
+    fail('write_result_unknown');
+  }
+
+  // POST /api/sync/backup/list —— 只列 live 备份（≤16 台），只含 meta 密文（设备名/时间/记录数需组密钥才可读）
+  async function syncBackupList(request) {
+    const payload = await readJson(request, STAR_JSON_BYTES);
+    const groupHash = syncGroupOnly(payload);
+    await bucket('syncHead', 'hour');
+    const rows = await read(db.from(SYNC_TABLE)
+      .select('slot_key,group_hash,kind,device_id,meta,meta_salt,meta_iv,payload,status,updated_at')
+      .eq('group_hash', groupHash).eq('kind', 'backup').eq('status', 'live')
+      .order('updated_at', { ascending: false }).limit(16));
+    const out = [];
+    for (const row of rows) {
+      if (!row || row.group_hash !== groupHash || row.kind !== 'backup') continue;
+      if (typeof row.device_id !== 'string' || !SYNC_DEVICE.test(row.device_id)) continue;
+      if (!syncRowUsable(row)) continue;
+      out.push({ deviceId: row.device_id, updatedAt: row.updated_at, meta: syncMetaOf(row) });
+      if (out.length >= 16) break;
+    }
+    return send({ ok: true, rows: out });
+  }
+
+  // POST /api/sync/backup/get —— 取指定设备的备份包；不存在/void/组不符 404
+  async function syncBackupGet(request) {
+    const payload = await readJson(request, STAR_JSON_BYTES);
+    const { groupHash, deviceId } = syncTarget(payload);
+    await bucket('syncGet', 'hour');
+    const found = await read(db.from(SYNC_TABLE)
+      .select('slot_key,group_hash,kind,device_id,salt,iv,payload,meta,meta_salt,meta_iv,status,updated_at')
+      .eq('slot_key', `bak:${groupHash}:${deviceId}`).limit(1));
+    const row = found.length === 1 ? found[0] : null;
+    if (!row || row.group_hash !== groupHash || row.kind !== 'backup'
+      || row.device_id !== deviceId || !syncRowUsable(row)) fail('not_found');
+    return send({
+      ok: true, deviceId, updatedAt: row.updated_at,
+      salt: row.salt, iv: row.iv, data: row.payload, meta: syncMetaOf(row),
+    });
+  }
+
+  // POST /api/sync/backup/off —— 删除指定设备备份（幂等）：清空密文字段并置 void；0/1 行都回 ok
+  async function syncBackupOff(request) {
+    const payload = await readJson(request, STAR_JSON_BYTES);
+    const { groupHash, deviceId } = syncTarget(payload);
+    await bucket('syncBackupOff', 'hour');
+    await write(db.from(SYNC_TABLE)
+      .update({
+        payload: '', meta: '', meta_salt: '', meta_iv: '', salt: '', iv: '',
+        status: 'void', updated_at: new Date().toISOString(),
+      })
+      .eq('slot_key', `bak:${groupHash}:${deviceId}`).eq('group_hash', groupHash)
+      .eq('kind', 'backup').eq('status', 'live').select('slot_key'));
+    return send({ ok: true });
+  }
+
   return async function handle(ctx) {
     const request = ctx?.request ?? ctx;
     try {
@@ -571,6 +919,16 @@ export function application({ db, getUser, readEnv, chat }) {
       if (path === '/api/views' && request.method === 'POST') return await visitor(request);
       if (path === '/api/review' && request.method === 'POST') return await review(request);
       if (path === '/api/chat' && request.method === 'POST') return await reply(request);
+      if (path === '/api/migrate/put' && request.method === 'POST') return await migratePut(request);
+      if (path === '/api/migrate/get' && request.method === 'POST') return await migrateGet(request);
+      if (path === '/api/migrate/off' && request.method === 'POST') return await migrateOff(request);
+      if (path === '/api/sync/head' && request.method === 'POST') return await syncHead(request);
+      if (path === '/api/sync/snapshot/get' && request.method === 'POST') return await syncSnapshotGet(request);
+      if (path === '/api/sync/snapshot/put' && request.method === 'POST') return await syncSnapshotPut(request);
+      if (path === '/api/sync/backup/put' && request.method === 'POST') return await syncBackupPut(request);
+      if (path === '/api/sync/backup/list' && request.method === 'POST') return await syncBackupList(request);
+      if (path === '/api/sync/backup/get' && request.method === 'POST') return await syncBackupGet(request);
+      if (path === '/api/sync/backup/off' && request.method === 'POST') return await syncBackupOff(request);
       fail('not_found'); // 未知路径不得返回成功
     } catch (error) {
       const known = typeof error?.code === 'string' && CODES[error.code] !== undefined;

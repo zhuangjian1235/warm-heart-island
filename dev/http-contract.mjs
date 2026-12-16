@@ -369,6 +369,68 @@ async function main() {
     await world.close();
   }
 
+  // v1.3 云端迁移（真 HTTP 对拼）：put → 可重复 get → off → get 404；严格字段 400；不挂 Origin 门
+  {
+    const mig = await startLocal();
+    const codeHash = '9a'.repeat(32);
+    const salt = Buffer.alloc(16, 9).toString('base64');
+    const iv = Buffer.alloc(12, 9).toString('base64');
+    const data = Buffer.from('http-contract-cipher').toString('base64');
+    const put = await mig.hit('/api/migrate/put', { method: 'POST', payload: { codeHash, salt, iv, data, ttlSec: 3600 } });
+    const get1 = await mig.hit('/api/migrate/get', { method: 'POST', payload: { codeHash } });
+    const get2 = await mig.hit('/api/migrate/get', { method: 'POST', payload: { codeHash } });
+    const off = await mig.hit('/api/migrate/off', { method: 'POST', payload: { codeHash } });
+    const getOff = await mig.hit('/api/migrate/get', { method: 'POST', payload: { codeHash } });
+    const badPut = await mig.hit('/api/migrate/put', { method: 'POST', payload: { codeHash, salt, iv, data, ttlSec: 3600, extra: 1 } });
+    const noOriginGet = await mig.hit('/api/migrate/get', { method: 'POST', payload: { codeHash }, noOrigin: true });
+    check('迁移契约（真 HTTP）：put→200、可重复 get 两次都 200 同密文、off→200、off 后 get 404、严格字段 400；/api/migrate/* 不挂 Origin 门',
+      put.status === 200 && get1.status === 200 && get2.status === 200 && get1.json?.data === data && get2.json?.data === data
+      && off.status === 200 && getOff.status === 404 && getOff.json?.code === 'not_found'
+      && badPut.status === 400 && noOriginGet.status === 404 && noOriginGet.json?.code === 'not_found',
+      `put=${put.status} get=${get1.status}/${get2.status} off=${off.status} after=${getOff.status} bad=${badPut.status} noOrigin=${noOriginGet.status}`);
+    await mig.close();
+  }
+
+  // v1.3 Phase 2 多设备同步（真 HTTP 对拼）：7 条 /api/sync/* 契约、严格字段 400、不挂 Origin 门
+  {
+    const sync = await startLocal();
+    const groupHash = 'c7'.repeat(32);
+    const deviceA = 'aa'.repeat(16);
+    const deviceB = 'bb'.repeat(16);
+    const salt = Buffer.alloc(16, 5).toString('base64');
+    const iv = Buffer.alloc(12, 6).toString('base64');
+    const meta = { salt, iv, data: Buffer.from('sync-meta-cipher').toString('base64') };
+    const data = Buffer.from('sync-big-cipher').toString('base64');
+    const bodyPut = { groupHash, deviceId: deviceA, salt, iv, data, meta };
+
+    const emptyHead = await sync.hit('/api/sync/head', { method: 'POST', payload: { groupHash }, noOrigin: true });
+    const put1 = await sync.hit('/api/sync/snapshot/put', { method: 'POST', payload: bodyPut });
+    const head1 = await sync.hit('/api/sync/head', { method: 'POST', payload: { groupHash }, noOrigin: true });
+    const snap1 = await sync.hit('/api/sync/snapshot/get', { method: 'POST', payload: { groupHash } });
+    const put2 = await sync.hit('/api/sync/snapshot/put', { method: 'POST', payload: { ...bodyPut, deviceId: deviceB } });
+    const bakPut = await sync.hit('/api/sync/backup/put', { method: 'POST', payload: bodyPut });
+    const bakList = await sync.hit('/api/sync/backup/list', { method: 'POST', payload: { groupHash } });
+    const bakGet = await sync.hit('/api/sync/backup/get', { method: 'POST', payload: { groupHash, deviceId: deviceA } });
+    const bakOff = await sync.hit('/api/sync/backup/off', { method: 'POST', payload: { groupHash, deviceId: deviceA } });
+    const bakGetOff = await sync.hit('/api/sync/backup/get', { method: 'POST', payload: { groupHash, deviceId: deviceA } });
+    const badPut = await sync.hit('/api/sync/snapshot/put', { method: 'POST', payload: { ...bodyPut, extra: 1 } });
+    const badHead = await sync.hit('/api/sync/head', { method: 'POST', payload: { groupHash, extra: 1 } });
+    const badData = await sync.hit('/api/sync/backup/put', { method: 'POST', payload: { ...bodyPut, deviceId: deviceB, data: '*' } });
+    check('同步契约（真 HTTP）：head 空 has:false→snapshot/put gen1→head/snapshot/get→覆盖 gen2；backup put/list/get/off→get 404；严格字段 400；/api/sync/* 不挂 Origin 门',
+      emptyHead.status === 200 && emptyHead.json?.has === false
+      && put1.status === 200 && put1.json?.gen === 1
+      && head1.status === 200 && head1.json?.has === true && head1.json?.gen === 1 && head1.json?.uploaderDeviceId === deviceA
+      && snap1.status === 200 && snap1.json?.gen === 1 && snap1.json?.data === data
+      && JSON.stringify(snap1.json?.meta) === JSON.stringify(meta)
+      && put2.status === 200 && put2.json?.gen === 2
+      && bakPut.status === 200 && bakList.status === 200 && bakList.json?.rows?.length === 1
+      && bakGet.status === 200 && bakGet.json?.data === data && bakGet.json?.deviceId === deviceA
+      && bakOff.status === 200 && bakGetOff.status === 404 && bakGetOff.json?.code === 'not_found'
+      && badPut.status === 400 && badHead.status === 400 && badData.status === 400,
+      `emptyHead=${emptyHead.status}/${emptyHead.json?.has} puts=${put1.json?.gen}/${put2.json?.gen} snap=${snap1.status} bak=${bakList.json?.rows?.length}/${bakGetOff.status} bad=${badPut.status}/${badHead.status}/${badData.status}`);
+    await sync.close();
+  }
+
   const failed = results.filter((item) => !item.passed);
   console.log(`\n${results.length - failed.length}/${results.length} 条对拼通过`);
   if (failed.length) {

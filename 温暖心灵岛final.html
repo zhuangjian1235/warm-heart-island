@@ -1207,6 +1207,46 @@ html.no-motion .listen-dot { animation: none; }
 .tgl[aria-checked='true'] span { left: 23px; background: var(--lamp); }
 .export-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 6px 0 16px; }
 .export-row .seg-note { margin: 0; }
+/* 数据迁移与同步 */
+.mig-zone { margin: 4px 0 18px; }
+.mig-head { font-size: 12.5px; letter-spacing: 1px; color: var(--lamp); margin: 14px 0 6px; font-weight: 600; }
+.mig-zone > .seg-note b, .mig-card .seg-note b { color: var(--sky-ink); }
+.mig-card { border: 1px solid var(--line); border-radius: 12px; padding: 13px 14px; background: rgba(128,128,128,.06); margin: 8px 0 14px; }
+.mig-title { font-size: 12.5px; color: var(--sky-ink); font-weight: 600; margin-bottom: 6px; }
+.mig-subhead { font-size: 12px; color: var(--sky-ink); font-weight: 600; margin: 14px 0 4px; }
+.mig-label { display: block; font-size: 11.5px; color: var(--sky-mute); margin: 9px 0 4px; }
+.mig-input { width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--line); background: rgba(128,128,128,.12); color: var(--sky-ink); font-family: var(--serif); font-size: 12.5px; outline: none; }
+.mig-input:focus { border-color: rgba(240,178,99,.6); }
+.mig-input-wrap { display: flex; gap: 8px; align-items: center; }
+.mig-input-wrap .mig-input { flex: 1 1 auto; min-width: 0; }
+.mig-eye { flex: 0 0 auto; padding: 7px 10px; font-size: 11.5px; }
+.mig-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 0 2px; }
+.mig-status { margin: 8px 0 0; font-size: 11.5px; line-height: 1.8; color: var(--sky-mute); min-height: 1em; }
+.mig-status.is-err { color: var(--rose); }
+.mig-status.is-ok { color: var(--lamp); }
+.mig-warn { margin: 8px 0 0; padding: 8px 10px; border-radius: 9px; border: 1px solid rgba(240,178,99,.45); background: rgba(240,178,99,.1); color: var(--lamp); font-size: 11.5px; line-height: 1.8; }
+.mig-preview { margin: 10px 0 6px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.mig-pv-head, .mig-pv-row { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 6px; padding: 6px 10px; font-size: 11.5px; }
+.mig-pv-head { color: var(--sky-mute); background: rgba(128,128,128,.1); border-bottom: 1px solid var(--line); }
+.mig-pv-row { color: var(--sky-ink); border-bottom: 1px dashed var(--line); }
+.mig-pv-row:last-child { border-bottom: 0; }
+.mig-pv-row span:nth-child(2), .mig-pv-head span:nth-child(2), .mig-pv-row span:nth-child(3), .mig-pv-head span:nth-child(3) { text-align: right; }
+.mig-bigcode { margin: 10px 0; padding: 12px 14px; border-radius: 10px; border: 1px dashed rgba(240,178,99,.55); background: rgba(240,178,99,.08); color: var(--lamp); font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 17px; letter-spacing: 1px; word-break: break-all; user-select: all; -webkit-user-select: all; }
+.mig-note-line { margin: 8px 0 0; font-size: 11.5px; line-height: 1.8; color: var(--sky-mute); }
+.sync-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 5px 0; font-size: 12px; color: var(--sky-mute); border-bottom: 1px dashed var(--line); }
+.sync-row:last-of-type { border-bottom: 0; }
+.sync-row > span:last-child { color: var(--sky-ink); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sync-row .mig-inline { width: 140px; padding: 5px 8px; font-size: 12px; }
+.mig-ghost-on, .ghost.is-on { border-color: rgba(240,178,99,.55); color: var(--lamp); }
+.sync-prompt { border: 1px solid rgba(240,178,99,.45); border-radius: 10px; padding: 10px 12px; background: rgba(240,178,99,.07); margin: 10px 0 4px; font-size: 12px; line-height: 1.9; color: var(--sky-ink); }
+.sync-backup-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: 12px; color: var(--sky-ink); }
+.sync-backup-row:last-child { border-bottom: 0; }
+.sync-backup-row .ghost { padding: 5px 10px; font-size: 11.5px; }
+@media (max-width: 520px) {
+  .mig-pv-head, .mig-pv-row { grid-template-columns: 1.3fr .9fr .9fr; font-size: 11px; padding: 6px 8px; }
+  .mig-bigcode { font-size: 15px; }
+  .sync-row .mig-inline { width: 110px; }
+}
 .danger-zone { border: 1px solid rgba(217,138,134,.35); border-radius: 12px; padding: 14px; background: rgba(217,138,134,.06); margin-bottom: 16px; }
 .danger-zone b { font-size: 12px; color: var(--rose); letter-spacing: 1px; }
 .danger-zone p { margin: 6px 0 10px; font-size: 11.5px; line-height: 1.9; color: var(--sky-mute); }
@@ -5000,7 +5040,24 @@ html[data-theme='day'] .mail-art.art-night{ opacity: 1 !important; }
 
     <div class="export-row">
       <button class="ghost" id="cfgExport" type="button">⬇️ 导出全部记录（txt）</button>
-      <span class="seg-note">树洞留痕 + 信箱 + 盲盒日历 + 你捏的身份 + 你挂的星 + 你分享过的便签 + 设置（不含 API Key）</span>
+      <span class="seg-note">树洞留痕 + 信箱 + 盲盒日历 + 你捏的身份 + 你挂的星 + 你分享过的便签 + 设置（不含 API Key）；仅供阅读存档，不能用于恢复</span>
+    </div>
+
+    <div class="mig-zone" id="migZone">
+      <div class="mig-head">📦 数据迁移与同步</div>
+      <p class="seg-note">换设备、备份记录：下载「迁移包文件」，或者上传云端换一个「迁移码」在新设备取回。迁移包不含 API Key、不含同步设置；云端只存端到端加密密文，迁移码只在你手里。</p>
+      <div class="export-row">
+        <button class="ghost" id="cfgMigFileOut" type="button">📦 导出迁移包文件</button>
+        <button class="ghost" id="cfgMigFileIn" type="button">📂 从迁移包文件导入</button>
+        <input id="cfgMigFileInput" type="file" accept=".json,application/json" hidden>
+      </div>
+      <div class="export-row">
+        <button class="ghost" id="cfgMigCloudOut" type="button">☁️ 上传到云端（生成迁移码）</button>
+        <button class="ghost" id="cfgMigCloudIn" type="button">🔑 从云端取回（输迁移码）</button>
+      </div>
+      <p class="seg-note" id="cfgMigNote"></p>
+      <div class="mig-panel" id="cfgMigPanel" hidden></div>
+      <div class="mig-sync" id="cfgSyncZone"></div>
     </div>
 
     <div class="danger-zone">
@@ -10264,6 +10321,8 @@ window.JY = window.JY || {};
     if (JY.starInit) JY.starInit();
     if (JY.noteInit) JY.noteInit();
     if (JY.visitInit) JY.visitInit();
+    if (JY.migrateInit) JY.migrateInit();
+    if (JY.syncBoot) JY.syncBoot();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
@@ -14389,5 +14448,1991 @@ html.no-motion .tm-seal-stage .tm-env-seal, html.no-motion .tm-stars span { anim
   wire();
 })();
 </script>
+<script>
+/* 解忧杂货铺 · 数据迁移（多文件工程里相当于 migrate.js）
+   文件迁移包 + 云端迁移码（端到端加密）。挂到 JY.migrate / JY.site.askMigrate*。 */
+(function (JY) {
+  'use strict';
+  var MIG_FORMAT = 'jingjie-migrate';
+  var MIG_FILE_FORMAT = 'jingjie-migrate-file';
+  var SYNC_KEY = 'jy.sync';
+  var CLOUD_MAX_DATA = 512 * 1024;
+  var FILE_ITER = 310000;
+  var CLOUD_ITER = 310000;
+  var AAD_FILE = 'jingjie-migrate-file-v1';
+  var AAD_CLOUD = 'jingjie-migrate-v1';
+  var ui = { mode: '', lastCode: '' };
+
+  function byId(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function toast(msg, tone) { if (JY.app && JY.app.toast) JY.app.toast(msg, tone); }
+  function parseRaw(raw) { if (typeof raw !== 'string') return null; try { return JSON.parse(raw); } catch (e) { return null; } }
+  function arrLen(v) { return Array.isArray(v) ? v.length : 0; }
+
+  /* ── 基础工具 ── */
+  function utf8(s) { return new TextEncoder().encode(s); }
+  function fromUtf8(b) { return new TextDecoder().decode(b); }
+  function randBytes(n) { var a = new Uint8Array(n); crypto.getRandomValues(a); return a; }
+  function bytesToB64(bytes) {
+    var s = '', chunk = 0x8000, i;
+    for (i = 0; i < bytes.length; i += chunk) s += String.fromCharCode.apply(null, bytes.subarray(i, Math.min(bytes.length, i + chunk)));
+    return btoa(s);
+  }
+  function b64ToBytes(b64) {
+    var raw = atob(b64), out = new Uint8Array(raw.length), i;
+    for (i = 0; i < raw.length; i += 1) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+  function hexBytes(hex) {
+    var out = new Uint8Array(hex.length / 2), i;
+    for (i = 0; i < out.length; i += 1) out[i] = parseInt(hex.substr(i * 2, 2), 16);
+    return out;
+  }
+  function pbkdf2Key(pass, salt, iterations) {
+    return crypto.subtle.importKey('raw', utf8(pass), 'PBKDF2', false, ['deriveKey']).then(function (base) {
+      return crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt: salt, iterations: iterations || 310000, hash: 'SHA-256' },
+        base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+    });
+  }
+  function aesEncrypt(key, iv, aad, bytes) {
+    return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv, additionalData: utf8(aad) }, key, bytes);
+  }
+  function aesDecrypt(key, iv, aad, bytes) {
+    return crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv, additionalData: utf8(aad) }, key, bytes);
+  }
+  function gzipBytes(bytes) {
+    if (typeof CompressionStream !== 'function') return Promise.resolve(bytes);
+    try {
+      var stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'));
+      return new Response(stream).arrayBuffer().then(function (b) { return new Uint8Array(b); });
+    } catch (e) { return Promise.resolve(bytes); }
+  }
+  function maybeGunzip(bytes) {
+    if (bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b) {
+      if (typeof DecompressionStream !== 'function') return Promise.reject(new Error('当前浏览器不支持解压，请换一个较新的浏览器。'));
+      try {
+        var stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+        return new Response(stream).arrayBuffer().then(function (b) { return new Uint8Array(b); });
+      } catch (e) { return Promise.reject(e); }
+    }
+    return Promise.resolve(bytes);
+  }
+  function hasCrypto() { return !!(window.crypto && crypto.subtle && window.TextEncoder && window.TextDecoder); }
+
+  function stamp(d, withTime) {
+    function p(n) { return ('0' + n).slice(-2); }
+    var s = d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate());
+    return withTime ? s + '-' + p(d.getHours()) + p(d.getMinutes()) : s;
+  }
+  function downloadJson(obj, filename) {
+    var text = JSON.stringify(obj);
+    var blob = new Blob([text], { type: 'application/json;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 4000);
+    return { filename: filename, size: text.length };
+  }
+
+  /* ── 迁移码 / 口令 ── */
+  function codeInfo(raw) {
+    var code = String(raw == null ? '' : raw).trim().normalize('NFC');
+    var len = Array.from(code).length;
+    var hasLetter = /[A-Za-z]/.test(code);
+    var hasDigit = /[0-9]/.test(code);
+    return { code: code, length: len, hasLetter: hasLetter, hasDigit: hasDigit, valid: len >= 8 && len <= 64 && hasLetter && hasDigit };
+  }
+  function hashCode(code) { return JY.site.sha256Hex(AAD_CLOUD + ':' + code); }
+  function hashGroup(code) { return JY.site.sha256Hex('jingjie-sync-group-v1:' + code); }
+
+  /* ── 迁移包（bundle） ── */
+  function collectBundle() {
+    var data = {};
+    try {
+      for (var i = 0; i < localStorage.length; i += 1) {
+        var k = localStorage.key(i);
+        if (!k || k.indexOf('jy.') !== 0) continue;
+        if (k.indexOf('jy.sync') === 0) continue;
+        var v = localStorage.getItem(k);
+        if (typeof v === 'string') data[k] = v;
+      }
+    } catch (e) {}
+    if (Object.prototype.hasOwnProperty.call(data, 'jy.cfg')) {
+      var c = parseRaw(data['jy.cfg']);
+      if (c && typeof c === 'object' && !Array.isArray(c)) { delete c.apiKey; data['jy.cfg'] = JSON.stringify(c); }
+      else data['jy.cfg'] = JSON.stringify({});
+    }
+    return { format: MIG_FORMAT, v: 1, exportedAt: new Date().toISOString(), data: data };
+  }
+  function sanitizeBundleData(bundle) {
+    if (!bundle || typeof bundle !== 'object' || bundle.format !== MIG_FORMAT || bundle.v !== 1) {
+      throw new Error('这不是解忧杂货铺的迁移包（格式或版本不对）。');
+    }
+    var src = bundle.data;
+    if (!src || typeof src !== 'object' || Array.isArray(src)) throw new Error('迁移包里没有可用的记录数据。');
+    var out = {};
+    Object.keys(src).forEach(function (k) {
+      if (k.indexOf('jy.') !== 0) return;
+      if (k.indexOf('jy.sync') === 0) return;
+      if (typeof src[k] !== 'string') return;
+      out[k] = src[k];
+    });
+    return out;
+  }
+
+  function countsFromData(data) {
+    var out = { keys: 0, mail: 0, hole: 0, box: 0, starMine: 0, starPending: 0, noteMine: 0, notePending: 0, letters: 0, lettersLocked: 0, personas: 0, listen: 0, settings: 0 };
+    if (!data || typeof data !== 'object') return out;
+    out.keys = Object.keys(data).length;
+    out.mail = arrLen(parseRaw(data['jy.mail']));
+    out.hole = arrLen(parseRaw(data['jy.hole']));
+    var box = parseRaw(data['jy.box']);
+    out.box = box && Array.isArray(box.history) ? box.history.length : 0;
+    var star = parseRaw(data['jy.star']);
+    if (star && typeof star === 'object') { out.starMine = arrLen(star.mine); out.starPending = arrLen(star.pending); }
+    var note = parseRaw(data['jy.note']);
+    if (note && typeof note === 'object') { out.noteMine = arrLen(note.mine); out.notePending = arrLen(note.pending); }
+    var letters = parseRaw(data['jy.timemail.letters']);
+    if (Array.isArray(letters)) {
+      var nowMs = (JY.timemail && typeof JY.timemail.now === 'function') ? JY.timemail.now() : Date.now();
+      out.letters = letters.length;
+      letters.forEach(function (L) {
+        if (!L) return;
+        if (L.status === 'unlocked' || nowMs >= Number(L.openAt)) return;
+        out.lettersLocked += 1;
+      });
+    }
+    out.personas = arrLen(parseRaw(data['jy.personas']));
+    out.listen = arrLen(parseRaw(data['jy.listen']));
+    ['jy.cfg', 'jy.themes', 'jy.customTheme'].forEach(function (k) { if (typeof data[k] === 'string') out.settings += 1; });
+    return out;
+  }
+  function localRawData() {
+    var data = {};
+    try {
+      for (var i = 0; i < localStorage.length; i += 1) {
+        var k = localStorage.key(i);
+        if (!k || k.indexOf('jy.') !== 0 || k.indexOf('jy.sync') === 0) continue;
+        var v = localStorage.getItem(k);
+        if (typeof v === 'string') data[k] = v;
+      }
+    } catch (e) {}
+    return data;
+  }
+  function pairText(mine, pending) { return mine + ' / ' + pending; }
+  function letterText(c) { return c.letters + (c.lettersLocked ? '（未解锁 ' + c.lettersLocked + '）' : ''); }
+  function settingsText(c) { return c.settings ? '有（' + c.settings + ' 项）' : '无'; }
+  function previewBundle(bundle) {
+    var data = sanitizeBundleData(bundle);
+    var a = countsFromData(localRawData());
+    var b = countsFromData(data);
+    var rows = [
+      { label: '信箱', local: String(a.mail), incoming: String(b.mail) },
+      { label: '树洞留痕', local: String(a.hole), incoming: String(b.hole) },
+      { label: '盲盒历史', local: String(a.box), incoming: String(b.box) },
+      { label: '星星（我的 / 待补投）', local: pairText(a.starMine, a.starPending), incoming: pairText(b.starMine, b.starPending) },
+      { label: '便签（我的 / 待发）', local: pairText(a.noteMine, a.notePending), incoming: pairText(b.noteMine, b.notePending) },
+      { label: '时光信（总数 / 未解锁）', local: letterText(a), incoming: letterText(b) },
+      { label: '自捏人设', local: String(a.personas), incoming: String(b.personas) },
+      { label: '本地 listen 分享', local: String(a.listen), incoming: String(b.listen) },
+      { label: '设置 / 皮肤', local: settingsText(a), incoming: settingsText(b) }
+    ];
+    return { local: a, incoming: b, rows: rows };
+  }
+  function summaryTotal(c) {
+    if (!c) return 0;
+    return (c.mail || 0) + (c.hole || 0) + (c.box || 0) + (c.starMine || 0) + (c.starPending || 0) + (c.noteMine || 0) + (c.notePending || 0) + (c.letters || 0) + (c.personas || 0) + (c.listen || 0);
+  }
+  function diffCount(a, b) {
+    var keys = ['mail', 'hole', 'box', 'starMine', 'starPending', 'noteMine', 'notePending', 'letters', 'personas', 'listen'];
+    var n = 0;
+    keys.forEach(function (k) { n += Math.abs((Number(a && a[k]) || 0) - (Number(b && b[k]) || 0)); });
+    return n;
+  }
+
+  function applyBundle(bundle) {
+    var data = sanitizeBundleData(bundle);
+    var keepKey = '';
+    try {
+      var rawCfg = localStorage.getItem('jy.cfg');
+      var oldCfg = parseRaw(rawCfg);
+      if (oldCfg && typeof oldCfg.apiKey === 'string') keepKey = oldCfg.apiKey;
+    } catch (e) {}
+    var keys = [];
+    try {
+      for (var i = 0; i < localStorage.length; i += 1) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf('jy.') === 0 && k.indexOf('jy.sync') !== 0) keys.push(k);
+      }
+      keys.forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+    } catch (e) {}
+    Object.keys(data).forEach(function (k) {
+      if (k.indexOf('jy.sync') === 0) return;
+      try { localStorage.setItem(k, data[k]); } catch (e) {}
+    });
+    if (keepKey) {
+      try {
+        var cur = parseRaw(localStorage.getItem('jy.cfg')) || {};
+        if (typeof cur !== 'object' || Array.isArray(cur)) cur = {};
+        cur.apiKey = keepKey;
+        if (cur.llmOn === undefined) cur.llmOn = true;
+        localStorage.setItem('jy.cfg', JSON.stringify(cur));
+      } catch (e) {}
+    }
+    return { ok: true, keys: Object.keys(data).length };
+  }
+
+  /* ── 文件迁移包 ── */
+  function buildPlainFile(bundle) {
+    return { format: MIG_FILE_FORMAT, v: 1, enc: 'none', bundle: bundle || collectBundle() };
+  }
+  function buildFile(password) {
+    var bundle = collectBundle();
+    var pass = typeof password === 'string' ? password : '';
+    var filename = '解忧杂货铺-迁移包-' + stamp(new Date()) + '.json';
+    if (!pass) return Promise.resolve({ file: buildPlainFile(bundle), filename: filename, bundle: bundle, enc: 'none' });
+    if (!hasCrypto()) return Promise.reject(new Error('当前浏览器/打开方式不支持加密，请清空口令用明文包，或换 https 访问。'));
+    var salt = randBytes(16), iv = randBytes(12);
+    return pbkdf2Key(pass, salt, FILE_ITER).then(function (key) {
+      return aesEncrypt(key, iv, AAD_FILE, utf8(JSON.stringify(bundle)));
+    }).then(function (ct) {
+      var file = { format: MIG_FILE_FORMAT, v: 1, enc: 'aes-gcm', iter: FILE_ITER, salt: bytesToB64(salt), iv: bytesToB64(iv), data: bytesToB64(new Uint8Array(ct)) };
+      return { file: file, filename: filename, bundle: bundle, enc: 'aes-gcm' };
+    });
+  }
+  function exportFile(password) {
+    return buildFile(password).then(function (out) {
+      var info = downloadJson(out.file, out.filename);
+      return { filename: info.filename, size: info.size, enc: out.enc };
+    });
+  }
+  function exportLocalBackup() {
+    var file = buildPlainFile(collectBundle());
+    var filename = '解忧杂货铺-本机备份-' + stamp(new Date(), true) + '.json';
+    var info = downloadJson(file, filename);
+    return { filename: info.filename, size: info.size };
+  }
+  function readFileText(file) {
+    if (file && typeof file.text === 'function') return file.text();
+    return new Promise(function (resolve, reject) {
+      try {
+        var r = new FileReader();
+        r.onload = function () { resolve(String(r.result || '')); };
+        r.onerror = function () { reject(new Error('读取文件失败。')); };
+        r.readAsText(file);
+      } catch (e) { reject(new Error('读取文件失败。')); }
+    });
+  }
+  function parseMigFile(text) {
+    var obj;
+    try { obj = JSON.parse(text); } catch (e) { throw new Error('这个文件不是有效的迁移包（不是 JSON）。'); }
+    if (!obj || typeof obj !== 'object' || obj.format !== MIG_FILE_FORMAT || obj.v !== 1) throw new Error('这个文件不是解忧杂货铺的迁移包。');
+    if (obj.enc === 'none') { sanitizeBundleData(obj.bundle); return { enc: 'none', file: obj }; }
+    if (obj.enc === 'aes-gcm') return { enc: 'aes-gcm', file: obj };
+    throw new Error('这个迁移包的加密方式不认识。');
+  }
+  function decryptMigFile(obj, password) {
+    if (typeof password !== 'string' || !password) return Promise.reject(new Error('这个迁移包加过密，请输入当时设的口令。'));
+    if (!hasCrypto()) return Promise.reject(new Error('当前浏览器/打开方式不支持解密，请在 https 或 localhost 下打开。'));
+    var salt, iv, ct;
+    try { salt = b64ToBytes(obj.salt); iv = b64ToBytes(obj.iv); ct = b64ToBytes(obj.data); } catch (e) { return Promise.reject(new Error('迁移包内容损坏。')); }
+    if (salt.length !== 16 || iv.length !== 12) return Promise.reject(new Error('迁移包内容损坏。'));
+    var iter = Number(obj.iter) > 0 ? Number(obj.iter) : FILE_ITER;
+    return pbkdf2Key(password, salt, iter).then(function (key) {
+      return aesDecrypt(key, iv, AAD_FILE, ct).then(null, function () { throw new Error('口令不对，或者这个迁移包损坏了。'); });
+    }).then(function (pt) {
+      var bundle;
+      try { bundle = JSON.parse(fromUtf8(new Uint8Array(pt))); } catch (e) { throw new Error('迁移包里不是有效的记录。'); }
+      sanitizeBundleData(bundle);
+      return bundle;
+    });
+  }
+  function importFile(file, password) {
+    return readFileText(file).then(function (text) {
+      var parsed = parseMigFile(text);
+      if (parsed.enc === 'none') return parsed.file.bundle;
+      return decryptMigFile(parsed.file, password);
+    });
+  }
+
+  /* ── 云端迁移码 ── */
+  var MIG_MSG = {
+    invalid_input: '提交的内容格式不对，请检查后重试。',
+    payload_too_large: '包太大，云端放不下，请改用迁移包文件。',
+    not_found: '迁移码不对，或已过期/已作废。',
+    rate_limited: '操作太频繁或额度用完了，请稍后再试。',
+    limiter_busy: '云端有点忙，请稍后再试。',
+    network_error: '连不上云端，请检查网络，或改用迁移包文件。',
+    invalid_response: '云端返回异常，请稍后再试，或改用迁移包文件。',
+    request_failed: '云端操作没成功，请稍后再试，或改用迁移包文件。',
+    offline: '离线模式开着，云端迁移不可用；请先到设置里关掉离线模式，或改用迁移包文件。',
+    no_base: '当前页面连不上云端（本机文件打开），请改用迁移包文件。',
+    bad_code: '迁移码要 8–64 位，并且同时含字母和数字。'
+  };
+  function migErr(code, status) {
+    var e = new Error(MIG_MSG[code] || MIG_MSG.request_failed);
+    e.code = code; e.status = status || 0;
+    return e;
+  }
+  function migMsg(e, msgs) {
+    var table = msgs || MIG_MSG;
+    if (!e) return '操作没成功，请稍后再试。';
+    if (e.code === 'rate_limited' && e.retryAfterMs > 0) return '操作太频繁，请 ' + Math.ceil(e.retryAfterMs / 1000) + ' 秒后再试。';
+    if (e.code && table[e.code]) return table[e.code];
+    return e.message || '操作没成功，请稍后再试。';
+  }
+  function migRequest(path, payload, msgs) {
+    var base = JY.site.siteBase();
+    if (!base) return Promise.reject(migErr('no_base'));
+    var c = {};
+    try { c = (JY.app && JY.app.cfg) ? (JY.app.cfg() || {}) : {}; } catch (e) {}
+    if (c.offline === true) return Promise.reject(migErr('offline'));
+    if (typeof fetch !== 'function') return Promise.reject(migErr('network_error'));
+    var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 12000) : 0;
+    return fetch(base + path, {
+      method: 'POST',
+      headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify(payload || {}),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (r) {
+      clearTimeout(timer);
+      var ct = r.headers.get('content-type') || '';
+      if (r.redirected || ct.indexOf('application/json') < 0) throw migErr('invalid_response', r.status);
+      return r.json().then(null, function () { throw migErr('invalid_response', r.status); }).then(function (d) {
+        if (r.ok && d && d.ok !== false && !d.error) return d;
+        var key = (d && (typeof d.error === 'string' ? d.error : d.code)) || 'request_failed';
+        var err = migErr(key, r.status);
+        if (msgs && msgs[key]) err.message = msgs[key];
+        var ra = r.headers.get('retry-after');
+        if (ra !== null && ra !== '') err.retryAfterMs = Math.max(0, Number(ra) || 0) * 1000;
+        throw err;
+      });
+    }, function (e) {
+      clearTimeout(timer);
+      if (e && e.code) throw e;
+      throw migErr('network_error', 0);
+    });
+  }
+  function encryptCloud(code, ttlSec) {
+    return Promise.resolve().then(function () {
+      if (!hasCrypto()) throw new Error('当前浏览器/打开方式不支持加密，请改用迁移包文件。');
+      var ci = codeInfo(code);
+      if (!ci.valid) throw migErr('bad_code');
+      var bundle = collectBundle();
+      var salt = randBytes(16), iv = randBytes(12);
+      return gzipBytes(utf8(JSON.stringify(bundle))).then(function (zipped) {
+        return pbkdf2Key(ci.code, salt, CLOUD_ITER).then(function (key) {
+          return aesEncrypt(key, iv, AAD_CLOUD, zipped);
+        }).then(function (ct) {
+          return { code: ci.code, codeHash: '', salt: bytesToB64(salt), iv: bytesToB64(iv), data: bytesToB64(new Uint8Array(ct)), ttlSec: ttlSec, bundle: bundle };
+        });
+      }).then(function (out) {
+        return hashCode(ci.code).then(function (h) { out.codeHash = h; return out; });
+      });
+    });
+  }
+  function decryptCloud(code, row) {
+    return Promise.resolve().then(function () {
+      if (!hasCrypto()) throw new Error('当前环境不支持解密，请换用支持 https 的浏览器。');
+      var ci = codeInfo(code);
+      if (!ci.valid) throw migErr('bad_code');
+      var salt, iv, ct;
+      try { salt = b64ToBytes(row.salt); iv = b64ToBytes(row.iv); ct = b64ToBytes(row.data); } catch (e) { throw new Error('云端内容损坏，取不回来。'); }
+      if (salt.length !== 16 || iv.length !== 12) throw new Error('云端内容损坏，取不回来。');
+      return pbkdf2Key(ci.code, salt, CLOUD_ITER).then(function (key) {
+        return aesDecrypt(key, iv, AAD_CLOUD, ct).then(null, function () {
+          throw new Error('解不开：迁移码不对，或者云端内容不是用这个码加密的。');
+        });
+      }).then(function (pt) {
+        return maybeGunzip(new Uint8Array(pt)).then(null, function () { throw new Error('云端内容损坏，解不开。'); });
+      }).then(function (bytes) {
+        var bundle;
+        try { bundle = JSON.parse(fromUtf8(bytes)); } catch (e) { throw new Error('取回来的内容不是有效的记录。'); }
+        sanitizeBundleData(bundle);
+        return bundle;
+      });
+    });
+  }
+
+  /* ── 环境提示 ── */
+  var MIG_MISMATCH_TEXT = '新迁移码与当前同步组不一致：用它在别的设备开启同步会另起一组；要换组请先在本机「关闭同步」。';
+  function currentSyncGroup() {
+    var s = parseRaw(localStorage.getItem(SYNC_KEY));
+    return (s && s.on === true && typeof s.groupHash === 'string' && s.groupHash.length === 64) ? s.groupHash : '';
+  }
+  function checkGroupMismatch(code) {
+    var gh = currentSyncGroup();
+    var ci = codeInfo(code);
+    if (!gh || !ci.valid || !hasCrypto()) return Promise.resolve(false);
+    return hashGroup(ci.code).then(function (h) { return !!h && h !== gh; }, function () { return false; });
+  }
+  function showWarn(el, show, text) {
+    if (!el) return;
+    el.hidden = !show;
+    el.textContent = show ? (text || MIG_MISMATCH_TEXT) : '';
+  }
+  function cloudEnv() {
+    if (!hasCrypto()) return { ok: false, msg: '当前浏览器/打开方式不支持加密（需要 https 或 localhost），云端通道用不了，请改用迁移包文件。' };
+    if (!JY.site || typeof JY.site.siteBase !== 'function' || !JY.site.siteBase()) return { ok: false, msg: '本机双击打开（file://）时连不上云端，请改用迁移包文件。' };
+    var c = {};
+    try { c = (JY.app && JY.app.cfg) ? (JY.app.cfg() || {}) : {}; } catch (e) {}
+    if (c.offline === true) return { ok: false, msg: '离线模式开着：云端通道已停用，请先关掉离线模式，或改用迁移包文件。' };
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return { ok: false, msg: '现在处于离线状态，请检查网络，或改用迁移包文件。' };
+    return { ok: true, msg: '' };
+  }
+  function updateMigNote() {
+    var el = byId('cfgMigNote');
+    if (!el) return;
+    var env = cloudEnv();
+    el.textContent = env.ok
+      ? '云端通道可用：记录会压缩、用你的迁移码加密后才上传，服务端只存密文。迁移码要 8–64 位、同时含字母和数字。'
+      : env.msg;
+  }
+
+  /* ── UI 小工具 ── */
+  function setStatus(id, msg, tone) {
+    var el = byId(id);
+    if (!el) return;
+    el.textContent = msg || '';
+    el.className = 'mig-status' + (tone === 'err' ? ' is-err' : tone === 'ok' ? ' is-ok' : '');
+  }
+  function bindEye(btnId, inputIds) {
+    var btn = byId(btnId);
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var show = btn.textContent === '显示';
+      inputIds.forEach(function (id) { var inp = byId(id); if (inp) inp.type = show ? 'text' : 'password'; });
+      btn.textContent = show ? '隐藏' : '显示';
+    });
+  }
+  function markFlowButtons(mode) {
+    var map = { fileOut: 'cfgMigFileOut', fileIn: 'cfgMigFileIn', cloudOut: 'cfgMigCloudOut', cloudIn: 'cfgMigCloudIn' };
+    Object.keys(map).forEach(function (k) {
+      var b = byId(map[k]);
+      if (b) b.classList.toggle('is-on', k === mode);
+    });
+  }
+  function closePanel() {
+    ui.mode = '';
+    var p = byId('cfgMigPanel');
+    if (p) { p.hidden = true; p.innerHTML = ''; }
+    markFlowButtons('');
+  }
+  function openPanel(mode, html) {
+    ui.mode = mode;
+    markFlowButtons(mode);
+    updateMigNote();
+    var p = byId('cfgMigPanel');
+    if (!p) return null;
+    p.innerHTML = html;
+    p.hidden = false;
+    return p;
+  }
+  function previewHtml(prefix, bundle, extra) {
+    var pv = previewBundle(bundle);
+    var rows = pv.rows.map(function (r) {
+      return '<div class="mig-pv-row"><span>' + esc(r.label) + '</span><span>' + esc(r.local) + '</span><span>' + esc(r.incoming) + '</span></div>';
+    }).join('');
+    return '' +
+      (extra && extra.note ? '<p class="mig-note-line">' + extra.note + '</p>' : '') +
+      '<div class="mig-preview"><div class="mig-pv-head"><span>内容</span><span>本机现有</span><span>' + esc((extra && extra.incomingTitle) || '迁移包') + '</span></div>' + rows + '</div>' +
+      '<p class="seg-note">导入会用上面的「' + esc((extra && extra.incomingTitle) || '迁移包') + '」整机覆盖这台设备上的现有记录（同步设置 jy.sync 不动，本机 API Key 保留）。</p>' +
+      '<div class="mig-actions"><button class="ghost" id="' + prefix + 'Backup" type="button">⬇️ 先备份本机现有记录（可选）</button></div>' +
+      '<div class="mig-actions">' +
+        '<button class="cta small" id="' + prefix + 'Confirm" type="button">覆盖并导入</button>' +
+        '<button class="ghost" id="' + prefix + 'Cancel" type="button">取消</button>' +
+      '</div>' +
+      '<p class="mig-status" id="' + prefix + 'Status"></p>';
+  }
+  function wirePreview(prefix, getBundle, onCancel) {
+    var backup = byId(prefix + 'Backup'), confirm = byId(prefix + 'Confirm'), cancel = byId(prefix + 'Cancel');
+    var armed = false, timer = 0;
+    if (backup) backup.addEventListener('click', function () {
+      try {
+        var info = exportLocalBackup();
+        setStatus(prefix + 'Status', '已把本机现有记录备份为 ' + info.filename + '（下载文件夹）。', 'ok');
+      } catch (e) { setStatus(prefix + 'Status', '备份下载失败：' + (e && e.message ? e.message : '浏览器不让下载') + '。', 'err'); }
+    });
+    if (confirm) confirm.addEventListener('click', function () {
+      if (!armed) {
+        armed = true;
+        confirm.textContent = '再点一次确认覆盖';
+        confirm.classList.add('mig-ghost-on');
+        clearTimeout(timer);
+        timer = setTimeout(function () { armed = false; confirm.textContent = '覆盖并导入'; confirm.classList.remove('mig-ghost-on'); }, 4000);
+        return;
+      }
+      clearTimeout(timer);
+      armed = false;
+      confirm.disabled = true;
+      confirm.textContent = '正在导入…';
+      Promise.resolve().then(function () {
+        var bundle = getBundle();
+        applyBundle(bundle);
+        setStatus(prefix + 'Status', '已导入，正在刷新页面…', 'ok');
+        setTimeout(function () { location.reload(); }, 150);
+      }).then(null, function (e) {
+        confirm.disabled = false;
+        confirm.textContent = '覆盖并导入';
+        setStatus(prefix + 'Status', '导入失败：' + (e && e.message ? e.message : '未知错误'), 'err');
+      });
+    });
+    if (cancel) cancel.addEventListener('click', function () { if (onCancel) onCancel(); });
+  }
+
+  /* ── 文件导出面板 ── */
+  function renderFileOut() {
+    openPanel('fileOut', '' +
+      '<div class="mig-card">' +
+        '<div class="mig-title">导出迁移包文件</div>' +
+        '<p class="seg-note">把本机全部记录打包成一个 JSON 文件（不含 API Key、不含同步设置）。口令留空就是明文文件；填了口令，换设备导入时要用同一个口令，忘了无法找回。</p>' +
+        '<label class="mig-label" for="migOutPass">口令（可选，至少 6 位；留空 = 不加密）</label>' +
+        '<div class="mig-input-wrap"><input class="mig-input" id="migOutPass" type="password" maxlength="128" autocomplete="new-password" placeholder="留空就是明文文件"><button class="ghost mig-eye" id="migOutEye" type="button">显示</button></div>' +
+        '<label class="mig-label" for="migOutPass2">再输一次口令</label>' +
+        '<input class="mig-input" id="migOutPass2" type="password" maxlength="128" autocomplete="new-password" placeholder="不加密就留空">' +
+        '<div class="mig-actions"><button class="cta small" id="migOutGo" type="button">生成并下载迁移包</button><button class="ghost" id="migOutCancel" type="button">收起</button></div>' +
+        '<p class="mig-status" id="migOutStatus"></p>' +
+      '</div>');
+    bindEye('migOutEye', ['migOutPass', 'migOutPass2']);
+    var cancel = byId('migOutCancel');
+    if (cancel) cancel.addEventListener('click', closePanel);
+    var go = byId('migOutGo');
+    if (go) go.addEventListener('click', function () {
+      var p1 = byId('migOutPass').value || '', p2 = byId('migOutPass2').value || '';
+      if (p1 || p2) {
+        if (p1.length < 6) { setStatus('migOutStatus', '口令至少 6 位；不想加密就把两格都留空。', 'err'); return; }
+        if (p1 !== p2) { setStatus('migOutStatus', '两次输入的口令不一样。', 'err'); return; }
+      }
+      go.disabled = true;
+      setStatus('migOutStatus', '正在打包…');
+      buildFile(p1).then(function (out) {
+        var info = downloadJson(out.file, out.filename);
+        go.disabled = false;
+        setStatus('migOutStatus', '已生成 ' + info.filename + '（' + (out.enc === 'none' ? '明文' : '口令加密') + '，约 ' + Math.max(1, Math.round(info.size / 1024)) + ' KB），就在你的下载文件夹里。', 'ok');
+      }, function (e) {
+        go.disabled = false;
+        setStatus('migOutStatus', '导出失败：' + (e && e.message ? e.message : '未知错误'), 'err');
+      });
+    });
+  }
+
+  /* ── 文件导入面板 ── */
+  function renderFileIn() {
+    openPanel('fileIn', '' +
+      '<div class="mig-card">' +
+        '<div class="mig-title">从迁移包文件导入</div>' +
+        '<p class="seg-note">选一个之前导出的「解忧杂货铺-迁移包-*.json」。导入会用包里的记录整机覆盖这台设备上的现有记录（同步设置不动，本机 API Key 保留）。</p>' +
+        '<div class="mig-actions"><button class="cta small" id="migInPick" type="button">选择迁移包文件…</button><button class="ghost" id="migInCancel" type="button">收起</button></div>' +
+        '<div id="migInBody"></div>' +
+      '</div>');
+    var pick = byId('migInPick');
+    if (pick) pick.addEventListener('click', function () {
+      var inp = byId('cfgMigFileInput');
+      if (inp) { inp.value = ''; inp.click(); }
+    });
+    var cancel = byId('migInCancel');
+    if (cancel) cancel.addEventListener('click', closePanel);
+  }
+  function handlePickedFile() {
+    var inp = byId('cfgMigFileInput');
+    var file = inp && inp.files && inp.files[0];
+    if (!file) return;
+    if (ui.mode !== 'fileIn') { renderFileIn(); }
+    var body = byId('migInBody');
+    if (!body) return;
+    body.innerHTML = '<p class="mig-status">正在读取 ' + esc(file.name) + '…</p>';
+    readFileText(file).then(function (text) {
+      var parsed;
+      try { parsed = parseMigFile(text); } catch (e) {
+        body.innerHTML = '<p class="mig-status is-err">' + esc(e.message) + '</p>';
+        return;
+      }
+      if (parsed.enc === 'none') {
+        body.innerHTML = previewHtml('migIn', parsed.file.bundle, { incomingTitle: '迁移包' });
+        wirePreview('migIn', function () { return parsed.file.bundle; }, null);
+        return;
+      }
+      body.innerHTML = '' +
+        '<label class="mig-label" for="migInPass">这个迁移包加过密，输入当时设的口令</label>' +
+        '<div class="mig-input-wrap"><input class="mig-input" id="migInPass" type="password" maxlength="128" autocomplete="off" placeholder="迁移包口令"><button class="ghost mig-eye" id="migInEye" type="button">显示</button></div>' +
+        '<div class="mig-actions"><button class="cta small" id="migInUnlock" type="button">解开迁移包</button></div>' +
+        '<p class="mig-status" id="migInStatus"></p>';
+      bindEye('migInEye', ['migInPass']);
+      var unlock = byId('migInUnlock');
+      if (unlock) unlock.addEventListener('click', function () {
+        var pass = byId('migInPass').value || '';
+        if (!pass) { setStatus('migInStatus', '请输入口令。', 'err'); return; }
+        unlock.disabled = true;
+        setStatus('migInStatus', '正在解开口令…');
+        decryptMigFile(parsed.file, pass).then(function (bundle) {
+          body.innerHTML = previewHtml('migIn', bundle, { incomingTitle: '迁移包' });
+          wirePreview('migIn', function () { return bundle; }, null);
+        }, function (e) {
+          unlock.disabled = false;
+          setStatus('migInStatus', e && e.message ? e.message : '解不开这个迁移包。', 'err');
+        });
+      });
+    }, function (e) {
+      body.innerHTML = '<p class="mig-status is-err">' + esc(e && e.message ? e.message : '读取文件失败。') + '</p>';
+    });
+  }
+
+  /* ── 云端上传面板 ── */
+  function watchCodeWarn(codeId, warnId) {
+    var inp = byId(codeId), warn = byId(warnId);
+    if (!inp || !warn) return;
+    var timer = 0;
+    function refresh() {
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        checkGroupMismatch(inp.value).then(function (bad) { showWarn(warn, bad); });
+      }, 160);
+    }
+    inp.addEventListener('input', refresh);
+    inp.addEventListener('blur', refresh);
+    refresh();
+  }
+  function renderCloudOut() {
+    var env = cloudEnv();
+    openPanel('cloudOut', '' +
+      '<div class="mig-card">' +
+        '<div class="mig-title">上传到云端（生成迁移码）</div>' +
+        '<p class="seg-note">记录会先压缩、再用你的迁移码加密，然后才上传。迁移码只在你手里：忘了它，云端内容谁都解不开。有效期内可以重复取；同一个码重传会覆盖旧包并刷新有效期。</p>' +
+        '<div class="mig-warn" id="migPutEnvWarn"' + (env.ok ? ' hidden' : '') + '>' + esc(env.msg) + '</div>' +
+        '<label class="mig-label" for="migPutCode">迁移码（8–64 位，同时含字母和数字，区分大小写）</label>' +
+        '<div class="mig-input-wrap"><input class="mig-input" id="migPutCode" type="password" maxlength="80" autocomplete="off" spellcheck="false" placeholder="例如 XiangRiKui-2026"><button class="ghost mig-eye" id="migPutEye" type="button">显示</button></div>' +
+        '<label class="mig-label" for="migPutCode2">再输一次迁移码</label>' +
+        '<input class="mig-input" id="migPutCode2" type="password" maxlength="80" autocomplete="off" spellcheck="false" placeholder="再输一次">' +
+        '<div class="mig-warn" id="migPutCodeWarn" hidden></div>' +
+        '<label class="mig-label" for="migPutTtl">有效期</label>' +
+        '<select class="mig-input" id="migPutTtl"><option value="600">10 分钟</option><option value="3600" selected>1 小时（默认）</option><option value="86400">24 小时</option></select>' +
+        '<div class="mig-actions"><button class="cta small" id="migPutGo" type="button"' + (env.ok ? '' : ' disabled') + '>打包并上传到云端</button><button class="ghost" id="migPutCancel" type="button">收起</button></div>' +
+        '<p class="mig-status" id="migPutStatus"></p>' +
+        '<div id="migPutResult"></div>' +
+      '</div>');
+    bindEye('migPutEye', ['migPutCode', 'migPutCode2']);
+    watchCodeWarn('migPutCode', 'migPutCodeWarn');
+    var cancel = byId('migPutCancel');
+    if (cancel) cancel.addEventListener('click', closePanel);
+    var go = byId('migPutGo');
+    if (go) go.addEventListener('click', function () { doCloudPut(); });
+  }
+  function copyText(text, statusId) {
+    function fallback() {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.focus(); ta.select();
+        var ok = document.execCommand('copy');
+        ta.remove();
+        if (!ok) throw new Error('copy failed');
+      } catch (e) { setStatus(statusId, '复制失败：请手动选中上面的迁移码复制。', 'err'); return; }
+      setStatus(statusId, '迁移码已复制。', 'ok');
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { setStatus(statusId, '迁移码已复制。', 'ok'); }, fallback);
+    } else fallback();
+  }
+  function doCloudPut() {
+    var env = cloudEnv();
+    if (!env.ok) { setStatus('migPutStatus', env.msg, 'err'); return; }
+    var ci = codeInfo(byId('migPutCode').value);
+    var ci2 = codeInfo(byId('migPutCode2').value);
+    if (!ci.valid) { setStatus('migPutStatus', MIG_MSG.bad_code, 'err'); return; }
+    if (ci.code !== ci2.code) { setStatus('migPutStatus', '两次输入的迁移码不一样。', 'err'); return; }
+    var ttlSec = Number(byId('migPutTtl').value);
+    if ([600, 3600, 86400].indexOf(ttlSec) < 0) ttlSec = 3600;
+    var go = byId('migPutGo');
+    if (go) go.disabled = true;
+    setStatus('migPutStatus', '正在打包、压缩并加密…');
+    encryptCloud(ci.code, ttlSec).then(function (enc) {
+      if (enc.data.length > CLOUD_MAX_DATA) {
+        throw new Error('这台设备的记录太多了：加密后超过云端上限（约 512K 字符）。请改用「导出迁移包文件」。');
+      }
+      setStatus('migPutStatus', '正在上传到云端…');
+      return migRequest('/api/migrate/put', { codeHash: enc.codeHash, salt: enc.salt, iv: enc.iv, data: enc.data, ttlSec: ttlSec }).then(function (res) {
+        ui.lastCode = ci.code;
+        renderPutSuccess(enc, res);
+      });
+    }).then(null, function (e) {
+      if (go) go.disabled = false;
+      setStatus('migPutStatus', migMsg(e), 'err');
+    });
+  }
+  function renderPutSuccess(enc, res) {
+    var code = enc.code, codeHash = enc.codeHash;
+    var result = byId('migPutResult');
+    if (!result) return;
+    result.innerHTML = '' +
+      '<div class="mig-card mig-success">' +
+        '<div class="mig-title">✅ 已上传到云端</div>' +
+        '<p class="seg-note">在另一台设备打开「从云端取回（输迁移码）」，输入下面这个迁移码就能取回记录。有效期内可以重复取。</p>' +
+        '<div class="mig-bigcode" id="migPutCodeBig"></div>' +
+        '<div class="mig-actions"><button class="ghost" id="migPutCopy" type="button">📋 复制迁移码</button><button class="ghost" id="migPutOff" type="button">🗑️ 立即作废</button></div>' +
+        '<p class="seg-note">到期时间：<b id="migPutExp"></b> · 有效期内可重复取；同码重传会覆盖旧包并刷新有效期。</p>' +
+        '<div class="mig-warn" id="migPutGroupWarn" hidden></div>' +
+        '<p class="mig-note-line">下一步：在另一台设备用同一个迁移码「从云端取回」；也可以把它当同步组凭证，在下方「多设备同步」里开启同步。</p>' +
+        '<p class="mig-status" id="migPutResultStatus"></p>' +
+      '</div>';
+    byId('migPutCodeBig').textContent = code;
+    var exp = byId('migPutExp');
+    if (exp) { var d = new Date(res && res.expiresAt); exp.textContent = isNaN(d.getTime()) ? String((res && res.expiresAt) || '') : d.toLocaleString(); }
+    var copyBtn = byId('migPutCopy');
+    if (copyBtn) copyBtn.addEventListener('click', function () { copyText(code, 'migPutResultStatus'); });
+    var warn = byId('migPutGroupWarn');
+    checkGroupMismatch(code).then(function (bad) { showWarn(warn, bad); });
+    var offBtn = byId('migPutOff');
+    var armed = false, timer = 0;
+    if (offBtn) offBtn.addEventListener('click', function () {
+      if (!armed) {
+        armed = true;
+        offBtn.textContent = '再点一次确认作废';
+        offBtn.classList.add('mig-ghost-on');
+        clearTimeout(timer);
+        timer = setTimeout(function () { armed = false; offBtn.textContent = '🗑️ 立即作废'; offBtn.classList.remove('mig-ghost-on'); }, 4000);
+        return;
+      }
+      clearTimeout(timer);
+      armed = false;
+      offBtn.disabled = true;
+      setStatus('migPutResultStatus', '正在作废…');
+      migRequest('/api/migrate/off', { codeHash: codeHash }).then(function () {
+        setStatus('migPutResultStatus', '已作废：云端密文已清空，这个迁移码取不到了。', 'ok');
+        offBtn.textContent = '已作废';
+      }, function (e) {
+        offBtn.disabled = false;
+        offBtn.textContent = '🗑️ 立即作废';
+        setStatus('migPutResultStatus', migMsg(e), 'err');
+      });
+    });
+  }
+
+  /* ── 云端取回面板 ── */
+  function renderCloudIn() {
+    var env = cloudEnv();
+    openPanel('cloudIn', '' +
+      '<div class="mig-card">' +
+        '<div class="mig-title">从云端取回（输迁移码）</div>' +
+        '<p class="seg-note">输入上传时设的迁移码。记录在云端是密文，只有这个码能解开；取回后会用云端记录整机覆盖这台设备（同步设置不动，本机 API Key 保留）。</p>' +
+        '<div class="mig-warn" id="migGetEnvWarn"' + (env.ok ? ' hidden' : '') + '>' + esc(env.msg) + '</div>' +
+        '<label class="mig-label" for="migGetCode">迁移码</label>' +
+        '<div class="mig-input-wrap"><input class="mig-input" id="migGetCode" type="password" maxlength="80" autocomplete="off" spellcheck="false" placeholder="输入迁移码"><button class="ghost mig-eye" id="migGetEye" type="button">显示</button></div>' +
+        '<div class="mig-warn" id="migGetCodeWarn" hidden></div>' +
+        '<div class="mig-actions"><button class="cta small" id="migGetGo" type="button"' + (env.ok ? '' : ' disabled') + '>从云端取回</button><button class="ghost" id="migGetCancel" type="button">收起</button></div>' +
+        '<p class="mig-status" id="migGetStatus"></p>' +
+        '<div id="migGetBody"></div>' +
+      '</div>');
+    bindEye('migGetEye', ['migGetCode']);
+    watchCodeWarn('migGetCode', 'migGetCodeWarn');
+    var cancel = byId('migGetCancel');
+    if (cancel) cancel.addEventListener('click', closePanel);
+    var go = byId('migGetGo');
+    if (go) go.addEventListener('click', function () { doCloudGet(); });
+  }
+  function doCloudGet() {
+    var env = cloudEnv();
+    if (!env.ok) { setStatus('migGetStatus', env.msg, 'err'); return; }
+    var ci = codeInfo(byId('migGetCode').value);
+    if (!ci.valid) { setStatus('migGetStatus', MIG_MSG.bad_code, 'err'); return; }
+    var go = byId('migGetGo');
+    var body = byId('migGetBody');
+    if (body) body.innerHTML = '';
+    if (go) go.disabled = true;
+    setStatus('migGetStatus', '正在从云端取回…');
+    hashCode(ci.code).then(function (codeHash) {
+      return migRequest('/api/migrate/get', { codeHash: codeHash });
+    }).then(function (res) {
+      setStatus('migGetStatus', '取回来了，正在解密…');
+      return decryptCloud(ci.code, res).then(function (bundle) {
+        ui.lastCode = ci.code;
+        if (go) go.disabled = false;
+        if (!body) return;
+        setStatus('migGetStatus', '解密成功，请核对下面的内容。', 'ok');
+        body.innerHTML = previewHtml('migGet', bundle, { incomingTitle: '云端记录', note: '来自云端迁移包（到期时间以云端记录为准）。' });
+        wirePreview('migGet', function () { return bundle; }, function () { body.innerHTML = ''; });
+        var pvEl = body.querySelector('.mig-preview');
+        if (pvEl) {
+          var extra = document.createElement('p');
+          extra.className = 'mig-note-line';
+          extra.textContent = '想两台设备一起用？取回完成后，可以在下方「多设备同步」里用同一个迁移码开启同步。';
+          body.insertBefore(extra, pvEl);
+        }
+      });
+    }).then(null, function (e) {
+      if (go) go.disabled = false;
+      setStatus('migGetStatus', e && e.code === 'not_found' ? '迁移码不对，或已过期/已作废。' : migMsg(e), 'err');
+    });
+  }
+
+  /* ── 事件接线 ── */
+  function init() {
+    if (init._done) return;
+    init._done = true;
+    function click(id, fn) { var el = byId(id); if (el) el.addEventListener('click', fn); }
+    click('cfgMigFileOut', function () { if (ui.mode === 'fileOut') closePanel(); else renderFileOut(); });
+    click('cfgMigFileIn', function () { if (ui.mode === 'fileIn') closePanel(); else renderFileIn(); });
+    click('cfgMigCloudOut', function () { if (ui.mode === 'cloudOut') closePanel(); else renderCloudOut(); });
+    click('cfgMigCloudIn', function () { if (ui.mode === 'cloudIn') closePanel(); else renderCloudIn(); });
+    var fi = byId('cfgMigFileInput');
+    if (fi) fi.addEventListener('change', handlePickedFile);
+    var modal = byId('settingsModal');
+    if (modal && window.MutationObserver) {
+      try {
+        new MutationObserver(function () {
+          if (!modal.hidden) { updateMigNote(); if (JY.syncZoneRefresh) { try { JY.syncZoneRefresh(); } catch (e) {} } }
+        }).observe(modal, { attributes: true, attributeFilter: ['hidden'] });
+      } catch (e) {}
+    }
+    updateMigNote();
+  }
+
+  /* ── 挂载 ── */
+  var migrate = {
+    init: init,
+    codeInfo: codeInfo,
+    collectBundle: collectBundle,
+    sanitizeBundleData: sanitizeBundleData,
+    countsFromData: countsFromData,
+    summaryTotal: summaryTotal,
+    diffCount: diffCount,
+    previewBundle: previewBundle,
+    applyBundle: applyBundle,
+    buildPlainFile: buildPlainFile,
+    buildFile: buildFile,
+    exportFile: exportFile,
+    exportLocalBackup: exportLocalBackup,
+    parseMigFile: parseMigFile,
+    decryptMigFile: decryptMigFile,
+    importFile: importFile,
+    encryptCloud: encryptCloud,
+    decryptCloud: decryptCloud,
+    hashCode: hashCode,
+    hashGroup: hashGroup,
+    migRequest: migRequest,
+    migMsg: migMsg,
+    MIG_MSG: MIG_MSG,
+    cloudEnv: cloudEnv,
+    currentSyncGroup: currentSyncGroup,
+    checkGroupMismatch: checkGroupMismatch,
+    MIG_MISMATCH_TEXT: MIG_MISMATCH_TEXT,
+    lastCode: function () { return ui.lastCode; },
+    setLastCode: function (c) { ui.lastCode = String(c || ''); },
+    _prim: {
+      utf8: utf8, fromUtf8: fromUtf8, randBytes: randBytes, bytesToB64: bytesToB64, b64ToBytes: b64ToBytes,
+      hexBytes: hexBytes, pbkdf2Key: pbkdf2Key, aesEncrypt: aesEncrypt, aesDecrypt: aesDecrypt,
+      gzipBytes: gzipBytes, maybeGunzip: maybeGunzip, hasCrypto: hasCrypto, downloadJson: downloadJson, parseRaw: parseRaw
+    }
+  };
+  JY.migrate = migrate;
+  JY.migrateInit = init;
+  if (JY.site) {
+    JY.site.askMigratePut = function (payload) { return migRequest('/api/migrate/put', payload); };
+    JY.site.askMigrateGet = function (codeHash) { return migRequest('/api/migrate/get', { codeHash: codeHash }); };
+    JY.site.askMigrateOff = function (codeHash) { return migRequest('/api/migrate/off', { codeHash: codeHash }); };
+  }
+})(window.JY);
+</script>
+
+
+<script>
+/* 解忧杂货铺 · 多设备同步（契约 v1.3）。沿用迁移码作同步组凭证：
+   groupHash = SHA-256('jingjie-sync-group-v1:' + code)，同步密钥 = PBKDF2-SHA256(code, salt=hexBytes(groupHash), 310000)
+   → AES-256-GCM；jy.sync 只存原始密钥 Base64，不落迁移码原文。挂到 JY.sync / JY.syncZoneRefresh / JY.syncBoot。 */
+(function (JY) {
+  'use strict';
+
+  var M = JY.migrate || null;
+  var P = M && M._prim ? M._prim : null;
+  if (!M || !P) return;
+
+  var SYNC_KEY = 'jy.sync';
+  var FLASH_KEY = 'jy.sync.flash';
+  var AAD_SYNC = 'jingjie-sync-v1';
+  var AAD_META = 'jingjie-sync-meta-v1';
+  var SYNC_ITER = 310000;
+  var HEX64 = /^[0-9a-f]{64}$/;
+  var HEX32 = /^[0-9a-f]{32}$/;
+
+  var SYNC_MSG = {
+    invalid_input: '提交的内容格式不对，请稍后再试。',
+    payload_too_large: '加密后的同步包超过云端上限（约 512K 字符），请减少记录或改用迁移包文件。',
+    not_found: '云端没有这个同步版本或备份（可能已被删除）。',
+    rate_limited: '操作太频繁或额度用完了，请稍后再试。',
+    limiter_busy: '云端有点忙，请稍后再试。',
+    write_result_unknown: '写入结果不确定，请稍后再检查云端确认。',
+    access_denied: '这次操作没有被允许。',
+    network_error: '连不上云端，请检查网络后再试。',
+    invalid_response: '云端返回异常，请稍后再试。',
+    request_failed: '云端操作没成功，请稍后再试。',
+    offline: '离线模式开着：同步检查与上传都不会发起；请先到设置里关掉离线模式。',
+    no_base: '当前页面连不上云端（本机文件打开），多设备同步用不了。',
+    bad_code: '迁移码要 8–64 位，并且同时含字母和数字。',
+    bad_device_name: '设备名不能为空，最多 16 个字。',
+    bad_key: '同步密钥损坏，请关闭同步后重新开启。'
+  };
+
+  var ui = { backups: [], backupGroup: '', bakSeq: 0, booted: false, zoneMsg: '', zoneTone: '' };
+  var keyCache = { b64: '', key: null };
+
+  function byId(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function toast(msg, tone) { if (JY.app && JY.app.toast) JY.app.toast(msg, tone); }
+  function setText(id, msg, tone) {
+    var el = byId(id);
+    if (!el) return;
+    el.textContent = msg || '';
+    el.className = 'mig-status' + (tone === 'err' ? ' is-err' : tone === 'ok' ? ' is-ok' : '');
+  }
+  function fmtTime(v) {
+    var d = (v instanceof Date) ? v : new Date(v);
+    if (!d || isNaN(d.getTime())) return '未知时间';
+    function p(n) { return ('0' + n).slice(-2); }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function randomHex(bytes) {
+    var a = P.randBytes(bytes), out = '';
+    for (var i = 0; i < a.length; i += 1) out += ('0' + a[i].toString(16)).slice(-2);
+    return out;
+  }
+  function cleanDeviceName(raw) {
+    var name = String(raw == null ? '' : raw).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
+    var len = Array.from(name).length;
+    if (!len || len > 16) return '';
+    return name;
+  }
+
+  /* ── 状态读写（jy.sync 不进迁移包、不被覆盖） ── */
+  function parseState() {
+    var raw = null;
+    try { raw = localStorage.getItem(SYNC_KEY); } catch (e) { return null; }
+    var s = P.parseRaw(raw);
+    return (s && typeof s === 'object' && !Array.isArray(s)) ? s : null;
+  }
+  function activeState() {
+    var s = parseState();
+    if (!s || s.on !== true || s.v !== 1) return null;
+    if (typeof s.groupHash !== 'string' || !HEX64.test(s.groupHash)) return null;
+    if (typeof s.keyB64 !== 'string' || !s.keyB64) return null;
+    if (typeof s.deviceId !== 'string' || !HEX32.test(s.deviceId)) return null;
+    return s;
+  }
+  function writeState(s) {
+    try { localStorage.setItem(SYNC_KEY, JSON.stringify(s)); return true; } catch (e) { return false; }
+  }
+  function clearState() { try { localStorage.removeItem(SYNC_KEY); } catch (e) {} }
+  function setFlash(msg) { try { sessionStorage.setItem(FLASH_KEY, String(msg || '')); } catch (e) {} }
+  function consumeFlash() {
+    try {
+      var m = sessionStorage.getItem(FLASH_KEY);
+      if (m) { sessionStorage.removeItem(FLASH_KEY); return m; }
+    } catch (e) {}
+    return '';
+  }
+  function reloadSoon() { setTimeout(function () { try { location.reload(); } catch (e) {} }, 160); }
+  function zoneVisible() {
+    var modal = byId('settingsModal');
+    return !modal || modal.hidden !== true;
+  }
+
+  /* ── 同步密钥 / 加解密 ── */
+  function sha256Group(code) {
+    if (!JY.site || typeof JY.site.sha256Hex !== 'function') return Promise.reject(new Error('当前页面环境不支持同步。'));
+    return JY.site.sha256Hex('jingjie-sync-group-v1:' + code);
+  }
+  function deriveKeyBytes(code, groupHash) {
+    return Promise.resolve().then(function () {
+      if (!P.hasCrypto()) throw new Error('当前浏览器/打开方式不支持加密（需要 https 或 localhost），多设备同步用不了。');
+      return crypto.subtle.importKey('raw', P.utf8(code), 'PBKDF2', false, ['deriveBits']);
+    }).then(function (base) {
+      return crypto.subtle.deriveBits({ name: 'PBKDF2', salt: P.hexBytes(groupHash), iterations: SYNC_ITER, hash: 'SHA-256' }, base, 256);
+    }).then(function (bits) { return new Uint8Array(bits); });
+  }
+  function importSyncKey(keyB64) {
+    return Promise.resolve().then(function () {
+      if (!P.hasCrypto()) throw new Error('当前浏览器/打开方式不支持加密（需要 https 或 localhost）。');
+      var raw = null;
+      try { raw = P.b64ToBytes(keyB64); } catch (e) { raw = null; }
+      if (!raw || raw.length !== 32) throw new Error(SYNC_MSG.bad_key);
+      return crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+    });
+  }
+  function keyFor(s) {
+    if (keyCache.key && keyCache.b64 === s.keyB64) return Promise.resolve(keyCache.key);
+    return importSyncKey(s.keyB64).then(function (k) { keyCache = { b64: s.keyB64, key: k }; return k; });
+  }
+  function encryptBlob(key, aad, plainObj) {
+    return Promise.resolve().then(function () {
+      var salt = P.randBytes(16), iv = P.randBytes(12);
+      var bytes = P.utf8(JSON.stringify(plainObj));
+      return P.gzipBytes(bytes).then(function (zipped) {
+        return P.aesEncrypt(key, iv, aad, zipped);
+      }).then(function (ct) {
+        return { salt: P.bytesToB64(salt), iv: P.bytesToB64(iv), data: P.bytesToB64(new Uint8Array(ct)) };
+      });
+    });
+  }
+  function decryptBlob(key, aad, box) {
+    return Promise.resolve().then(function () {
+      if (!box || typeof box !== 'object') throw new Error('云端内容损坏，解不开。');
+      var iv, ct;
+      try { iv = P.b64ToBytes(box.iv); ct = P.b64ToBytes(box.data); } catch (e) { throw new Error('云端内容损坏，解不开。'); }
+      if (iv.length !== 12) throw new Error('云端内容损坏，解不开。');
+      return P.aesDecrypt(key, iv, aad, ct).then(null, function () {
+        throw new Error('解不开：同步密钥不对，或云端内容损坏。');
+      });
+    }).then(function (pt) {
+      return P.maybeGunzip(new Uint8Array(pt)).then(null, function () { throw new Error('云端内容损坏，解不开。'); });
+    }).then(function (bytes) {
+      try { return JSON.parse(P.fromUtf8(bytes)); } catch (e) { throw new Error('云端内容损坏，解不开。'); }
+    });
+  }
+
+  /* ── 同步包 / 元数据 ── */
+  function metaCounts(bundle) {
+    var c = M.countsFromData(bundle && bundle.data);
+    return {
+      mail: c.mail, hole: c.hole, box: c.box,
+      starMine: c.starMine, starPending: c.starPending,
+      noteMine: c.noteMine, notePending: c.notePending,
+      letters: c.letters, lettersLocked: c.lettersLocked,
+      personas: c.personas, listen: c.listen, settings: c.settings
+    };
+  }
+  function buildMeta(kind, deviceName, bundle) {
+    return { v: 1, kind: kind, deviceName: deviceName, savedAt: new Date().toISOString(), counts: metaCounts(bundle) };
+  }
+  function sealBundle(key, kind, deviceName, bundle) {
+    var meta = buildMeta(kind, deviceName, bundle);
+    return Promise.all([
+      encryptBlob(key, AAD_SYNC, bundle),
+      encryptBlob(key, AAD_META, meta)
+    ]).then(function (pair) {
+      var body = pair[0], m = pair[1];
+      return {
+        salt: body.salt, iv: body.iv, data: body.data,
+        meta: { salt: m.salt, iv: m.iv, data: m.data }
+      };
+    });
+  }
+  function metaOf(key, box) {
+    return decryptBlob(key, AAD_META, box).then(function (m) {
+      if (!m || typeof m !== 'object' || Array.isArray(m)) throw new Error('云端元数据损坏。');
+      return m;
+    });
+  }
+  function openBundle(key, row) {
+    return decryptBlob(key, AAD_SYNC, row).then(function (bundle) {
+      M.sanitizeBundleData(bundle);
+      return bundle;
+    });
+  }
+  function syncRequest(path, payload) { return M.migRequest(path, payload, SYNC_MSG); }
+  function syncMsg(e) { return M.migMsg(e, SYNC_MSG); }
+
+  /* ── 环境检查 ── */
+  function syncEnv() {
+    if (!P.hasCrypto()) return { ok: false, msg: '当前浏览器/打开方式不支持加密（需要 https 或 localhost），多设备同步用不了。' };
+    if (!JY.site || typeof JY.site.siteBase !== 'function' || !JY.site.siteBase()) return { ok: false, msg: '本机双击打开（file://）时连不上云端，多设备同步用不了。' };
+    var c = {};
+    try { c = (JY.app && JY.app.cfg) ? (JY.app.cfg() || {}) : {}; } catch (e) {}
+    if (c.offline === true) return { ok: false, msg: '离线模式开着：同步检查与上传都不会发起；要同步请先到设置里关掉离线模式。' };
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return { ok: false, msg: '现在处于离线状态：同步检查与上传都不会发起，联网后再试。' };
+    return { ok: true, msg: '' };
+  }
+
+  /* ── 展示辅助 ── */
+  function sourceLine(meta, fallbackName, timeIso) {
+    var name = (meta && typeof meta.deviceName === 'string' && meta.deviceName) ? meta.deviceName : (fallbackName || '另一台设备');
+    var time = (meta && typeof meta.savedAt === 'string' && meta.savedAt) ? meta.savedAt : timeIso;
+    var counts = meta && meta.counts;
+    var total = (counts && typeof counts === 'object' && !Array.isArray(counts)) ? M.summaryTotal(counts) : null;
+    return { name: name, time: time, total: total };
+  }
+  function promptSummary(meta, timeIso) {
+    var src = sourceLine(meta, '另一台设备', timeIso);
+    var localC = M.countsFromData(M.collectBundle().data);
+    var hasC = !!(meta && meta.counts && typeof meta.counts === 'object' && !Array.isArray(meta.counts));
+    var diff = hasC ? M.diffCount(localC, meta.counts) : null;
+    var tail = diff != null ? ('约 ' + diff + ' 项变化') : (src.total != null ? ('共 ' + src.total + ' 项记录') : '');
+    var text = src.name + ' 更新了记录（' + fmtTime(src.time) + (tail ? ' · ' + tail : '') + '）';
+    return { name: src.name, time: src.time, diff: diff, total: src.total, text: text };
+  }
+  function backupName(it) {
+    return (it && it.meta && typeof it.meta.deviceName === 'string' && it.meta.deviceName) ? it.meta.deviceName : '未知设备';
+  }
+  function previewHtml(incomingBundle, opts) {
+    var pv = M.previewBundle(incomingBundle);
+    var rows = pv.rows.map(function (r) {
+      return '<div class="mig-pv-row"><span>' + esc(r.label) + '</span><span>' + esc(r.local) + '</span><span>' + esc(r.incoming) + '</span></div>';
+    }).join('');
+    var title = (opts && opts.incomingTitle) || '云端版本';
+    return '' +
+      (opts && opts.note ? '<p class="mig-note-line">' + opts.note + '</p>' : '') +
+      '<div class="mig-preview"><div class="mig-pv-head"><span>内容</span><span>本机现有</span><span>' + esc(title) + '</span></div>' + rows + '</div>';
+  }
+
+  /* ── 未开启同步 ── */
+  function renderZone() {
+    var host = byId('cfgSyncZone');
+    if (!host) return;
+    var env = syncEnv();
+    var s = activeState();
+    if (!s) renderInactive(host, env);
+    else renderActiveZone(host, s, env);
+  }
+
+  function renderInactive(host, env) {
+    host.innerHTML = '' +
+      '<div class="mig-subhead">🔄 多设备同步</div>' +
+      '<p class="seg-note">在几台设备之间同步记录：同步组跟着迁移码走——用哪个迁移码开启同步，哪几台设备就在同一组，<b>换迁移码即断同步</b>。开启后，其他设备打开站点时会先提示确认，确认后才用云端版本覆盖本机；覆盖前会自动把本机现有记录加密存一份云端备份。</p>' +
+      (env.ok ? '' : '<div class="mig-warn">' + esc(env.msg) + '</div>') +
+      '<div class="export-row"><button class="ghost" id="cfgSyncOn" type="button"' + (env.ok ? '' : ' disabled') + '>开启多设备同步</button></div>' +
+      '<div class="mig-panel" id="cfgSyncPanel" hidden></div>';
+    var btn = byId('cfgSyncOn');
+    if (btn) btn.addEventListener('click', openEnablePanel);
+  }
+
+  function openEnablePanel() {
+    var panel = byId('cfgSyncPanel');
+    if (!panel) return;
+    var pref = '';
+    try { pref = (M.lastCode && M.lastCode()) ? String(M.lastCode() || '') : ''; } catch (e) { pref = ''; }
+    panel.hidden = false;
+    panel.innerHTML = '' +
+      '<div class="mig-card" id="syncEnableCard">' +
+        '<div class="mig-title">开启多设备同步</div>' +
+        '<p class="seg-note">同步组跟着迁移码走：同一组的所有设备都用同一个迁移码开启同步；<b>换迁移码即断同步</b>（这台设备要换组，请先关闭同步）。迁移码只放在内存里用于派生同步密钥，不会写进同步设置。</p>' +
+        (pref ? '<p class="mig-note-line">已预填本次刚用过的云端迁移码（只在内存里）。</p>' : '') +
+        '<label class="mig-label" for="syncEnCode">迁移码（8–64 位，同时含字母和数字）</label>' +
+        '<div class="mig-input-wrap">' +
+          '<input class="mig-input" id="syncEnCode" type="password" maxlength="64" autocomplete="off" spellcheck="false">' +
+          '<button class="ghost mig-eye" id="syncEnEye" type="button">显示</button>' +
+        '</div>' +
+        '<label class="mig-label" for="syncEnName">本机设备名（最多 16 个字；只显示在加密的同步元数据里）</label>' +
+        '<input class="mig-input" id="syncEnName" type="text" maxlength="16" value="我的设备" autocomplete="off">' +
+        '<div class="mig-actions">' +
+          '<button class="cta small" id="syncEnGo" type="button">开启同步</button>' +
+          '<button class="ghost" id="syncEnCancel" type="button">收起</button>' +
+        '</div>' +
+        '<p class="mig-status" id="syncEnStatus"></p>' +
+        '<div id="syncEnBody"></div>' +
+      '</div>';
+    var codeEl = byId('syncEnCode');
+    if (codeEl && pref) codeEl.value = pref;
+    var eye = byId('syncEnEye');
+    if (eye) eye.addEventListener('click', function () {
+      if (!codeEl) return;
+      var show = codeEl.type === 'password';
+      codeEl.type = show ? 'text' : 'password';
+      eye.textContent = show ? '隐藏' : '显示';
+    });
+    var cancel = byId('syncEnCancel');
+    if (cancel) cancel.addEventListener('click', function () { panel.hidden = true; panel.innerHTML = ''; });
+    var go = byId('syncEnGo');
+    if (go) go.addEventListener('click', onEnableGo);
+  }
+
+  function onEnableGo() {
+    var env = syncEnv();
+    if (!env.ok) { setText('syncEnStatus', env.msg, 'err'); return; }
+    var codeEl = byId('syncEnCode'), nameEl = byId('syncEnName');
+    var ci = M.codeInfo(codeEl ? codeEl.value : '');
+    if (!ci.valid) { setText('syncEnStatus', SYNC_MSG.bad_code, 'err'); return; }
+    var name = cleanDeviceName(nameEl ? nameEl.value : '');
+    if (!name) { setText('syncEnStatus', SYNC_MSG.bad_device_name, 'err'); return; }
+    var btn = byId('syncEnGo');
+    if (btn) { btn.disabled = true; btn.textContent = '正在检查云端…'; }
+    setText('syncEnStatus', '正在派生同步密钥并检查云端…', '');
+    var ctx = { code: ci.code, deviceName: name, groupHash: '', keyB64: '', key: null, deviceId: randomHex(16) };
+    sha256Group(ci.code).then(function (gh) {
+      if (!gh || !HEX64.test(gh)) throw new Error('同步组凭证生成失败。');
+      ctx.groupHash = gh;
+      return deriveKeyBytes(ci.code, gh);
+    }).then(function (raw) {
+      ctx.keyB64 = P.bytesToB64(raw);
+      return importSyncKey(ctx.keyB64);
+    }).then(function (key) {
+      ctx.key = key;
+      return syncRequest('/api/sync/head', { groupHash: ctx.groupHash });
+    }).then(function (head) {
+      if (!head || typeof head !== 'object') throw new Error(SYNC_MSG.invalid_response);
+      if (head.has !== true) return enableFirstUpload(ctx);
+      renderEnableQ20(ctx, head);
+    }).catch(function (e) {
+      setText('syncEnStatus', syncMsg(e), 'err');
+      var b = byId('syncEnGo');
+      if (b) { b.disabled = false; b.textContent = '开启同步'; }
+    });
+  }
+
+  function finishEnable(msg) {
+    try { if (M.setLastCode) M.setLastCode(''); } catch (e) {}
+    toast(msg, 'ok');
+    ui.zoneMsg = msg;
+    ui.zoneTone = 'ok';
+    renderZone();
+  }
+
+  function enableFirstUpload(ctx) {
+    setText('syncEnStatus', '云端还没有这一组的同步版本，正在把本机记录加密上传为第 1 版…', '');
+    var bundle = M.collectBundle();
+    sealBundle(ctx.key, 'snapshot', ctx.deviceName, bundle).then(function (sealed) {
+      return syncRequest('/api/sync/snapshot/put', {
+        groupHash: ctx.groupHash, deviceId: ctx.deviceId,
+        salt: sealed.salt, iv: sealed.iv, data: sealed.data, meta: sealed.meta
+      });
+    }).then(function (res) {
+      var gen = Number(res && res.gen) || 0;
+      if (!(gen > 0)) throw new Error(SYNC_MSG.invalid_response);
+      var st = {
+        v: 1, on: true, groupHash: ctx.groupHash, keyB64: ctx.keyB64, deviceId: ctx.deviceId,
+        deviceName: ctx.deviceName, appliedGen: gen, dismissedGen: 0, lastUploadAt: Date.now()
+      };
+      if (!writeState(st)) throw new Error('本机存储写入失败，同步没有开启。');
+      finishEnable('同步已开启：本机记录已上传为第 ' + gen + ' 版。');
+    }).catch(function (e) {
+      setText('syncEnStatus', syncMsg(e), 'err');
+      var b = byId('syncEnGo');
+      if (b) { b.disabled = false; b.textContent = '开启同步'; }
+    });
+  }
+
+  function renderEnableQ20(ctx, head) {
+    var gen = Number(head.gen) || 0;
+    var body = byId('syncEnBody');
+    var status = byId('syncEnStatus');
+    if (status) { status.textContent = ''; status.className = 'mig-status'; }
+    if (!body) return;
+    metaOf(ctx.key, head.meta).then(function (m) { return m; }, function () { return null; }).then(function (m) {
+      var b = byId('syncEnBody');
+      if (!b) return;
+      var src = sourceLine(m, '另一台设备', head.updatedAt);
+      var info = '云端已有一个同步版本：第 ' + gen + ' 版 · 来自「' + src.name + '」 · ' + fmtTime(src.time) + (src.total != null ? ' · 约 ' + src.total + ' 项记录' : '');
+      b.innerHTML = '' +
+        '<div class="sync-prompt" id="syncQ20">' +
+          '<div id="syncQ20Info">' + esc(info) + '</div>' +
+          '<p class="seg-note">选择怎么开始：「采用云端最新」会先把本机现有记录加密上传为本机的云端备份，再覆盖本机；「以本机为准（上传）」会把本机记录上传为新版本，其他设备下次打开时需确认并自动先备份。</p>' +
+          '<div class="mig-actions">' +
+            '<button class="cta small" id="syncEnAdopt" type="button">采用云端最新</button>' +
+            '<button class="ghost" id="syncEnLocal" type="button">以本机为准（上传）</button>' +
+            '<button class="ghost" id="syncEnCancelQ20" type="button">收起</button>' +
+          '</div>' +
+          '<p class="mig-status" id="syncEnQ20Status"></p>' +
+          '<div id="syncEnQ20Body"></div>' +
+        '</div>';
+      var adopt = byId('syncEnAdopt'), local = byId('syncEnLocal'), cancel = byId('syncEnCancelQ20');
+      if (cancel) cancel.addEventListener('click', function () {
+        var p = byId('cfgSyncPanel');
+        if (p) { p.hidden = true; p.innerHTML = ''; }
+      });
+      if (local) local.addEventListener('click', function () { enableLocalUpload(ctx, head); });
+      if (adopt) adopt.addEventListener('click', function () { enableAdoptPreview(ctx, head); });
+    });
+  }
+
+  function enableLocalUpload(ctx, head) {
+    var btn = byId('syncEnLocal');
+    var adopt = byId('syncEnAdopt');
+    if (btn) btn.disabled = true;
+    if (adopt) adopt.disabled = true;
+    setText('syncEnQ20Status', '正在把本机记录加密上传为新版本…', '');
+    var bundle = M.collectBundle();
+    sealBundle(ctx.key, 'snapshot', ctx.deviceName, bundle).then(function (sealed) {
+      return syncRequest('/api/sync/snapshot/put', {
+        groupHash: ctx.groupHash, deviceId: ctx.deviceId,
+        salt: sealed.salt, iv: sealed.iv, data: sealed.data, meta: sealed.meta
+      });
+    }).then(function (res) {
+      var gen = Number(res && res.gen) || 0;
+      if (!(gen > 0)) throw new Error(SYNC_MSG.invalid_response);
+      var st = {
+        v: 1, on: true, groupHash: ctx.groupHash, keyB64: ctx.keyB64, deviceId: ctx.deviceId,
+        deviceName: ctx.deviceName, appliedGen: gen, dismissedGen: 0, lastUploadAt: Date.now()
+      };
+      if (!writeState(st)) throw new Error('本机存储写入失败，同步没有开启。');
+      finishEnable('同步已开启：本机记录已上传为第 ' + gen + ' 版（替换了云端旧版本）。');
+    }).catch(function (e) {
+      setText('syncEnQ20Status', syncMsg(e), 'err');
+      if (btn) btn.disabled = false;
+      if (adopt) adopt.disabled = false;
+    });
+  }
+
+  function enableAdoptPreview(ctx, head) {
+    var btn = byId('syncEnAdopt');
+    if (btn) btn.disabled = true;
+    setText('syncEnQ20Status', '正在取回并解密云端版本…', '');
+    syncRequest('/api/sync/snapshot/get', { groupHash: ctx.groupHash }).then(function (row) {
+      if (!row || typeof row !== 'object' || !row.data) throw new Error(SYNC_MSG.invalid_response);
+      return Promise.all([
+        openBundle(ctx.key, row),
+        metaOf(ctx.key, row.meta).then(function (m) { return m; }, function () { return null; })
+      ]).then(function (arr) { return { row: row, bundle: arr[0], meta: arr[1] }; });
+    }).then(function (got) {
+      var body = byId('syncEnQ20Body');
+      if (!body) return;
+      var src = sourceLine(got.meta, '另一台设备', got.row.updatedAt);
+      var gen = Number(got.row.gen) || Number(head.gen) || 0;
+      var note = '来自「' + esc(src.name) + '」 · ' + esc(fmtTime(src.time)) + ' · 版本 #' + esc(gen) +
+        (src.total != null ? ' · 约 ' + esc(src.total) + ' 项记录' : '') +
+        '。确认后会<b>先把本机现有记录加密上传为本机（' + esc(ctx.deviceName) + '）的云端备份</b>，再整机覆盖本机；覆盖只改本机记录（同步设置 jy.sync 与本机 API Key 保留）。';
+      body.innerHTML = previewHtml(got.bundle, { incomingTitle: '云端版本', note: note }) +
+        '<div class="mig-actions">' +
+          '<button class="cta small" id="syncEnAdoptGo" type="button">备份本机并采用云端</button>' +
+          '<button class="ghost" id="syncEnAdoptBack" type="button">返回</button>' +
+        '</div>' +
+        '<p class="mig-status" id="syncEnAdoptStatus"></p>';
+      setText('syncEnQ20Status', '', '');
+      var back = byId('syncEnAdoptBack');
+      if (back) back.addEventListener('click', function () {
+        body.innerHTML = '';
+        var a = byId('syncEnAdopt');
+        if (a) a.disabled = false;
+      });
+      var go = byId('syncEnAdoptGo');
+      if (go) go.addEventListener('click', function () { enableAdoptConfirm(ctx, got, head); });
+    }).catch(function (e) {
+      setText('syncEnQ20Status', syncMsg(e), 'err');
+      var b = byId('syncEnAdopt');
+      if (b) b.disabled = false;
+    });
+  }
+
+  function enableAdoptConfirm(ctx, got, head) {
+    var go = byId('syncEnAdoptGo'), cancel = byId('syncEnAdoptBack');
+    if (go) { go.disabled = true; go.textContent = '正在备份本机…'; }
+    if (cancel) cancel.disabled = true;
+    setText('syncEnAdoptStatus', '正在把本机记录加密上传为本机的云端备份…', '');
+    var src = sourceLine(got.meta, '另一台设备', got.row.updatedAt);
+    var remoteGen = Number(got.row.gen) || Number(head.gen) || 0;
+    var localBundle = M.collectBundle();
+    sealBundle(ctx.key, 'backup', ctx.deviceName, localBundle).then(function (sealed) {
+      return syncRequest('/api/sync/backup/put', {
+        groupHash: ctx.groupHash, deviceId: ctx.deviceId,
+        salt: sealed.salt, iv: sealed.iv, data: sealed.data, meta: sealed.meta
+      });
+    }).then(function () {
+      setText('syncEnAdoptStatus', '备份完成，正在覆盖本机记录…', '');
+      M.applyBundle(got.bundle);
+      var st = {
+        v: 1, on: true, groupHash: ctx.groupHash, keyB64: ctx.keyB64, deviceId: ctx.deviceId,
+        deviceName: ctx.deviceName, appliedGen: remoteGen, dismissedGen: 0, lastUploadAt: 0
+      };
+      if (!writeState(st)) throw new Error('本机存储写入失败，请刷新后检查记录。');
+      try { if (M.setLastCode) M.setLastCode(''); } catch (e) {}
+      setFlash('已同步自 ' + src.name);
+      setText('syncEnAdoptStatus', '已完成，正在刷新页面…', 'ok');
+      reloadSoon();
+    }).catch(function (e) {
+      setText('syncEnAdoptStatus', '已中止覆盖：' + syncMsg(e), 'err');
+      if (go) { go.disabled = false; go.textContent = '备份本机并采用云端'; }
+      if (cancel) cancel.disabled = false;
+    });
+  }
+
+  /* ── 已开启同步 ── */
+  function renderActiveZone(host, s, env) {
+    var name = typeof s.deviceName === 'string' && s.deviceName ? s.deviceName : '我的设备';
+    var appliedGen = Number(s.appliedGen) || 0;
+    var dismissedGen = Number(s.dismissedGen) || 0;
+    var lastUploadAt = Number(s.lastUploadAt) || 0;
+    var pending = '';
+    if (typeof s.restoreNote === 'string' && s.restoreNote) pending = s.restoreNote;
+    else if (dismissedGen > appliedGen) pending = '已暂时跳过云端版本 #' + dismissedGen + '，可点「检查云端更新」随时查看并应用。';
+    host.innerHTML = '' +
+      '<div class="mig-subhead">🔄 多设备同步</div>' +
+      '<p class="seg-note">已开启：同步组跟着迁移码走，<b>换迁移码即断同步</b>（要换组请先关闭同步）。其他设备打开站点时会先提示确认，并自动先把它的本机记录存一份云端备份再覆盖。组指纹只在本机显示前 8 位；设备名只存在加密元数据里。</p>' +
+      (env.ok ? '' : '<div class="mig-warn" id="syncEnvWarn">' + esc(env.msg) + '</div>') +
+      '<div class="mig-card" id="syncInfoCard">' +
+        '<div class="sync-row"><span>本机设备名</span><span><input class="mig-input mig-inline" id="syncDevName" type="text" maxlength="16" value="' + esc(name) + '" autocomplete="off"><button class="ghost" id="syncDevNameSave" type="button">保存</button></span></div>' +
+        '<div class="sync-row"><span>同步组指纹</span><span id="syncGroupFp" title="' + esc(s.groupHash) + '">' + esc(s.groupHash.slice(0, 8)) + '</span></div>' +
+        '<div class="sync-row"><span>当前版本</span><span id="syncAppliedGen">' + (appliedGen > 0 ? '#' + appliedGen : '尚未同步') + '</span></div>' +
+        '<div class="sync-row"><span>上次上传</span><span id="syncLastUp">' + esc(lastUploadAt > 0 ? fmtTime(lastUploadAt) : '尚未上传') + '</span></div>' +
+        (pending ? '<p class="mig-note-line" id="syncPendingNote">' + esc(pending) + '</p>' : '') +
+        '<div class="mig-actions">' +
+          '<button class="cta small" id="syncNow" type="button"' + (env.ok ? '' : ' disabled') + '>立即同步（上传本机）</button>' +
+          '<button class="ghost" id="syncCheck" type="button"' + (env.ok ? '' : ' disabled') + '>检查云端更新</button>' +
+          '<button class="ghost" id="syncOff" type="button">关闭同步（仅本机）</button>' +
+        '</div>' +
+        '<p class="mig-status" id="syncStatus"></p>' +
+        '<div id="syncZonePrompt"></div>' +
+      '</div>' +
+      '<div class="mig-subhead">☁️ 云端备份 · 恢复</div>' +
+      '<p class="seg-note">每台设备在云端有 1 份备份（最多列出 16 台）。覆盖本机前会自动把本机现有记录加密存进本机备份槽。恢复只改本机、不会上传新的同步版本；删除只清云端的备份副本。</p>' +
+      '<div class="mig-card" id="syncBackupCard">' +
+        '<div id="syncBackupList"></div>' +
+        '<p class="mig-status" id="syncBackupStatus"></p>' +
+        '<div id="syncBackupPrompt"></div>' +
+      '</div>';
+    if (ui.zoneMsg) {
+      setText('syncStatus', ui.zoneMsg, ui.zoneTone || '');
+      ui.zoneMsg = '';
+      ui.zoneTone = '';
+    }
+    bindActiveControls(s);
+    if (!env.ok) {
+      var bl = byId('syncBackupList');
+      if (bl) bl.innerHTML = '<p class="seg-note">' + esc(env.msg) + '</p>';
+    } else if (zoneVisible()) {
+      loadBackups(s);
+    }
+  }
+
+  function bindActiveControls(s) {
+    var saveBtn = byId('syncDevNameSave');
+    if (saveBtn) saveBtn.addEventListener('click', function () {
+      var cur = activeState();
+      if (!cur) { renderZone(); return; }
+      var inp = byId('syncDevName');
+      var name = cleanDeviceName(inp ? inp.value : '');
+      if (!name) { setText('syncStatus', SYNC_MSG.bad_device_name, 'err'); return; }
+      cur.deviceName = name;
+      writeState(cur);
+      ui.zoneMsg = '设备名已保存为「' + name + '」；只影响之后上传的元数据标签，不更换备份槽。';
+      ui.zoneTone = 'ok';
+      renderZone();
+    });
+    var nameInput = byId('syncDevName');
+    if (nameInput) nameInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); var b = byId('syncDevNameSave'); if (b) b.click(); }
+    });
+    var nowBtn = byId('syncNow');
+    if (nowBtn) nowBtn.addEventListener('click', function () {
+      var env2 = syncEnv();
+      if (!env2.ok) { setText('syncStatus', env2.msg, 'err'); return; }
+      var hostP = byId('syncZonePrompt');
+      if (!hostP) return;
+      hostP.innerHTML = '<div class="sync-prompt" id="syncNowPrompt">' +
+        '<div>把本机记录作为新版本上传到云端？其他设备下次打开时会先提示确认，并自动先备份本机再覆盖。</div>' +
+        '<div class="mig-actions"><button class="cta small" id="syncNowGo" type="button">确认上传</button>' +
+        '<button class="ghost" id="syncNowCancel" type="button">取消</button></div>' +
+        '<p class="mig-status" id="syncNowStatus"></p></div>';
+      byId('syncNowCancel').addEventListener('click', function () { hostP.innerHTML = ''; });
+      byId('syncNowGo').addEventListener('click', function () { doUploadNow(s); });
+    });
+    var checkBtn = byId('syncCheck');
+    if (checkBtn) checkBtn.addEventListener('click', function () { doManualCheck(s); });
+    var offBtn = byId('syncOff');
+    if (offBtn) offBtn.addEventListener('click', function () {
+      var hostP = byId('syncZonePrompt');
+      if (!hostP) return;
+      hostP.innerHTML = '<div class="sync-prompt" id="syncOffPrompt">' +
+        '<div>关闭同步只会移除这台设备的同步设置，不会删除云端快照和其他设备的备份；之后这台设备打开时不会再自动检查更新。</div>' +
+        '<div class="mig-actions"><button class="cta small" id="syncOffGo" type="button">确认关闭同步</button>' +
+        '<button class="ghost" id="syncOffCancel" type="button">取消</button></div>' +
+        '<p class="mig-status" id="syncOffStatus"></p></div>';
+      byId('syncOffCancel').addEventListener('click', function () { hostP.innerHTML = ''; });
+      byId('syncOffGo').addEventListener('click', function () {
+        clearState();
+        keyCache = { b64: '', key: null };
+        ui.backups = [];
+        ui.bakSeq += 1;
+        removeUpdateBar();
+        toast('已关闭本机同步（云端数据未动）。', 'ok');
+        ui.zoneMsg = '已关闭本机同步（云端数据未动）；云端快照和备份仍保留。';
+        ui.zoneTone = 'ok';
+        renderZone();
+      });
+    });
+  }
+
+  function doUploadNow(s) {
+    var env = syncEnv();
+    if (!env.ok) { setText('syncNowStatus', env.msg, 'err'); return; }
+    var cur = activeState();
+    if (!cur || cur.groupHash !== s.groupHash) { setText('syncNowStatus', '同步设置已变化，请重新打开设置后再试。', 'err'); return; }
+    var go = byId('syncNowGo'), cancel = byId('syncNowCancel');
+    if (go) { go.disabled = true; go.textContent = '正在加密并上传…'; }
+    if (cancel) cancel.disabled = true;
+    setText('syncNowStatus', '正在加密并上传本机记录…', '');
+    keyFor(cur).then(function (key) {
+      return sealBundle(key, 'snapshot', cur.deviceName || '我的设备', M.collectBundle()).then(function (sealed) {
+        return syncRequest('/api/sync/snapshot/put', {
+          groupHash: cur.groupHash, deviceId: cur.deviceId,
+          salt: sealed.salt, iv: sealed.iv, data: sealed.data, meta: sealed.meta
+        });
+      });
+    }).then(function (res) {
+      var gen = Number(res && res.gen) || 0;
+      if (!(gen > 0)) throw new Error(SYNC_MSG.invalid_response);
+      var after = activeState();
+      if (!after || after.groupHash !== cur.groupHash) throw new Error('同步设置已变化，上传已成功但本机状态未更新，请重新开启同步。');
+      after.appliedGen = gen;
+      after.dismissedGen = 0;
+      after.lastUploadAt = Date.now();
+      delete after.restoreNote;
+      writeState(after);
+      toast('已把本机记录上传为第 ' + gen + ' 版。', 'ok');
+      ui.zoneMsg = '已把本机记录上传为第 ' + gen + ' 版；其他设备下次打开时会先提示确认。';
+      ui.zoneTone = 'ok';
+      renderZone();
+    }).catch(function (e) {
+      setText('syncNowStatus', syncMsg(e), 'err');
+      if (go) { go.disabled = false; go.textContent = '确认上传'; }
+      if (cancel) cancel.disabled = false;
+    });
+  }
+
+  function doManualCheck(s) {
+    var env = syncEnv();
+    if (!env.ok) { setText('syncStatus', env.msg, 'err'); return; }
+    var btn = byId('syncCheck');
+    if (btn) { btn.disabled = true; btn.textContent = '检查中…'; }
+    setText('syncStatus', '正在检查云端更新…', '');
+    keyFor(s).then(function (key) {
+      return syncRequest('/api/sync/head', { groupHash: s.groupHash }).then(function (head) { return { key: key, head: head }; });
+    }).then(function (res) {
+      if (btn) { btn.disabled = false; btn.textContent = '检查云端更新'; }
+      var cur = activeState();
+      if (!cur || cur.groupHash !== s.groupHash) { setText('syncStatus', '同步设置已变化。', 'err'); return; }
+      var head = res.head;
+      if (!head || head.has !== true) {
+        setText('syncStatus', '云端还没有这一组的同步版本（可能尚未上传）。', '');
+        return;
+      }
+      var gen = Number(head.gen) || 0;
+      if (gen <= (Number(cur.appliedGen) || 0)) {
+        setText('syncStatus', '云端已是当前最新（版本 #' + gen + '）。', 'ok');
+        return;
+      }
+      return metaOf(res.key, head.meta).then(function (m) { return m; }, function () { return null; }).then(function (m) {
+        var promptHost = byId('syncZonePrompt');
+        if (!promptHost) return;
+        var info = promptSummary(m, head.updatedAt);
+        setText('syncStatus', '', '');
+        promptHost.innerHTML = '<div class="sync-prompt" id="syncCheckPrompt">' +
+          '<div id="syncCheckText">' + esc(info.text) + '</div>' +
+          '<div class="mig-actions">' +
+            '<button class="cta small" id="syncCheckApply" type="button">同步并覆盖本机</button>' +
+            '<button class="ghost" id="syncCheckSkip" type="button">暂时跳过</button>' +
+          '</div>' +
+          '<p class="mig-status" id="syncCheckStatus"></p>' +
+        '</div>';
+        var applyBtn = byId('syncCheckApply'), skipBtn = byId('syncCheckSkip');
+        function resetBtns() {
+          if (applyBtn) { applyBtn.disabled = false; applyBtn.textContent = '同步并覆盖本机'; }
+          if (skipBtn) skipBtn.disabled = false;
+        }
+        if (applyBtn) applyBtn.addEventListener('click', function () {
+          if (applyBtn) { applyBtn.disabled = true; applyBtn.textContent = '正在取回…'; }
+          if (skipBtn) skipBtn.disabled = true;
+          openRemotePreview(s, head, res.key, {
+            onError: function (e) { resetBtns(); setText('syncCheckStatus', syncMsg(e), 'err'); },
+            onCancel: resetBtns
+          });
+        });
+        if (skipBtn) skipBtn.addEventListener('click', function () { skipUpdate(s, gen, true); });
+      });
+    }).catch(function (e) {
+      if (btn) { btn.disabled = false; btn.textContent = '检查云端更新'; }
+      setText('syncStatus', syncMsg(e), 'err');
+    });
+  }
+
+  function skipUpdate(s, gen, refresh) {
+    var cur = activeState();
+    if (!cur || cur.groupHash !== s.groupHash) { removeUpdateBar(); return; }
+    cur.dismissedGen = gen;
+    writeState(cur);
+    removeUpdateBar();
+    if (refresh) {
+      ui.zoneMsg = '已暂时跳过云端版本 #' + gen + '，可随时点「检查云端更新」重新查看。';
+      ui.zoneTone = '';
+      renderZone();
+    }
+  }
+
+  /* ── 启动 / 手动检查共用的「更新提示条」与预览确认 ── */
+  function removeUpdateBar() {
+    var el = byId('syncUpdateBar');
+    if (el && el.parentNode) el.parentNode.removeChild(el);
+  }
+
+  function showUpdateBar(info, s, head, key) {
+    removeUpdateBar();
+    var bar = document.createElement('div');
+    bar.id = 'syncUpdateBar';
+    bar.className = 'sync-prompt';
+    bar.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:99999;width:min(540px,calc(100% - 24px));box-sizing:border-box;background:var(--night-2,#1a2338);border:1px solid var(--line);box-shadow:0 10px 34px rgba(0,0,0,.4);';
+    bar.innerHTML = '<div id="syncUpdateText">' + esc(info.text) + '</div>' +
+      '<div class="mig-actions">' +
+        '<button class="cta small" id="syncUpdateApply" type="button">同步并覆盖本机</button>' +
+        '<button class="ghost" id="syncUpdateSkip" type="button">暂时跳过</button>' +
+      '</div>';
+    document.body.appendChild(bar);
+    var applyBtn = byId('syncUpdateApply'), skipBtn = byId('syncUpdateSkip');
+    function resetBar() {
+      if (applyBtn) { applyBtn.disabled = false; applyBtn.textContent = '同步并覆盖本机'; }
+      if (skipBtn) skipBtn.disabled = false;
+      var errEl = byId('syncUpdateErr');
+      if (errEl && errEl.parentNode) errEl.parentNode.removeChild(errEl);
+    }
+    if (applyBtn) applyBtn.addEventListener('click', function () {
+      if (applyBtn) { applyBtn.disabled = true; applyBtn.textContent = '正在取回…'; }
+      if (skipBtn) skipBtn.disabled = true;
+      var cur = activeState();
+      if (!cur || cur.groupHash !== s.groupHash) { removeUpdateBar(); return; }
+      openRemotePreview(cur, head, key, {
+        onError: function (e) {
+          resetBar();
+          var barEl = byId('syncUpdateBar');
+          if (barEl) {
+            var errEl = byId('syncUpdateErr');
+            if (!errEl) { errEl = document.createElement('p'); errEl.id = 'syncUpdateErr'; errEl.className = 'mig-status is-err'; barEl.appendChild(errEl); }
+            errEl.textContent = syncMsg(e);
+          }
+        },
+        onCancel: resetBar
+      });
+    });
+    if (skipBtn) skipBtn.addEventListener('click', function () {
+      skipUpdate(s, Number(head.gen) || 0, true);
+    });
+  }
+
+  function closePreviewModal() {
+    var m = byId('syncPreviewModal');
+    if (m && m.parentNode) m.parentNode.removeChild(m);
+  }
+
+  function openRemotePreview(s, head, key, opts) {
+    opts = opts || {};
+    syncRequest('/api/sync/snapshot/get', { groupHash: s.groupHash }).then(function (row) {
+      if (!row || typeof row !== 'object' || !row.data) throw new Error(SYNC_MSG.invalid_response);
+      return Promise.all([
+        openBundle(key, row),
+        metaOf(key, row.meta).then(function (m) { return m; }, function () { return null; })
+      ]).then(function (arr) { return { row: row, bundle: arr[0], meta: arr[1] }; });
+    }).then(function (got) {
+      showPreviewModal(s, head, key, got, opts.onCancel);
+    }).catch(function (e) {
+      if (opts.onError) opts.onError(e);
+    });
+  }
+
+  function showPreviewModal(s, head, key, got, onCancel) {
+    closePreviewModal();
+    var src = sourceLine(got.meta, '另一台设备', got.row.updatedAt || head.updatedAt);
+    var remoteGen = Number(got.row.gen) || Number(head.gen) || 0;
+    var note = '来自「' + esc(src.name) + '」 · ' + esc(fmtTime(src.time)) + ' · 版本 #' + esc(remoteGen) +
+      (src.total != null ? ' · 约 ' + esc(src.total) + ' 项记录' : '') +
+      '。确认后<b>先把本机现有记录加密上传为本机（' + esc(s.deviceName || '我的设备') + '）的云端备份</b>，备份成功后才覆盖本机；备份失败会中止覆盖并提示。覆盖只改本机记录（同步设置 jy.sync 与本机 API Key 保留）。';
+    var modal = document.createElement('div');
+    modal.id = 'syncPreviewModal';
+    modal.className = 'modal';
+    modal.style.zIndex = '100000';
+    modal.innerHTML = '<div class="modal-box mig-card" role="dialog" aria-modal="true" style="width:min(560px,100%);">' +
+      '<div class="mig-title">同步并覆盖本机</div>' +
+      previewHtml(got.bundle, { incomingTitle: '云端版本', note: note }) +
+      '<div class="mig-actions">' +
+        '<button class="cta small" id="syncPreviewGo" type="button">备份本机并覆盖</button>' +
+        '<button class="ghost" id="syncPreviewCancel" type="button">取消</button>' +
+      '</div>' +
+      '<p class="mig-status" id="syncPreviewStatus"></p>' +
+    '</div>';
+    document.body.appendChild(modal);
+    var go = byId('syncPreviewGo'), cancel = byId('syncPreviewCancel');
+    if (cancel) cancel.addEventListener('click', function () {
+      closePreviewModal();
+      if (typeof onCancel === 'function') onCancel();
+    });
+    if (go) go.addEventListener('click', function () {
+      if (go) { go.disabled = true; go.textContent = '正在备份本机…'; }
+      if (cancel) cancel.disabled = true;
+      setText('syncPreviewStatus', '正在把本机现有记录加密上传为本机云端备份…', '');
+      var cur = activeState();
+      if (!cur || cur.groupHash !== s.groupHash) {
+        setText('syncPreviewStatus', '同步设置已变化，已中止覆盖。', 'err');
+        if (go) { go.disabled = false; go.textContent = '备份本机并覆盖'; }
+        if (cancel) cancel.disabled = false;
+        return;
+      }
+      var localBundle = M.collectBundle();
+      sealBundle(key, 'backup', cur.deviceName || '我的设备', localBundle).then(function (sealed) {
+        return syncRequest('/api/sync/backup/put', {
+          groupHash: cur.groupHash, deviceId: cur.deviceId,
+          salt: sealed.salt, iv: sealed.iv, data: sealed.data, meta: sealed.meta
+        });
+      }).then(function () {
+        setText('syncPreviewStatus', '备份完成，正在覆盖本机…', '');
+        M.applyBundle(got.bundle);
+        var after = activeState();
+        if (!after || after.groupHash !== cur.groupHash) after = cur;
+        after.appliedGen = remoteGen;
+        after.dismissedGen = 0;
+        delete after.restoreNote;
+        if (!writeState(after)) throw new Error('本机存储写入失败，请刷新后检查记录。');
+        setFlash('已同步自 ' + src.name);
+        closePreviewModal();
+        removeUpdateBar();
+        reloadSoon();
+      }).catch(function (e) {
+        setText('syncPreviewStatus', '已中止覆盖：' + syncMsg(e), 'err');
+        if (go) { go.disabled = false; go.textContent = '备份本机并覆盖'; }
+        if (cancel) cancel.disabled = false;
+      });
+    });
+  }
+
+  /* ── 云端备份列表 / 恢复 / 删除 ── */
+  function loadBackups(s) {
+    var listHost = byId('syncBackupList');
+    if (!listHost) return;
+    var seq = ++ui.bakSeq;
+    listHost.innerHTML = '<p class="seg-note">正在读取云端备份…</p>';
+    keyFor(s).then(function (key) {
+      return syncRequest('/api/sync/backup/list', { groupHash: s.groupHash }).then(function (res) {
+        var rows = (res && Array.isArray(res.rows)) ? res.rows : [];
+        return Promise.all(rows.map(function (row) {
+          return metaOf(key, row.meta).then(function (m) { return m; }, function () { return null; }).then(function (m) {
+            return { deviceId: row.deviceId, updatedAt: row.updatedAt, meta: m };
+          });
+        }));
+      });
+    }).then(function (items) {
+      if (seq !== ui.bakSeq) return;
+      ui.backups = items;
+      ui.backupGroup = s.groupHash;
+      renderBackupList(items, activeState() || s);
+    }).catch(function (e) {
+      if (seq !== ui.bakSeq) return;
+      var host = byId('syncBackupList');
+      if (host) host.innerHTML = '';
+      setText('syncBackupStatus', '读取云端备份失败：' + syncMsg(e), 'err');
+    });
+  }
+
+  function renderBackupList(items, s) {
+    var host = byId('syncBackupList');
+    if (!host) return;
+    if (!items.length) {
+      host.innerHTML = '<p class="seg-note">云端还没有设备备份。开启同步后，或其他设备覆盖本机前会自动生成。</p>';
+      return;
+    }
+    host.innerHTML = items.map(function (it, i) {
+      var name = backupName(it);
+      var when = (it.meta && typeof it.meta.savedAt === 'string' && it.meta.savedAt) ? it.meta.savedAt : it.updatedAt;
+      var counts = it.meta && it.meta.counts;
+      var total = (counts && typeof counts === 'object' && !Array.isArray(counts)) ? M.summaryTotal(counts) : null;
+      var own = s && it.deviceId === s.deviceId;
+      return '<div class="sync-backup-row" data-device-id="' + esc(it.deviceId) + '">' +
+        '<span class="sync-bak-meta"><b>' + esc(name) + '</b>' + (own ? '（本机）' : '') + ' · ' + esc(fmtTime(when)) +
+          (total != null ? ' · 约 ' + esc(total) + ' 项记录' : '') + '</span>' +
+        '<span style="display:flex;gap:8px;flex-wrap:wrap">' +
+          '<button class="ghost" id="syncBakRestore' + i + '" data-action="restore" data-idx="' + i + '" type="button">恢复到此设备</button>' +
+          '<button class="ghost" id="syncBakDelete' + i + '" data-action="delete" data-idx="' + i + '" type="button">删除</button>' +
+        '</span>' +
+      '</div>';
+    }).join('');
+    var btns = host.querySelectorAll('button[data-action]');
+    Array.prototype.forEach.call(btns, function (b) {
+      var idx = Number(b.getAttribute('data-idx'));
+      var action = b.getAttribute('data-action');
+      b.addEventListener('click', function () {
+        var it = ui.backups[idx];
+        if (!it) return;
+        if (action === 'restore') askRestoreBackup(s, it);
+        else if (action === 'delete') askDeleteBackup(s, it);
+      });
+    });
+  }
+
+  function askRestoreBackup(s, it) {
+    var host = byId('syncBackupPrompt');
+    if (!host) return;
+    var name = backupName(it);
+    host.innerHTML = '<div class="sync-prompt" id="syncRestorePrompt">' +
+      '<div>把「' + esc(name) + '」的云端备份恢复到这台设备？<br>会整机覆盖本机现有记录（同步设置 jy.sync 与本机 API Key 保留）；恢复前先把本机现状加密存进本机（' + esc(s.deviceName || '我的设备') + '）的云端备份槽。恢复只改本机，<b>不会上传新的同步版本</b>。</div>' +
+      '<div class="mig-actions"><button class="cta small" id="syncRestoreGo" type="button">确认恢复</button>' +
+      '<button class="ghost" id="syncRestoreCancel" type="button">取消</button></div>' +
+      '<p class="mig-status" id="syncRestoreStatus"></p></div>';
+    byId('syncRestoreCancel').addEventListener('click', function () { host.innerHTML = ''; });
+    byId('syncRestoreGo').addEventListener('click', function () { doRestoreBackup(s, it); });
+  }
+
+  function backupPacket(cur, sealed) {
+    return {
+      groupHash: cur.groupHash, deviceId: cur.deviceId,
+      salt: sealed.salt, iv: sealed.iv, data: sealed.data, meta: sealed.meta
+    };
+  }
+
+  function doRestoreBackup(s, it) {
+    var env = syncEnv();
+    if (!env.ok) { setText('syncRestoreStatus', env.msg, 'err'); return; }
+    var go = byId('syncRestoreGo');
+    if (go) go.disabled = true;
+    var targetName = backupName(it);
+    var cur = activeState();
+    if (!cur || cur.groupHash !== s.groupHash) {
+      setText('syncRestoreStatus', '同步设置已变化，请重新打开设置后再试。', 'err');
+      if (go) go.disabled = false;
+      return;
+    }
+    var selfRestore = it.deviceId === cur.deviceId;
+    var localBundle = M.collectBundle();
+    var gotBundle = null;
+    setText('syncRestoreStatus', selfRestore ? '正在取回本机备份…' : '正在把本机现状上传到本机备份槽…', '');
+    keyFor(cur).then(function (key) {
+      var chain = Promise.resolve();
+      if (selfRestore) {
+        // 恢复自己的备份时不能先覆盖自己的备份槽，先取回再覆盖
+        chain = chain.then(function () {
+          return syncRequest('/api/sync/backup/get', { groupHash: cur.groupHash, deviceId: it.deviceId }).then(function (row) {
+            if (!row || typeof row !== 'object' || !row.data) throw new Error(SYNC_MSG.invalid_response);
+            return openBundle(key, row).then(function (b) { gotBundle = b; });
+          });
+        });
+      }
+      return chain.then(function () {
+        setText('syncRestoreStatus', '正在把本机现状上传到本机备份槽…', '');
+        return sealBundle(key, 'backup', cur.deviceName || '我的设备', localBundle);
+      }).then(function (sealed) {
+        return syncRequest('/api/sync/backup/put', backupPacket(cur, sealed));
+      }).then(function () {
+        if (selfRestore) return;
+        setText('syncRestoreStatus', '正在取回所选备份并解密…', '');
+        return syncRequest('/api/sync/backup/get', { groupHash: cur.groupHash, deviceId: it.deviceId }).then(function (row) {
+          if (!row || typeof row !== 'object' || !row.data) throw new Error(SYNC_MSG.invalid_response);
+          return openBundle(key, row).then(function (b) { gotBundle = b; });
+        });
+      }).then(function () {
+        if (!gotBundle) throw new Error('没有取到可恢复的备份。');
+        // head 仅用于记录「已跳过」提示，失败不阻断只改本机的恢复
+        return syncRequest('/api/sync/head', { groupHash: cur.groupHash }).then(null, function () { return null; });
+      });
+    }).then(function (head) {
+      var before = activeState();
+      if (!before || before.groupHash !== cur.groupHash) throw new Error('同步设置已变化，请重新打开设置后再试。');
+      var oldApplied = Number(before.appliedGen) || 0;
+      var note = '本机已回退到备份（来自「' + targetName + '」）。';
+      if (head && head.has === true && Number(head.gen) > oldApplied) {
+        var hg = Number(head.gen) || 0;
+        before.dismissedGen = hg;
+        note = '本机已回退到备份；云端当前版本 #' + hg + ' 已跳过';
+      }
+      before.restoreNote = note;
+      M.applyBundle(gotBundle);
+      if (!writeState(before)) throw new Error('本机存储写入失败，恢复可能未完整保存。');
+      setFlash('已恢复到备份（来自「' + targetName + '」）');
+      setText('syncRestoreStatus', '已恢复，正在刷新页面…', 'ok');
+      reloadSoon();
+    }).catch(function (e) {
+      setText('syncRestoreStatus', '恢复失败（本机未改动）：' + syncMsg(e), 'err');
+      if (go) go.disabled = false;
+    });
+  }
+
+  function askDeleteBackup(s, it) {
+    var host = byId('syncBackupPrompt');
+    if (!host) return;
+    var name = backupName(it);
+    host.innerHTML = '<div class="sync-prompt" id="syncDeletePrompt">' +
+      '<div>确定删除「' + esc(name) + '」的云端备份？<br>删除只清掉云端这一份备份副本（该设备本机记录与当前同步快照不受影响），删除后无法找回。</div>' +
+      '<div class="mig-actions"><button class="cta small" id="syncDeleteGo" type="button">确认删除</button>' +
+      '<button class="ghost" id="syncDeleteCancel" type="button">取消</button></div>' +
+      '<p class="mig-status" id="syncDeleteStatus"></p></div>';
+    byId('syncDeleteCancel').addEventListener('click', function () { host.innerHTML = ''; });
+    byId('syncDeleteGo').addEventListener('click', function () { doDeleteBackup(s, it); });
+  }
+
+  function doDeleteBackup(s, it) {
+    var env = syncEnv();
+    if (!env.ok) { setText('syncDeleteStatus', env.msg, 'err'); return; }
+    var go = byId('syncDeleteGo');
+    if (go) go.disabled = true;
+    var name = backupName(it);
+    setText('syncDeleteStatus', '正在删除云端备份…', '');
+    syncRequest('/api/sync/backup/off', { groupHash: s.groupHash, deviceId: it.deviceId }).then(function () {
+      var host = byId('syncBackupPrompt');
+      if (host) host.innerHTML = '';
+      ui.backups = ui.backups.filter(function (x) { return x.deviceId !== it.deviceId; });
+      var cur = activeState() || s;
+      renderBackupList(ui.backups, cur);
+      setText('syncBackupStatus', '已删除「' + name + '」的云端备份。', 'ok');
+      toast('已删除「' + name + '」的云端备份。', 'ok');
+      loadBackups(cur);
+    }).catch(function (e) {
+      setText('syncDeleteStatus', syncMsg(e), 'err');
+      if (go) go.disabled = false;
+    });
+  }
+
+  /* ── 启动自动检查（静默失败） ── */
+  function syncBoot() {
+    if (ui.booted) return;
+    ui.booted = true;
+    try {
+      var fl = consumeFlash();
+      if (fl) setTimeout(function () { toast(fl, 'ok'); }, 350);
+    } catch (e) {}
+    try { renderZone(); } catch (e) {}
+    var s = activeState();
+    if (!s) return;
+    var env = syncEnv();
+    if (!env.ok) return;
+    keyFor(s).then(function (key) {
+      return syncRequest('/api/sync/head', { groupHash: s.groupHash }).then(function (head) { return { key: key, head: head }; });
+    }).then(function (res) {
+      var head = res.head;
+      if (!head || head.has !== true) return;
+      var cur = activeState();
+      if (!cur || cur.groupHash !== s.groupHash) return;
+      var gen = Number(head.gen) || 0;
+      if (!(gen > (Number(cur.appliedGen) || 0))) return;
+      if (gen === (Number(cur.dismissedGen) || 0)) return;
+      return metaOf(res.key, head.meta).then(function (m) { return m; }, function () { return null; }).then(function (m) {
+        showUpdateBar(promptSummary(m, head.updatedAt), cur, head, res.key);
+      });
+    }).catch(function () { /* 启动检查失败静默忽略，不打扰用户 */ });
+  }
+
+  /* ── 挂载 ── */
+  JY.sync = {
+    load: activeState,
+    raw: parseState,
+    save: writeState,
+    clear: clearState,
+    env: syncEnv,
+    deriveKey: function (code) {
+      var ci = M.codeInfo(code);
+      if (!ci.valid) return Promise.reject(new Error(SYNC_MSG.bad_code));
+      return sha256Group(ci.code).then(function (gh) {
+        if (!gh || !HEX64.test(gh)) throw new Error('同步组凭证生成失败。');
+        return deriveKeyBytes(ci.code, gh).then(function (raw) {
+          return { groupHash: gh, keyB64: P.bytesToB64(raw) };
+        });
+      });
+    },
+    sealBundle: sealBundle,
+    openBundle: openBundle,
+    metaOf: metaOf,
+    buildMeta: buildMeta,
+    cleanDeviceName: cleanDeviceName,
+    keyFor: keyFor,
+    preview: previewHtml,
+    refresh: function () { try { renderZone(); } catch (e) {} },
+    boot: syncBoot,
+    removePrompt: removeUpdateBar,
+    request: syncRequest,
+    SYNC_MSG: SYNC_MSG,
+    _test: {
+      renderZone: renderZone,
+      loadBackups: loadBackups,
+      promptSummary: promptSummary,
+      showUpdateBar: showUpdateBar,
+      openRemotePreview: openRemotePreview,
+      constants: { AAD_SYNC: AAD_SYNC, AAD_META: AAD_META, SYNC_ITER: SYNC_ITER, FLASH_KEY: FLASH_KEY }
+    }
+  };
+  JY.syncZoneRefresh = function () { try { renderZone(); } catch (e) {} };
+  JY.syncBoot = syncBoot;
+})(window.JY);
+</script>
+
 </body>
 </html>
