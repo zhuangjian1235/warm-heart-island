@@ -661,11 +661,11 @@ html.lightbox-open,html.lightbox-open body{overflow:hidden}
           <div class="feature-body">
             <div class="feature-meta">04 / 情绪盲盒</div>
             <h3>每天 4 次手气，抓一颗情绪胶囊。</h3>
-            <p>握住摇杆，对准一颗情绪胶囊，用掉今天的 1 次手气。拆开可能是情绪糖、牛皮纸名言、陪伴磁带，或是一条盲盒月历。是什么，拆开才知道。</p>
+            <p>握住摇杆，对准一颗情绪胶囊，用掉今天的 1 次手气。拆开可能是情绪糖、牛皮纸名言，或一盘能陪你听歌的小磁带；点开歌名，还能去网易云音乐听。柜台上的「盲盒月历」会记下最近拆到的每一颗。</p>
             <ul class="chips">
               <li>每日 4 次手气</li>
               <li>抓娃娃机互动</li>
-              <li>盲盒月历</li>
+              <li>歌单可跳网易云</li>
             </ul>
           </div>
         </article>
@@ -712,7 +712,7 @@ html.lightbox-open,html.lightbox-open body{overflow:hidden}
               </div>
               <div class="mail-block">
                 <h4>时光邮局</h4>
-                <p>在「我的信箱」里走进邮局，给 3 个月、6 个月或 1 年后的自己写一封信，也可以自定义日期。到开启时刻才能拆阅，还能生成分享卡片。</p>
+                <p>在「我的信箱」里走进邮局，给 3 个月、6 个月或 1 年后的自己写一封信，也可以自定义日期与开启时刻（按北京时间）。到点才能拆阅，还能生成分享卡片。</p>
               </div>
             </div>
             <ul class="chips">
@@ -743,7 +743,7 @@ html.lightbox-open,html.lightbox-open body{overflow:hidden}
           <article class="extra-card reveal" style="--reveal-delay:140ms">
             <span class="extra-num">C</span>
             <h4>为每一种打开方式留好位置</h4>
-            <p>手机与电脑浏览器自适应；弹层支持 Esc 与遮罩关闭，关键控件带 ARIA 标签，并尊重系统的「减弱动效」设置。还可以把成品下载到本地，断网也能打开。</p>
+            <p>线上版把插画、天幕关键帧与环境音拆开，按场景按需加载，首屏更轻；手机与电脑浏览器自适应。弹层支持 Esc 与遮罩关闭，关键控件带 ARIA 标签，并尊重系统的「减弱动效」设置。离线版则仍是单个 HTML 文件，断网也能打开。</p>
           </article>
         </div>
       </div>
@@ -839,7 +839,7 @@ html.lightbox-open,html.lightbox-open body{overflow:hidden}
             <span class="privacy-num" aria-hidden="true">03</span>
             <div>
               <h3>数据迁移与多设备同步</h3>
-              <p>迁移码与同步快照用 PBKDF2-SHA256（310,000 次迭代）派生密钥，再以 AES-256-GCM 加密。云端只存密文、盐、IV、版本等必要信息，不含明文、原始迁移码、API Key 或 IP。</p>
+              <p>在首页底部打开「迁移与同步」，可以导出加密迁移包，也可以用同一个迁移码在多台设备间同步。迁移码与同步快照用 PBKDF2-SHA256（310,000 次迭代）派生密钥，再以 AES-256-GCM 加密。云端只存密文、盐、IV、版本等必要信息，不含明文、原始迁移码、API Key 或 IP。</p>
             </div>
           </div>
           <div class="privacy-row">
@@ -1028,7 +1028,7 @@ html.lightbox-open,html.lightbox-open body{overflow:hidden}
     },
     'mood-box': {
       title: '情绪盲盒 · 今日手气',
-      desc: '每天 4 次手气，握住摇杆、对准胶囊，抓一颗情绪胶囊。可能是情绪糖、牛皮纸名言、陪伴磁带，或是一条盲盒月历。'
+      desc: '每天 4 次手气，握住摇杆、对准胶囊，抓一颗情绪胶囊。可能是情绪糖、牛皮纸名言或小磁带歌单；点开小磁带里的歌名，可以跳去网易云音乐听。'
     },
     'star-tree': {
       title: '星星树 · 接住一颗星',
@@ -1036,7 +1036,7 @@ html.lightbox-open,html.lightbox-open body{overflow:hidden}
     },
     'mailbox': {
       title: '我的信箱 · 红色邮筒与时光邮局',
-      desc: '打开红色邮筒取信、预览或导出 txt；在「我的信箱」里走进邮局，可以给 3 个月、6 个月或 1 年后的自己写信。'
+      desc: '打开红色邮筒取信、预览或导出 txt；在「我的信箱」里走进邮局，可以给 3 个月、6 个月或 1 年后的自己写信，也可以自定义日期与开启时刻。'
     }
   };
   var shotKeys = Object.keys(shots);
