@@ -13632,6 +13632,13 @@ window.JY_SHRED_IMG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABAAAAAQACAY
   border: 1px solid rgba(170, 140, 95, .45); background: #fffdf6; outline: none;
 }
 .tm-custom input[type="date"]:focus { border-color: #e0aa55; }
+.tm-timerow { margin-top: 10px; display: flex; align-items: center; gap: 8px; }
+.tm-timerow label { font-size: 12.5px; color: #8a7358; letter-spacing: .5px; }
+.tm-timerow input[type="time"] {
+  font-family: var(--serif); font-size: 14px; color: #5a4a34; padding: 9px 12px; border-radius: 10px;
+  border: 1px solid rgba(170, 140, 95, .45); background: #fffdf6; outline: none;
+}
+.tm-timerow input[type="time"]:focus { border-color: #e0aa55; }
 .tm-open-hint { margin: 10px 0 0; font-size: 12.5px; color: #8a7358; letter-spacing: .5px; line-height: 1.9; }
 .tm-open-hint b { color: #b06f2a; font-weight: 600; }
 .tm-title-in {
@@ -13800,6 +13807,10 @@ html.no-motion .tm-seal-stage .tm-env-seal, html.no-motion .tm-stars span { anim
         <div class="tm-custom" id="tmCustom" hidden>
           <input type="date" id="tmDate" aria-label="选择开启日期">
         </div>
+        <div class="tm-timerow">
+          <label for="tmTime">开启时刻</label>
+          <input type="time" id="tmTime" value="09:00" step="60" aria-label="选择开启时间">
+        </div>
         <p class="tm-open-hint" id="tmOpenHint"></p>
       </div>
       <div class="tm-block">
@@ -13937,12 +13948,20 @@ html.no-motion .tm-seal-stage .tm-env-seal, html.no-motion .tm-stars span { anim
   function fmtDayW(ms) { var p = bjP(ms); return fmtDay(ms) + '（周' + WD[p.wd] + '）'; }
   function fmtYMD(ms) { var p = bjP(ms); return p.y + '-' + p2(p.mo + 1) + '-' + p2(p.dd); }
   function fmtFull(ms) { var p = bjP(ms); return fmtYMD(ms) + ' ' + p2(p.hh) + ':' + p2(p.mi); }
-  function addMonths(nowMs, n) {
+  function addMonths(nowMs, n, hh, mi) {
     var p = bjP(nowMs), ty = p.y, tm = p.mo + n;
     ty += Math.floor(tm / 12); tm = ((tm % 12) + 12) % 12;
     var last = new Date(Date.UTC(ty, tm + 1, 0)).getUTCDate();
-    return bjE(ty, tm, Math.min(p.dd, last), 9, 0);
+    return bjE(ty, tm, Math.min(p.dd, last), hh == null ? 9 : hh, mi || 0);
   }
+  function normTime(v) {
+    var m = /^(\d{1,2}):(\d{2})$/.exec(String(v == null ? '' : v));
+    if (!m) return '09:00';
+    var h = +m[1], mi = +m[2];
+    if (h > 23 || mi > 59) return '09:00';
+    return p2(h) + ':' + p2(mi);
+  }
+  function fmtHM(ms) { var p = bjP(ms); return p2(p.hh) + ':' + p2(p.mi); }
   function cnt(oa, now) {
     var diff = oa - now;
     if (diff <= 0) return '已经到站，可以拆开啦';
@@ -13982,12 +14001,13 @@ html.no-motion .tm-seal-stage .tm-env-seal, html.no-motion .tm-stars span { anim
   var letters = load(KL, []);
   if (!Array.isArray(letters)) letters = [];
   var draft = load(KD, null);
-  var composer = { title: '', body: '', when: '3', date: '', privacy: 'private', mood: [], state: [], dirty: false, replyTo: null, draftNote: '' };
+  var composer = { title: '', body: '', when: '3', date: '', time: '09:00', privacy: 'private', mood: [], state: [], dirty: false, replyTo: null, draftNote: '' };
   if (draft && typeof draft === 'object') {
     composer.title = draft.title || '';
     composer.body = draft.body || '';
     composer.when = ['3', '6', '12', 'custom'].indexOf(draft.when) >= 0 ? draft.when : '3';
     composer.date = draft.date || '';
+    composer.time = normTime(draft.time);
     composer.privacy = draft.privacy === 'share' ? 'share' : 'private';
     composer.mood = Array.isArray(draft.mood) ? draft.mood.slice() : [];
     composer.state = Array.isArray(draft.state) ? draft.state.slice() : [];
@@ -13998,6 +14018,7 @@ html.no-motion .tm-seal-stage .tm-env-seal, html.no-motion .tm-stars span { anim
   var lastFocus = null;
 
   function getOpenAt() {
+    var t = normTime(composer.time).split(':'), hh = +t[0], mi = +t[1];
     if (composer.when === 'custom') {
       var v = composer.date;
       if (!v) return 0;
@@ -14006,17 +14027,17 @@ html.no-motion .tm-seal-stage .tm-env-seal, html.no-motion .tm-stars span { anim
       var y = +m[1], mo = +m[2] - 1, dd = +m[3];
       var chk = new Date(Date.UTC(y, mo, dd));
       if (chk.getUTCFullYear() !== y || chk.getUTCMonth() !== mo || chk.getUTCDate() !== dd) return 0;
-      return bjE(y, mo, dd, 9, 0);
+      return bjE(y, mo, dd, hh, mi);
     }
     var n = parseInt(composer.when, 10);
     if (!n) return 0;
-    return addMonths(tmNow(), n);
+    return addMonths(tmNow(), n, hh, mi);
   }
   function refreshHint() {
     var el = byId('tmOpenHint'), oa = getOpenAt();
     if (!oa) { el.innerHTML = '选一个开启日期，信会安静地躺在那里，等你回来。'; return; }
     if (oa <= tmNow()) { el.innerHTML = '这个日子已经过去了，换一个未来的日子吧。'; return; }
-    el.innerHTML = '这封信将在 <b>' + esc(fmtDayW(oa)) + '</b> 早上 9:00 开启';
+    el.innerHTML = '这封信将在 <b>' + esc(fmtDayW(oa)) + ' ' + fmtHM(oa) + '</b> 开启';
   }
   function refreshCount() {
     var n = Array.from(byId('tmLetterTitle').value).length;
@@ -14027,6 +14048,8 @@ html.no-motion .tm-seal-stage .tm-env-seal, html.no-motion .tm-stars span { anim
     byId('tmCustom').hidden = composer.when !== 'custom';
     var dt = byId('tmDate');
     if (dt.value !== composer.date) dt.value = composer.date;
+    var tt = byId('tmTime');
+    if (tt.value !== composer.time) tt.value = composer.time;
     refreshHint();
   }
   function renderMoodRow() {
@@ -14063,7 +14086,7 @@ html.no-motion .tm-seal-stage .tm-env-seal, html.no-motion .tm-stars span { anim
     byId('tmShell').scrollTop = 0;
   }
   function resetComposer() {
-    composer.title = ''; composer.body = ''; composer.when = '3'; composer.date = '';
+    composer.title = ''; composer.body = ''; composer.when = '3'; composer.date = ''; composer.time = '09:00';
     composer.privacy = 'private'; composer.mood = []; composer.state = [];
     composer.dirty = false; composer.replyTo = null; composer.draftNote = '';
     byId('tmHeadTitle').textContent = '给未来的自己写信';
@@ -14100,7 +14123,7 @@ html.no-motion .tm-seal-stage .tm-env-seal, html.no-motion .tm-stars span { anim
   function draftOfDom() {
     return {
       title: byId('tmLetterTitle').value, body: byId('tmBody').value, when: composer.when,
-      date: byId('tmDate').value, privacy: composer.privacy,
+      date: byId('tmDate').value, time: composer.time, privacy: composer.privacy,
       mood: composer.mood.slice(), state: composer.state.slice(), savedAt: Date.now()
     };
   }
@@ -14161,7 +14184,7 @@ html.no-motion .tm-seal-stage .tm-env-seal, html.no-motion .tm-stars span { anim
     }
     saveLS(KD, null); draft = null;
     composer.dirty = false;
-    byId('tmSealedDate').textContent = fmtDayW(oa) + ' 早上 9:00';
+    byId('tmSealedDate').textContent = fmtDayW(oa) + ' ' + fmtHM(oa);
     var stage = byId('tmSealStage');
     stage.classList.remove('play'); void stage.offsetWidth; stage.classList.add('play');
     resetComposer();
@@ -14180,7 +14203,7 @@ html.no-motion .tm-seal-stage .tm-env-seal, html.no-motion .tm-stars span { anim
     return '<button type="button" class="tm-card ' + (st === 'unlocked' ? 'is-open' : 'is-locked') + '" data-tmcard="' + esc(L.id) + '">' +
       ico + '<span class="tm-card-main">' +
       '<span class="tm-card-title">' + esc(L.title) + '</span>' +
-      '<span class="tm-card-meta">寄于 ' + fmtFull(L.createdAt) + ' · 开启于 ' + fmtDay(L.openAt) + '</span>' +
+      '<span class="tm-card-meta">寄于 ' + fmtFull(L.createdAt) + ' · 开启于 ' + fmtDay(L.openAt) + ' ' + fmtHM(L.openAt) + '</span>' +
       count + '</span>' + badge + '</button>';
   }
   function renderFuture() {
@@ -14205,7 +14228,7 @@ html.no-motion .tm-seal-stage .tm-env-seal, html.no-motion .tm-stars span { anim
         var L = findLetter(b.getAttribute('data-tmcard'));
         if (!L) return;
         if (statusOf(L) !== 'unlocked') {
-          toast('还差 ' + cnt(L.openAt, tmNow()).replace('还有 ', '') + '，到 ' + fmtDay(L.openAt) + ' 才能拆开哦。');
+          toast('还差 ' + cnt(L.openAt, tmNow()).replace('还有 ', '') + '，到 ' + fmtDay(L.openAt) + ' ' + fmtHM(L.openAt) + ' 才能拆开哦。');
           return;
         }
         openDetail(L);
@@ -14237,7 +14260,7 @@ html.no-motion .tm-seal-stage .tm-env-seal, html.no-motion .tm-stars span { anim
   function openDetail(L) {
     tearReset();
     currentDetail = L;
-    byId('tmDetailDate').textContent = '开启于 ' + fmtDay(L.openAt);
+    byId('tmDetailDate').textContent = '开启于 ' + fmtDay(L.openAt) + ' ' + fmtHM(L.openAt);
     byId('tmDetailTitle').textContent = L.title;
     byId('tmDetailBody').textContent = L.body;
     var tags = '';
@@ -14316,7 +14339,7 @@ html.no-motion .tm-seal-stage .tm-env-seal, html.no-motion .tm-stars span { anim
     var excerpt = L.body.length > 240 ? L.body.slice(0, 240) + '……' : L.body;
     wrapLines(g, excerpt, W - 160).slice(0, 14).forEach(function (line) { g.fillText(line, 80, y); y += 36; });
     g.textAlign = 'center'; g.fillStyle = '#a08b6e'; g.font = '15px "Noto Serif SC","Songti SC",serif';
-    g.fillText('写于 ' + fmtFull(L.createdAt) + ' · 开启于 ' + fmtDay(L.openAt), W / 2, H - 96);
+    g.fillText('写于 ' + fmtFull(L.createdAt) + ' · 开启于 ' + fmtDay(L.openAt) + ' ' + fmtHM(L.openAt), W / 2, H - 96);
     g.fillText('—— 给未来的自己 ——', W / 2, H - 62);
     var a = document.createElement('a');
     a.download = '时光信-分享卡片.png';
@@ -14347,6 +14370,13 @@ html.no-motion .tm-seal-stage .tm-env-seal, html.no-motion .tm-stars span { anim
     var dt = byId('tmDate');
     dt.min = fmtYMD(tmNow() + 86400000);
     dt.addEventListener('change', function () { composer.date = dt.value; composer.dirty = true; refreshHint(); });
+    var tt = byId('tmTime');
+    tt.addEventListener('input', function () {
+      if (/^\d{2}:\d{2}$/.test(tt.value)) { composer.time = tt.value; composer.dirty = true; refreshHint(); }
+    });
+    tt.addEventListener('change', function () {
+      composer.time = normTime(tt.value); tt.value = composer.time; composer.dirty = true; refreshHint();
+    });
 
     var ti = byId('tmLetterTitle');
     ti.addEventListener('input', function () { composer.title = ti.value; refreshCount(); composer.dirty = true; });
