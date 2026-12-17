@@ -13882,7 +13882,7 @@ html.no-motion .tm-seal-stage .tm-env-seal, html.no-motion .tm-stars span { anim
       </div>
       <div class="tm-actions">
         <button class="ghost" id="tmReply" type="button">写一封回信</button>
-        <button class="ghost" id="tmShareCard" type="button" hidden>生成分享卡片</button>
+        <button class="ghost" id="tmShareCard" type="button">生成分享卡片</button>
         <button class="ghost" id="tmTear" type="button">撕掉这封信</button>
         <button class="cta tm-send" id="tmBackList" type="button">返回信箱列表</button>
       </div>
@@ -13932,7 +13932,7 @@ html.no-motion .tm-seal-stage .tm-env-seal, html.no-motion .tm-stars span { anim
     var fw = byId('tmFuture');
     if (fw && !fw.hidden) renderFuture();
     var dt = byId('tmDate');
-    if (dt) dt.min = fmtYMD(tmNow() + 86400000);
+    if (dt) dt.min = fmtYMD(tmNow());
   }
   function esc(s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -14036,7 +14036,7 @@ html.no-motion .tm-seal-stage .tm-env-seal, html.no-motion .tm-stars span { anim
   function refreshHint() {
     var el = byId('tmOpenHint'), oa = getOpenAt();
     if (!oa) { el.innerHTML = '选一个开启日期，信会安静地躺在那里，等你回来。'; return; }
-    if (oa <= tmNow()) { el.innerHTML = '这个日子已经过去了，换一个未来的日子吧。'; return; }
+    if (oa <= tmNow()) { el.innerHTML = '这个时刻已经过去了，换一个晚于现在的日期或时刻吧。'; return; }
     el.innerHTML = '这封信将在 <b>' + esc(fmtDayW(oa)) + ' ' + fmtHM(oa) + '</b> 开启';
   }
   function refreshCount() {
@@ -14169,7 +14169,7 @@ html.no-motion .tm-seal-stage .tm-env-seal, html.no-motion .tm-stars span { anim
     if (!body) { toast('信纸还是空的，先写下一点什么吧。', 'warn'); return; }
     var oa = getOpenAt();
     if (!oa) { toast('先选好开启的日子哦。', 'warn'); return; }
-    if (oa <= tmNow() + 60000) { toast('开启时间要在未来，留一点等待的时间吧。', 'warn'); return; }
+    if (oa <= tmNow()) { refreshHint(); toast('开启时间要晚于现在，换一个还没到的时刻吧。', 'warn'); return; }
     var letter = {
       id: 'tm-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7),
       title: title, body: body, createdAt: Date.now(), openAt: oa, status: 'waiting',
@@ -14269,7 +14269,6 @@ html.no-motion .tm-seal-stage .tm-env-seal, html.no-motion .tm-stars span { anim
     byId('tmDetailTags').innerHTML = tags;
     byId('tmDetailWritten').textContent = '写于 ' + fmtFull(L.createdAt) + (L.repliedTo ? ' · 这是一封回信' : '');
     byId('tmDetailOpened').textContent = '时隔多日，它真的等到你了。';
-    byId('tmShareCard').hidden = L.privacy !== 'share';
     lastFocus = document.activeElement;
     byId('tmModal').hidden = false;
     var c = byId('tmClose');
@@ -14368,7 +14367,7 @@ html.no-motion .tm-seal-stage .tm-env-seal, html.no-motion .tm-stars span { anim
       });
     });
     var dt = byId('tmDate');
-    dt.min = fmtYMD(tmNow() + 86400000);
+    dt.min = fmtYMD(tmNow());
     dt.addEventListener('change', function () { composer.date = dt.value; composer.dirty = true; refreshHint(); });
     var tt = byId('tmTime');
     tt.addEventListener('input', function () {
