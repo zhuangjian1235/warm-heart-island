@@ -137,7 +137,7 @@ flowchart LR
     class L,B,E,D,M night;
 ```
 
-- **前端**：原生 HTML / CSS / JavaScript，图片、SVG、样式与脚本全部内联在一个 HTML 中；没有构建步骤，也没有运行时框架依赖。
+- **前端**：原生 HTML / CSS / JavaScript。`温暖心灵岛final.html` 把图片、样式与脚本全部内联在一个文件里，双击即可离线使用；线上部署的 `dist/` 由 `node dev/build-dist.mjs` 从它生成，把内嵌素材拆成 `assets/media/` 下的独立文件按需加载，不使用打包器或第三方依赖。
 - **后端**：Qoder Sites 上的 Deno Edge Function，配合 `schema.sql` 定义的 PostgreSQL `app` schema。路由采用严格字段校验、幂等键、CAS 固定窗口限流与统一错误折叠；`/api/chat` 与 `/api/review` 两条会调用上游的接口额外要求同源 `Origin`。
 - **模型边界**：站点模式的上游地址、模型、超时和密钥都固定在服务端，浏览器不能给本站后端指定 `baseUrl`、`apiKey` 或 `model`；BYOK 模式由浏览器直接请求用户选择的服务商。
 - **数据边界**：只有用户主动公开的内容进入普通业务表；迁移与同步只保存端到端加密后的密文。
@@ -153,9 +153,17 @@ cd warm-heart-island
 
 然后双击 `温暖心灵岛final.html`，或把它拖进浏览器即可。所有图片、样式和脚本都在同一个文件里，不需要构建、服务器或账号。
 
+### 生成线上拆分版（可选）
+
+```bash
+node dev/build-dist.mjs
+```
+
+脚本读取 `温暖心灵岛final.html`，把其中内嵌的 base64 图片 / 音频还原为 `dist/assets/media/` 下的 113 个原始文件（天幕关键帧 76 帧、场景与插画 35 张、音频 2 段），并把 HTML 里的引用替换为相对路径，生成约 0.85 MB 的 `dist/index.html`。`温暖心灵岛final.html` 本身不改，仍然双击离线可用；每次修改 final 后重新运行一次本脚本即可重建 `dist/`。线上首屏只需下载 `dist/index.html` 加当前场景用到的少量素材（天幕只取当前时刻相邻关键帧，环境音只在选择时加载）。
+
 ### 部署后端（联网功能需要）
 
-线上版本由静态站点与 Edge Function 组成，函数逻辑名为 `app`，公网访问前缀是 `/functions/v1/app`。静态入口使用 `dist/index.html`（当前与 `温暖心灵岛final.html` 逐字节一致）。
+线上版本由静态站点与 Edge Function 组成，函数逻辑名为 `app`，公网访问前缀是 `/functions/v1/app`。静态部署上传整个 `dist/` 目录：入口 `dist/index.html`，素材在 `dist/assets/media/`。
 
 1. 部署 `functions/`；入口是 `functions/index.ts`。平台会在部署时注入 `functions/_qoder/backend.mjs`，仓库内不包含该目录。
 2. 在 PostgreSQL 中执行 `schema.sql`，会在 `app` schema 下创建 7 张表：`stars`、`notes`、`jy_views`、`jy_config`、`jy_limiter`、`jy_migrations`、`jy_sync`。
@@ -187,10 +195,11 @@ cd warm-heart-island
 
 ```text
 温暖心灵岛/
-├── 温暖心灵岛final.html   # 单文件成品，双击可用；线上部署版本与它一致
-├── dist/index.html         # 部署入口，当前与最终交付版逐字节一致
+├── 温暖心灵岛final.html   # 单文件离线版成品，双击可用（素材全部内联）
+├── dist/index.html         # 线上部署入口（由 build-dist.mjs 生成）
+├── dist/assets/media/      # 从 final 拆出的图片 / 音频素材，按场景按需加载
 ├── functions/              # Edge Function 入口与业务路由（Deno）
-├── dev/                    # 本地测试、假数据库/假上游与 HTTP 演练
+├── dev/                    # 本地测试、假数据库/假上游、拆分构建与 HTTP 演练
 ├── schema.sql              # PostgreSQL app schema（7 张表）
 ├── screenshots/            # README 界面实拍（截自线上小岛）
 ├── assets/                 # 场景视觉素材
@@ -208,9 +217,10 @@ cd warm-heart-island
 | --- | --- | --- |
 | 本地行为、隐私与迁移/同步断言 | `node dev/check.mjs` | 132 / 132 通过 |
 | 真 HTTP 接口契约与负例 | `node dev/http-contract.mjs` | 34 / 34 通过 |
+| 拆分部署产物重建 | `node dev/build-dist.mjs` | 113 个素材文件，`dist/index.html` 869,403 B |
 
 - 本地路由演练：`node dev/serve-local.mjs`，默认监听 `http://127.0.0.1:8123/functions/v1/app`；使用内存假数据库与假定上游，不需要真实 API Key，也不会访问或修改真实数据。
-- 线上一致性：当前线上首页与仓库里的 `温暖心灵岛final.html`、`dist/index.html` 逐字节一致；健康检查接口返回 `200 {"ok":true}`。
+- 线上一致性：线上静态目录与仓库里的 `dist/` 一致，由 `node dev/build-dist.mjs` 从 `温暖心灵岛final.html` 生成（113 个素材文件与 final 内嵌字节一一对应，HTML 内无残留 base64 素材）；健康检查接口返回 `200 {"ok":true}`。
 - 数据迁移与多设备同步另做过三台隔离无头 Edge 的 144 项端到端验收（迁移码可重复取、作废、覆盖刷新，同步确认、覆盖前备份、备份失败中止、恢复不上传、删除备份、换码断组等），完整记录见 [BACKEND_NOTES.md](BACKEND_NOTES.md) 第 9 节。
 
 ## 所使用的 AI 工具

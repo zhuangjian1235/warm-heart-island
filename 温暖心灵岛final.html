@@ -7251,10 +7251,20 @@ window.JY = window.JY || {};
     function decodeAudio(c, uri, cb) {
       var done = false;
       function fin(buf) { if (!done) { done = true; cb(buf || null); } }
-      try {
-        var p = c.decodeAudioData(b64ToBuf(uri), fin, function () { fin(null); });
-        if (p && p.then) p.then(fin, function () { fin(null); });
-      } catch (e) { fin(null); }
+      function dec(ab) {
+        if (!ab) { fin(null); return; }
+        try {
+          var p = c.decodeAudioData(ab, fin, function () { fin(null); });
+          if (p && p.then) p.then(fin, function () { fin(null); });
+        } catch (e) { fin(null); }
+      }
+      if (uri.indexOf('data:') === 0) {
+        var ab = null;
+        try { ab = b64ToBuf(uri); } catch (e) {}
+        dec(ab);
+      } else if (typeof fetch === 'function') {
+        fetch(uri).then(function (r) { return r.ok ? r.arrayBuffer() : null; }).then(dec, function () { fin(null); });
+      } else { fin(null); }
     }
 
     function sampleVoice(c, out, v, key, fallback, synthTarget) {
