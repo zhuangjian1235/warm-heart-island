@@ -90,6 +90,7 @@
 - **线上小岛**：[打开温暖心灵岛](https://island-of-warm-hearts-a3lxcktckv9.qoder.zone)
 - **服务健康检查**：[`/functions/v1/app/api/health`](https://island-of-warm-hearts-a3lxcktckv9.qoder.zone/functions/v1/app/api/health) 返回 `200 {"ok":true}`
 - **源码仓库**：[zhuangjian1235/warm-heart-island](https://github.com/zhuangjian1235/warm-heart-island)
+- **产品宣传页仓库**：[zhuangjian1235/warm-heart-island-promo](https://github.com/zhuangjian1235/warm-heart-island-promo)（宣传页源文件、截图素材、部署产物与单文件离线版）
 
 ### 3.2 本地打开
 
