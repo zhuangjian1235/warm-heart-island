@@ -712,7 +712,7 @@ html.lightbox-open,html.lightbox-open body{overflow:hidden}
               </div>
               <div class="mail-block">
                 <h4>时光邮局</h4>
-                <p>在「我的信箱」里走进邮局，给 3 个月、6 个月或 1 年后的自己写一封信，也可以自定义日期与开启时刻（按北京时间）。到点才能拆阅，还能生成分享卡片。</p>
+                <p>在「我的信箱」里走进邮局，给 3 个月、6 个月或 1 年后的自己写一封信，也可以自定义日期与开启时刻（按北京时间）；日期支持选今天，只要开启时刻晚于现在。到点才能拆阅，还能生成分享卡片。</p>
               </div>
             </div>
             <ul class="chips">
@@ -743,7 +743,7 @@ html.lightbox-open,html.lightbox-open body{overflow:hidden}
           <article class="extra-card reveal" style="--reveal-delay:140ms">
             <span class="extra-num">C</span>
             <h4>为每一种打开方式留好位置</h4>
-            <p>线上版把插画、天幕关键帧与环境音拆开，按场景按需加载，首屏更轻；手机与电脑浏览器自适应。弹层支持 Esc 与遮罩关闭，关键控件带 ARIA 标签，并尊重系统的「减弱动效」设置。离线版则仍是单个 HTML 文件，断网也能打开。</p>
+            <p>线上版用零依赖的构建脚本把 CSS / JS 合并压缩成带内容哈希的外链文件，场景图转 WebP、环境音转 MP3；日 / 夜岛景只加载当前主题，杂货铺全景图进入后才请求，联网字体延后挂载，首屏总下载从约 5 MB 降到约 0.8 MB。离线版仍是单个 HTML 文件；手机 / 电脑自适应，弹层支持 Esc 与遮罩关闭，关键控件带 ARIA 标签并支持减弱动效。</p>
           </article>
         </div>
       </div>
@@ -813,7 +813,7 @@ html.lightbox-open,html.lightbox-open body{overflow:hidden}
             <div class="pstat"><strong>310,000 次</strong><span>PBKDF2-SHA256 密钥派生</span></div>
             <div class="pstat"><strong>AES-256-GCM</strong><span>云端同步数据端到端加密</span></div>
           </div>
-          <p class="privacy-footnote">想核对完整的数据表与接口边界？可以查看 <a href="https://github.com/zhuangjian1235/warm-heart-island/blob/main/README.md" target="_blank" rel="noopener">README</a> 与 <a href="https://github.com/zhuangjian1235/warm-heart-island/blob/main/BACKEND_NOTES.md" target="_blank" rel="noopener">后端实现说明</a>。</p>
+          <p class="privacy-footnote">想核对完整的数据表与接口边界？可以查看 <a href="https://github.com/zhuangjian1235/warm-heart-island/blob/main/README.md" target="_blank" rel="noopener">README</a> 与 <a href="https://github.com/zhuangjian1235/warm-heart-island/blob/main/BACKEND_NOTES.md" target="_blank" rel="noopener">后端实现说明</a>。项目当前通过 166 项自动检查（132 项行为 + 34 项 HTTP 契约）。</p>
         </div>
 
         <div class="privacy-sheet reveal" style="--reveal-delay:100ms">
@@ -839,7 +839,7 @@ html.lightbox-open,html.lightbox-open body{overflow:hidden}
             <span class="privacy-num" aria-hidden="true">03</span>
             <div>
               <h3>数据迁移与多设备同步</h3>
-              <p>在首页底部打开「迁移与同步」，可以导出加密迁移包，也可以用同一个迁移码在多台设备间同步。迁移码与同步快照用 PBKDF2-SHA256（310,000 次迭代）派生密钥，再以 AES-256-GCM 加密。云端只存密文、盐、IV、版本等必要信息，不含明文、原始迁移码、API Key 或 IP。</p>
+              <p>在首页底部打开「迁移与同步」，可以导出迁移包（可选口令加密），也可以用同一个迁移码在多台设备间同步。迁移码与同步快照用 PBKDF2-SHA256（310,000 次迭代）派生密钥，再以 AES-256-GCM 加密。云端只存密文、盐、IV、版本等必要信息，不含明文、原始迁移码、API Key 或 IP。</p>
             </div>
           </div>
           <div class="privacy-row">
@@ -950,7 +950,8 @@ html.lightbox-open,html.lightbox-open body{overflow:hidden}
       <div class="footer-col">
         <h4>项目</h4>
         <ul>
-          <li><a href="https://github.com/zhuangjian1235/warm-heart-island" target="_blank" rel="noopener">GitHub 仓库 ↗</a></li>
+          <li><a href="https://github.com/zhuangjian1235/warm-heart-island" target="_blank" rel="noopener">产品仓库 ↗</a></li>
+          <li><a href="https://github.com/zhuangjian1235/warm-heart-island-promo" target="_blank" rel="noopener">宣传页源码 ↗</a></li>
           <li><a href="https://github.com/zhuangjian1235/warm-heart-island/blob/main/README.md" target="_blank" rel="noopener">产品说明 README ↗</a></li>
           <li><a href="https://github.com/zhuangjian1235/warm-heart-island/blob/main/BACKEND_NOTES.md" target="_blank" rel="noopener">后端实现说明 ↗</a></li>
         </ul>
