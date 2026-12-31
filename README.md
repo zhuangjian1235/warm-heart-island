@@ -305,11 +305,11 @@ node dev/serve-local.mjs
 | --- | --- | --- |
 | 本地行为、隐私与迁移/同步断言 | `node dev/check.mjs` | 132 / 132 通过（2026-12-28 复核） |
 | 真 HTTP 接口契约与负例 | `node dev/http-contract.mjs` | 34 / 34 通过（2026-12-28 复核） |
-| 拆分部署产物构建 | `node dev/build-dist.mjs` | 现有产物：`dist/index.html` 118,036 B、`assets/app.13343cd4.css` 178,343 B、`assets/app.b2de2eb4.js` 413,521 B、`assets/media/` 113 个文件共 20,631,095 B（2026-12-28 重建，含 `boot()` 等待 `DOMContentLoaded` 修复） |
+| 拆分部署产物构建 | `node dev/build-dist.mjs` | 现有产物：`dist/index.html` 118,036 B、`assets/app.cbd6f711.css` 179,720 B、`assets/app.b2de2eb4.js` 413,521 B、`assets/media/` 113 个文件共 20,631,095 B（2026-12-31 重建，含手机端信箱弹窗 contain 与时光邮局整图显影、横屏标注收拢修复） |
 
 | 项目 | 说明 |
 | --- | --- |
-| 线上一致性 | 线上入口由仓库的 `dist/` 发布；托管平台会在 `</body>` 前自动注入「Qoder」水印脚本（约 57 KB），因此线上 HTML 为 175,078 B，与本地 `dist/index.html` 除水印外逐字符一致；线上 CSS / JS 走 gzip（实测下载 38,109 B / 132,088 B）。已复核：线上无残留 base64 素材，旧 `.jpg` / `.wav` 素材返回 404，`/functions/v1/app/api/health`、`/api/stars`、`/api/notes` 均返回 200；真实浏览器里「挂一颗星」可打开挂星瓶并计数、接住一颗星可打开阅读弹窗、便签墙已注入，`/api/review` 返回 `accept:true`，挂星→摘回全链路走通。 |
+| 线上一致性 | 线上入口由仓库的 `dist/` 发布；托管平台会在 `</body>` 前自动注入「Qoder」水印脚本（约 57 KB），因此线上 HTML 为 175,078 B，与本地 `dist/index.html` 除水印外逐字符一致；线上 CSS / JS 走 gzip（实测下载 38,282 B / 132,088 B）。已复核：线上无残留 base64 素材，旧 `.jpg` / `.wav` 素材返回 404，`/functions/v1/app/api/health`、`/api/stars`、`/api/notes` 均返回 200；真实浏览器里「挂一颗星」可打开挂星瓶并计数、接住一颗星可打开阅读弹窗、便签墙已注入，`/api/review` 返回 `accept:true`，挂星→摘回全链路走通。 |
 | 迁移与同步 E2E | 三台隔离无头 Edge 上做过 144 项端到端验收（迁移码可重复取、作废、覆盖刷新，同步确认、覆盖前备份、备份失败中止、恢复不上传、删除备份、换码断组等），完整记录见 [BACKEND_NOTES.md](BACKEND_NOTES.md) 第 9 节。 |
 
 ## 10. 常见问题
